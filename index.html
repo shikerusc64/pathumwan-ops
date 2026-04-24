@@ -790,7 +790,7 @@ document.getElementById('flags').innerHTML=flagData.map(f=>`
 let mapInit=false;
 function initMap(){
   if(mapInit) return; mapInit=true;
-  const map=L.map('map',{center:[13.7380,100.5310],zoom:14});
+  const map=L.map('map',{center:[13.7422,100.5256],zoom:14});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
     attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
 
@@ -827,7 +827,7 @@ function initMap(){
   });
 
   // สน. marker
-  L.marker([13.7450,100.5330],{icon:L.divIcon({className:'',html:'<div style="background:#1f6feb;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid #fff">สน.</div>',iconSize:[28,28],iconAnchor:[14,14]})})
+  L.marker([13.7422,100.5256],{icon:L.divIcon({className:'',html:'<div style="background:#1f6feb;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid #fff">สน.</div>',iconSize:[28,28],iconAnchor:[14,14]})})
     .addTo(map).bindPopup('<b>สน.ปทุมวัน</b>');
 
   // Hotspot chart
