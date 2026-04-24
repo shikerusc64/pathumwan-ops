@@ -188,6 +188,84 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
 .mboard-grid{display:flex;flex-direction:column;gap:8px;}
 footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   border-top:1px solid var(--border);margin-top:32px;}
+
+/* =====================================================
+   RESPONSIVE — Tablet (≤900px)
+   ===================================================== */
+@media (max-width:900px){
+  .g5{grid-template-columns:repeat(3,1fr);}
+  .g35{grid-template-columns:1fr;}
+  .g3{grid-template-columns:1fr 1fr;}
+  #map{height:320px;}
+}
+
+/* =====================================================
+   RESPONSIVE — Mobile (≤640px)
+   ===================================================== */
+@media (max-width:640px){
+  /* NAV */
+  .topnav{padding:0 12px;height:48px;}
+  .topnav h1{font-size:12px;
+    /* ตัดชื่อยาวให้พอดีหน้าจอ */
+    max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .clock{font-size:11px;}
+  /* TAB BAR — เลื่อนซ้าย-ขวาได้ */
+  .tabbar{padding:0 8px;gap:0;}
+  .tab{padding:8px 12px;font-size:12px;}
+  /* PAGE */
+  .page{padding:10px;}
+  .sh{margin:16px 0 8px;}
+  /* GRIDS — stack เป็น 1 column */
+  .g5{grid-template-columns:repeat(2,1fr);gap:8px;}
+  .g2{grid-template-columns:1fr;}
+  .g35{grid-template-columns:1fr;}
+  .g3{grid-template-columns:1fr;}
+  /* KPI */
+  .kpi{padding:10px 12px;}
+  .kpi .val{font-size:22px;}
+  /* CARD */
+  .card{padding:12px 14px;}
+  /* MAP */
+  #map{height:260px;}
+  /* FORM ROWS — stack ในแนวตั้ง */
+  .form-row{flex-direction:column;gap:7px;}
+  /* ROSTER — scroll แนวนอน */
+  .roster-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .rtable{min-width:600px;}
+  /* MISSION CARDS */
+  .home-mcard{padding:8px 10px;gap:8px;}
+  .hm-date-badge,.hm-time-badge,.hm-warn-badge{font-size:11px;padding:2px 6px;}
+  /* MISSION BOARD panel */
+  .mcard{padding:10px 12px;}
+  /* INSIGHT */
+  .insight{font-size:11px;padding:7px 10px;}
+  /* FLAGS */
+  .flag{padding:7px 10px;}
+  .flag .ft{font-size:11px;}
+  /* FILTER BUTTONS */
+  .mf-btn{padding:3px 8px;font-size:10px;}
+  /* SYNC STATUS */
+  #sync-status{font-size:10px;}
+  /* UPLOAD ZONE */
+  .upzone{padding:20px 14px;}
+  /* HOME MISSION WRAP title */
+  #home-mission-wrap .sh h2{font-size:10px;}
+  /* CHART HEIGHTS — ให้กราฟไม่สูงเกินจอ */
+  canvas{max-height:220px;}
+  /* PHASE TABLE in roster */
+  .phase-cell{font-size:10px;padding:3px 5px;}
+  .ph-overlap{font-size:8px;}
+}
+
+/* =====================================================
+   RESPONSIVE — Small Mobile (≤380px)
+   ===================================================== */
+@media (max-width:380px){
+  .g5{grid-template-columns:1fr 1fr;}
+  .kpi .val{font-size:20px;}
+  .topnav h1{max-width:140px;}
+  .tab{padding:7px 9px;font-size:11px;}
+}
 </style>
 </head>
 <body>
