@@ -1165,6 +1165,19 @@ const FIREBASE_CONFIG={
   measurementId:"G-CKCTH9LYRC"
 };
 
+// Image-import: fetch missions_import.json แล้ว merge กับ base (ไม่แทนที่ของเดิม)
+function _renderWithImport(base){
+  fetch('./missions_import.json?t='+Date.now())
+    .then(r=>r.ok?r.json():[])
+    .then(imp=>{
+      if(!imp||!imp.length){renderAllBoards(base);return;}
+      const ids=new Set(base.map(m=>m.id));
+      const merged=[...base,...imp.filter(m=>!ids.has(m.id))];
+      renderAllBoards(merged);
+    })
+    .catch(()=>renderAllBoards(base));
+}
+
 // Dual-mode init: Firebase online OR localStorage offline
 const _FB_CONFIGURED=(typeof firebase!=='undefined')&&
   FIREBASE_CONFIG.apiKey&&!FIREBASE_CONFIG.apiKey.startsWith('PASTE_');
@@ -1186,13 +1199,13 @@ let INCIDENTS_REF=null;
       MISSIONS_REF.on('value',snap=>{
         const data=snap.val()||{};
         const fbMissions=Object.values(data);
-        renderAllBoards(fbMissions.length?fbMissions:DEFAULT_MISSIONS);
+        _renderWithImport(fbMissions.length?fbMissions:DEFAULT_MISSIONS);
       });
     }catch(e){
       MISSIONS_REF=null;
       if(dot) dot.style.background='#f85149';
       if(lbl) lbl.textContent='❌ Firebase Error';
-      setTimeout(()=>renderAllBoards(DEFAULT_MISSIONS),0);
+      setTimeout(()=>_renderWithImport(DEFAULT_MISSIONS),0);
     }
   } else {
     if(dot) dot.style.background='#8b949e';
@@ -1200,8 +1213,8 @@ let INCIDENTS_REF=null;
     setTimeout(()=>{
       try{
         const saved=JSON.parse(localStorage.getItem('sn_ptw_missions')||'[]');
-        renderAllBoards(saved.length?saved:DEFAULT_MISSIONS);
-      }catch(e){ renderAllBoards(DEFAULT_MISSIONS); }
+        _renderWithImport(saved.length?saved:DEFAULT_MISSIONS);
+      }catch(e){ _renderWithImport(DEFAULT_MISSIONS); }
     },0);
   }
 })();
