@@ -1286,6 +1286,23 @@ function homeMissionCardHTML(m){
     +'</div>';
 }
 
+function isExpired(m){
+  if(!m.missionDate) return false;
+  const now=Date.now();
+  const base=new Date(m.missionDate);
+  if(m.timeEnd&&m.timeEnd.includes(':')){
+    const [eh,em]=m.timeEnd.split(':').map(Number);
+    const end=new Date(base); end.setHours(eh,em,0,0);
+    return now>end.getTime();
+  }
+  if(m.timeStart&&m.timeStart.includes(':')){
+    const [sh,sm]=m.timeStart.split(':').map(Number);
+    const start=new Date(base); start.setHours(sh,sm,0,0);
+    return now>start.getTime()+60*60*1000;
+  }
+  return false;
+}
+
 function sortMissions(arr){
   return [...arr].sort((a,b)=>{
     const da=(a.dateNum||0)*10000+parseInt((a.timeStart||'00:00').replace(':',''));
@@ -1296,7 +1313,8 @@ function sortMissions(arr){
 }
 
 function renderAllBoards(missions){
-  const sorted=sortMissions(missions||[]);
+  const active=(missions||[]).filter(m=>!isExpired(m));
+  const sorted=sortMissions(active);
   // Main board (แจ้งภารกิจ tab)
   const board=document.getElementById('mission-board');
   if(board){
