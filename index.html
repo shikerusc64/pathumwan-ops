@@ -325,7 +325,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
     </div>
     <div class="card">
       <div class="ct">สัดส่วนกลุ่มเหตุ</div>
-      <div class="cs">กลุ่ม 1 ชีวิตร่างกาย vs กลุ่ม 2 ทรัพย์</div>
+      <div class="cs">G1 ชีวิต | G2 ทรัพย์ | G0 ไม่พบเหตุ (มี.ค.)</div>
       <canvas id="donutChart" height="170"></canvas>
     </div>
   </div>
@@ -389,6 +389,90 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <div class="sh"><h2>ข้อสังเกตเชิงปฏิบัติการ</h2><div class="line"></div></div>
   <div class="card"><div class="ct">Operational Flags</div><div class="cs">ประเด็นสำคัญจากข้อมูล C3I</div>
     <div class="flags" id="flags"></div>
+  </div>
+
+  <div class="sh"><h2>G0 — วิเคราะห์ผลการปฏิบัติ</h2><div class="line"></div></div>
+  <div style="background:rgba(57,208,216,.07);border:1px solid rgba(57,208,216,.25);border-radius:6px;padding:6px 14px;margin-bottom:12px;font-size:11px;color:var(--cyan)">
+    📊 วิเคราะห์จากไฟล์ XLS มี.ค. 2569 (56 รายการ) — G0 = ส่งสายตรวจออกแต่ไม่พบเหตุจริง | ข้อมูลเดือนอื่นจะปรากฏเมื่อ import XLS เพิ่มเติม
+  </div>
+  <div class="g5">
+    <div class="kpi" style="border-color:rgba(57,208,216,.4)"><div class="lbl">เหตุทั้งหมด (มี.ค.)</div><div class="val" style="color:var(--cyan)">56</div><div class="sub">G1+G2+G0+ยกเลิก/ซ้ำ</div></div>
+    <div class="kpi" style="border-color:rgba(57,208,216,.4)"><div class="lbl">False Alarm Rate</div><div class="val" style="color:var(--cyan)">39.2%</div><div class="sub">G0 ÷ (G1+G2+G0)</div></div>
+    <div class="kpi" style="border-color:rgba(57,208,216,.4)"><div class="lbl">G0 ไม่มีเหตุ</div><div class="val" style="color:var(--cyan)">19</div><div class="sub">ออกตรวจแล้ว ไม่พบเหตุเกิดขึ้นจริง</div></div>
+    <div class="kpi" style="border-color:rgba(46,160,67,.4)"><div class="lbl">G0 ยุติก่อนถึง</div><div class="val" style="color:#2ea043">1</div><div class="sub">มีหลักฐาน "แยกย้ายก่อนหน้า"</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct" style="color:var(--cyan)">G0 — แยกประเภท มี.ค. 2569</div>
+      <div class="cs">ไม่พบเหตุจริง 20 ครั้ง จาก 51 ครั้งที่ออกตรวจ (39.2%)</div>
+      <canvas id="g0SubChart" height="160"></canvas>
+      <div class="insight" style="margin-top:8px"><strong style="color:rgba(224,82,82,.9)">G0/G1 รวม 17</strong> (ไม่มีเหตุ 16 + ยุติก่อนถึง 1) &nbsp;|&nbsp; <strong style="color:var(--gr2)">G0/G2 รวม 3</strong> (ไม่มีเหตุ 3) &nbsp;|&nbsp; <strong style="color:#2ea043">ยุติก่อนถึง</strong> = มีหลักฐาน "แยกย้าย" ในรายงาน</div>
+    </div>
+    <div class="card">
+      <div class="ct" style="color:var(--cyan)">ประสิทธิภาพการส่งกำลัง มี.ค. 2569</div>
+      <div class="cs">เหตุจริงที่สายตรวจดำเนินการได้ vs ออกตรวจแต่ไม่พบ</div>
+      <canvas id="g0DispatchChart" height="160"></canvas>
+      <div class="insight" style="margin-top:8px">เหตุดำเนินการได้ <strong style="color:var(--green)">31 ราย (60.8%)</strong> | G0 ออกเปล่า <strong style="color:var(--cyan)">20 ราย (39.2%)</strong> | ยกเลิก/ซ้ำ 5 ราย</div>
+    </div>
+  </div>
+
+  <!-- G0 Detail Breakdown -->
+  <div class="card" style="margin-top:4px">
+    <div class="ct" style="color:var(--cyan)">รายละเอียด G0/G1 — เหตุชีวิตที่ไม่พบเมื่อสายตรวจถึง (17 ครั้ง)</div>
+    <div class="cs">ข้อมูลสำหรับตอบคำถามผู้บังคับบัญชา — วิเคราะห์จาก XLS มี.ค. 2569</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
+      <div>
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">แยกตามประเภทเหตุที่รับแจ้ง</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="background:rgba(224,82,82,.25);border-left:3px solid #e05252;padding:4px 8px;flex:1;font-size:12px;border-radius:0 4px 4px 0">
+              <strong>200 ทะเลาะวิวาท</strong>
+              <span style="float:right;color:var(--cyan);font-weight:700">11 ครั้ง</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="background:rgba(224,82,82,.15);border-left:3px solid rgba(224,82,82,.6);padding:4px 8px;flex:1;font-size:12px;border-radius:0 4px 4px 0">
+              <strong>221 ทำร้ายบาดเจ็บ</strong>
+              <span style="float:right;color:var(--cyan);font-weight:700">4 ครั้ง</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="background:rgba(224,82,82,.08);border-left:3px solid rgba(224,82,82,.3);padding:4px 8px;flex:1;font-size:12px;border-radius:0 4px 4px 0">
+              <strong>931 บุคคลเร่ร่อน</strong>
+              <span style="float:right;color:var(--text-dim);font-weight:700">1 ครั้ง</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="background:rgba(224,82,82,.08);border-left:3px solid rgba(224,82,82,.3);padding:4px 8px;flex:1;font-size:12px;border-radius:0 4px 4px 0">
+              <strong>251 หน่วงเหนี่ยวกักขัง</strong>
+              <span style="float:right;color:var(--text-dim);font-weight:700">1 ครั้ง</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">ผลการปฏิบัติ</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="background:rgba(57,208,216,.1);border-left:3px solid var(--cyan);padding:6px 10px;border-radius:0 4px 4px 0">
+            <div style="font-size:12px;font-weight:600">ไม่มีเหตุ</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px">ออกตรวจ ตรวจสอบแล้ว ไม่พบเหตุเกิดขึ้นจริง<br>รวมกรณี ว.13 ไม่รับสาย (4) และปกปิด ว.13 (5)</div>
+            <div style="font-size:16px;font-weight:700;color:var(--cyan);margin-top:2px">16 ครั้ง (G0/G1)</div>
+          </div>
+          <div style="background:rgba(46,160,67,.1);border-left:3px solid #2ea043;padding:6px 10px;border-radius:0 4px 4px 0">
+            <div style="font-size:12px;font-weight:600">ยุติก่อนถึง</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px">รายงานระบุชัดว่า "ได้แยกย้ายกันไปก่อนหน้า"<br>200 ทะเลาะวิวาท — แยกแสควร์ ถ.พระราม 1</div>
+            <div style="font-size:16px;font-weight:700;color:#2ea043;margin-top:2px">1 ครั้ง (G0/G1)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:8px 12px;background:rgba(255,255,255,.04);border-radius:6px;font-size:11.5px;line-height:1.7;color:var(--text-dim)">
+      <strong style="color:var(--text)">📋 สรุปสำหรับผู้บังคับบัญชา:</strong>
+      G0 ทั้ง 20 ครั้ง แบ่งเป็น <strong style="color:#2ea043">ยุติก่อนถึง 1 ครั้ง</strong> (มีหลักฐานรายงานว่าแยกย้าย) และ
+      <strong style="color:var(--cyan)">ไม่มีเหตุ 19 ครั้ง</strong> (ออกตรวจแล้ว ไม่พบเหตุเกิดขึ้นจริง)
+      ใน 19 ครั้งนั้น รวมกรณี ว.13 ไม่รับสาย และปกปิด ซึ่งไม่มีหลักฐานว่ามีเหตุ
+      หลายเหตุมีบันทึกว่า <strong style="color:var(--text)">"ตรวจสอบโดยรอบแล้ว"</strong> — แสดงว่าสายตรวจสังเกตการณ์พื้นที่ ไม่ใช่แค่ไปถึงแล้วกลับ
+    </div>
   </div>
 </div>
 
@@ -610,10 +694,22 @@ const CD={
   }
 };
 
+// G0 Analysis Data — มี.ค. 2569 (from XLS)
+const G0_MAR={total:56,g1:19,g2:12,g0:20,g0_g1:17,g0_g2:3,g0s:{g1_none:16,g1_real:1,g2_none:3},cancel:3,dup:2,far:39.2,far_g1:47.2,far_g2:20.0};
+const G0_MONTHLY=[0,0,20,0];
+const G0_G1_MONTHLY=[0,0,17,0]; // G0 dispatched as G1-type — ไม่พบเหตุ ชีวิต/บุคคล
+const G0_G2_MONTHLY=[0,0,3,0];  // G0 dispatched as G2-type — ไม่พบเหตุ ทรัพย์
+const CANCEL_MONTHLY=[0,0,5,0]; // ยกเลิก/ซ้ำ — เพื่อให้ผลรวมครบ 56
+const G1M=[34,39,19,36]; // G1 confirmed — มี.ค. จาก XLS, เดือนอื่นจาก CD
+const G2M=[31,20,12,16]; // G2 confirmed — มี.ค. จาก XLS, เดือนอื่นจาก CD
+
 // Monthly
 let monthlyChartObj=new Chart(document.getElementById('monthlyChart'),{type:'bar',data:{labels:CD.monthly.labels,datasets:[
-  {label:'กลุ่ม 1 (ชีวิตร่างกาย)',data:CD.monthly.g1,backgroundColor:'rgba(224,82,82,.75)',borderRadius:4,stack:'a'},
-  {label:'กลุ่ม 2 (ทรัพย์)',data:CD.monthly.g2,backgroundColor:'rgba(240,169,74,.75)',borderRadius:4,stack:'a'}
+  {label:'G1 พบเหตุ (ชีวิต)',data:G1M,backgroundColor:'rgba(224,82,82,.8)',borderRadius:4,stack:'a'},
+  {label:'G0/G1 ไม่พบ (ชีวิต)',data:G0_G1_MONTHLY,backgroundColor:'rgba(224,82,82,.35)',borderRadius:4,stack:'a'},
+  {label:'G2 พบเหตุ (ทรัพย์)',data:G2M,backgroundColor:'rgba(240,169,74,.8)',borderRadius:4,stack:'a'},
+  {label:'G0/G2 ไม่พบ (ทรัพย์)',data:G0_G2_MONTHLY,backgroundColor:'rgba(240,169,74,.35)',borderRadius:4,stack:'a'},
+  {label:'ยกเลิก/ซ้ำ',data:CANCEL_MONTHLY,backgroundColor:'rgba(139,148,158,.4)',borderRadius:4,stack:'a'}
 ]},options:{responsive:true,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:11}}}},
 scales:{x:{grid:{color:'rgba(48,54,61,.5)'}},y:{grid:{color:'rgba(48,54,61,.5)'},max:80}},
 onClick:(e,els)=>{
@@ -621,8 +717,8 @@ onClick:(e,els)=>{
 }}});
 
 // Donut
-let donutChartObj=new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:['กลุ่ม 1','กลุ่ม 2'],datasets:[{data:[149,83],backgroundColor:['rgba(224,82,82,.8)','rgba(240,169,74,.8)'],borderColor:['#e05252','#f0a94a'],borderWidth:2}]},
-options:{responsive:true,cutout:'62%',plugins:{legend:{position:'bottom',labels:{padding:14,font:{size:12}}},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed} เหตุ (${((c.parsed/232)*100).toFixed(1)}%)`}}}}});
+let donutChartObj=new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:['G1 พบเหตุ ชีวิต','G0/G1 ไม่พบ','G2 พบเหตุ ทรัพย์','G0/G2 ไม่พบ','ยกเลิก/ซ้ำ'],datasets:[{data:[128,17,79,3,5],backgroundColor:['rgba(224,82,82,.85)','rgba(224,82,82,.3)','rgba(240,169,74,.85)','rgba(240,169,74,.3)','rgba(139,148,158,.4)'],borderColor:['#e05252','#e05252','#f0a94a','#f0a94a','#8b949e'],borderWidth:2}]},
+options:{responsive:true,cutout:'62%',plugins:{legend:{position:'bottom',labels:{padding:10,font:{size:11}}},tooltip:{callbacks:{label:c=>{const t=c.dataset.data.reduce((a,b)=>a+b,0);return ` ${c.label}: ${c.parsed} (${((c.parsed/t)*100).toFixed(1)}%)`;}}}}}});
 
 let monthlyG1ChartObj=null,monthlyG2ChartObj=null;
 function setMonthlyFilter(idx,btn){
@@ -633,17 +729,26 @@ function setMonthlyFilter(idx,btn){
   const totals=[65,59,56,52];
 
   // Update monthly bar chart — highlight selected
-  const alphas=idx===null?['.75','.75','.75','.75']:CD.monthly.labels.map((_,i)=>i===idx?'.9':'.2');
-  monthlyChartObj.data.datasets[0].backgroundColor=alphas.map(a=>`rgba(224,82,82,${a})`);
-  monthlyChartObj.data.datasets[1].backgroundColor=alphas.map(a=>`rgba(240,169,74,${a})`);
+  const hi=idx===null;
+  const aG1=CD.monthly.labels.map((_,i)=>hi||i===idx?'.8':'.15');
+  const aG0=CD.monthly.labels.map((_,i)=>hi||i===idx?'.35':'.07');
+  const aC=CD.monthly.labels.map((_,i)=>hi||i===idx?'.4':'.08');
+  monthlyChartObj.data.datasets[0].backgroundColor=aG1.map(a=>`rgba(224,82,82,${a})`);
+  monthlyChartObj.data.datasets[1].backgroundColor=aG0.map(a=>`rgba(224,82,82,${a})`);
+  monthlyChartObj.data.datasets[2].backgroundColor=aG1.map(a=>`rgba(240,169,74,${a})`);
+  monthlyChartObj.data.datasets[3].backgroundColor=aG0.map(a=>`rgba(240,169,74,${a})`);
+  monthlyChartObj.data.datasets[4].backgroundColor=aC.map(a=>`rgba(139,148,158,${a})`);
   monthlyChartObj.update();
 
   // Update donut
-  const g1=idx===null?149:CD.monthly.g1[idx];
-  const g2=idx===null?83:CD.monthly.g2[idx];
-  const tot=idx===null?232:totals[idx];
-  donutChartObj.data.datasets[0].data=[g1,g2];
-  donutChartObj.options.plugins.tooltip.callbacks.label=c=>`${c.label}: ${c.parsed} (${((c.parsed/tot)*100).toFixed(1)}%)`;
+  const g1=idx===null?128:G1M[idx];
+  const g0_g1=idx===null?17:(G0_G1_MONTHLY[idx]||0);
+  const g2=idx===null?79:G2M[idx];
+  const g0_g2=idx===null?3:(G0_G2_MONTHLY[idx]||0);
+  const cancel=idx===null?5:(CANCEL_MONTHLY[idx]||0);
+  const tot=g1+g0_g1+g2+g0_g2+cancel;
+  donutChartObj.data.datasets[0].data=[g1,g0_g1,g2,g0_g2,cancel];
+  donutChartObj.options.plugins.tooltip.callbacks.label=c=>{const t=c.dataset.data.reduce((a,b)=>a+b,0);return `${c.label}: ${c.parsed} (${((c.parsed/t)*100).toFixed(1)}%)`;};
   donutChartObj.update();
 
   if(idx===null){
@@ -651,7 +756,7 @@ function setMonthlyFilter(idx,btn){
     if(monthlyG1ChartObj){monthlyG1ChartObj.destroy();monthlyG1ChartObj=null;}
     if(monthlyG2ChartObj){monthlyG2ChartObj.destroy();monthlyG2ChartObj=null;}
     document.getElementById('monthly-insight').innerHTML=
-      '<strong>แนวโน้ม:</strong> เหตุรวมลดลงต่อเนื่อง 65→52 (-20%) — <strong>กลุ่ม 2 ลดชัดเจน</strong> 31→16 ราย แต่กลุ่ม 1 ยังสูง ~37/เดือน';
+      '<strong>แนวโน้ม:</strong> เหตุรวมลดลงต่อเนื่อง — <strong style="color:var(--gr1)">G1-type FAR มี.ค. = 47.2%</strong> (ออก 36 ครั้ง พบเหตุจริง 19) | <strong style="color:var(--gr2)">G2-type FAR = 20.0%</strong> (ออก 15 ครั้ง พบเหตุจริง 12)';
   } else {
     detail.style.display='block';
     // G1 type breakdown for this month
@@ -667,8 +772,10 @@ function setMonthlyFilter(idx,btn){
       data:{labels:g2Types.map(x=>x.label),datasets:[{data:g2Types.map(x=>x.val),backgroundColor:'rgba(240,169,74,.75)',borderRadius:3}]},
       options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},
         scales:{x:{max:G2_XMAX,grid:{color:'rgba(48,54,61,.5)'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+    const farG1=g0_g1>0?` | <span style="color:var(--gr1)">FAR G1 = ${G0_MAR.far_g1}% (ออก ${g1+g0_g1} พบ ${g1})</span>`:'';
+    const farG2=g0_g2>0?` | <span style="color:var(--gr2)">FAR G2 = ${G0_MAR.far_g2}% (ออก ${g2+g0_g2} พบ ${g2})</span>`:'';
     document.getElementById('monthly-insight').innerHTML=
-      `<strong>${mLabels[idx]}:</strong> G1 = <strong style="color:var(--gr1)">${g1} เหตุ</strong> | G2 = <strong style="color:var(--gr2)">${g2} เหตุ</strong> | รวม = <strong>${tot}</strong> | สัดส่วน G1 = ${Math.round(g1/tot*100)}%`;
+      `<strong>${mLabels[idx]}:</strong> G1 = <strong style="color:var(--gr1)">${g1}</strong> | G2 = <strong style="color:var(--gr2)">${g2}</strong> | dispatch รวม = <strong>${tot}</strong>${farG1}${farG2}`;
   }
 }
 
@@ -1280,6 +1387,38 @@ const imgDrop=document.getElementById('img-drop');
 imgDrop.addEventListener('dragover',e=>{e.preventDefault();imgDrop.classList.add('dragover');});
 imgDrop.addEventListener('dragleave',()=>imgDrop.classList.remove('dragover'));
 imgDrop.addEventListener('drop',e=>{e.preventDefault();imgDrop.classList.remove('dragover');handleImage(e.dataTransfer.files[0]);});
+
+// =========================================================
+// G0 CHARTS
+// =========================================================
+(function(){
+  const subCtx=document.getElementById('g0SubChart');
+  const dispCtx=document.getElementById('g0DispatchChart');
+  if(!subCtx||!dispCtx) return;
+  const d=G0_MAR;
+  // Sub-type donut
+  new Chart(subCtx,{type:'doughnut',
+    data:{labels:['G0/G1 ไม่มีเหตุ','G0/G1 ยุติก่อนถึง','G0/G2 ไม่มีเหตุ'],
+      datasets:[{data:[d.g0s.g1_none,d.g0s.g1_real,d.g0s.g2_none],
+        backgroundColor:['rgba(224,82,82,.35)','rgba(46,160,67,.75)','rgba(240,169,74,.35)'],
+        borderColor:['#e05252','#2ea043','#f0a94a'],borderWidth:2}]},
+    options:{responsive:true,cutout:'58%',
+      plugins:{legend:{position:'bottom',labels:{padding:12,font:{size:11}}},
+        tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed} ครั้ง (${Math.round(c.parsed/d.g0*100)}%)`}}}}});
+  // Dispatch efficiency bar
+  new Chart(dispCtx,{type:'bar',
+    data:{labels:['มี.ค. 2569'],
+      datasets:[
+        {label:'G1 เหตุชีวิต',data:[d.g1],backgroundColor:'rgba(224,82,82,.75)',borderRadius:4,stack:'a'},
+        {label:'G2 เหตุทรัพย์',data:[d.g2],backgroundColor:'rgba(240,169,74,.75)',borderRadius:4,stack:'a'},
+        {label:'G0 ไม่พบเหตุ',data:[d.g0],backgroundColor:'rgba(57,208,216,.6)',borderRadius:4,stack:'a'},
+        {label:'ยกเลิก/ซ้ำ',data:[d.cancel+d.dup],backgroundColor:'rgba(139,148,158,.4)',borderRadius:4,stack:'a'}
+      ]},
+    options:{responsive:true,indexAxis:'y',
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},
+      scales:{x:{stacked:true,grid:{color:'rgba(48,54,61,.5)'},max:60},
+        y:{stacked:true,grid:{color:'rgba(48,54,61,.5)'}}}}});
+})();
 
 // =========================================================
 // DATA UPLOAD
