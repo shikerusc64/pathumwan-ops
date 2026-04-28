@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>สุ่มภารกิจ — สน.ปทุมวัน</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Sarabun','Helvetica Neue',Arial,sans-serif;background:#0e1c2f;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.wrap{width:100%;max-width:380px;}
+
+/* HOME */
+.logo{text-align:center;margin-bottom:28px;}
+.logo-title{font-size:20px;font-weight:700;color:#e2e8f0;letter-spacing:1px;}
+.logo-sub{font-size:13px;color:#64748b;margin-top:4px;}
+.btn-main{display:block;width:100%;padding:15px;font-size:16px;font-weight:700;font-family:inherit;border:none;border-radius:12px;cursor:pointer;background:#2563eb;color:#fff;margin-bottom:12px;transition:opacity .15s,transform .1s;}
+.btn-main:active{opacity:.85;transform:scale(.98);}
+.btn-main.ghost{background:transparent;color:#94a3b8;border:1px solid #1e3a5a;font-size:14px;font-weight:500;}
+.divider{text-align:center;color:#334155;font-size:12px;margin:4px 0 12px;}
+.input-code{width:100%;padding:13px;font-size:20px;font-weight:700;font-family:inherit;background:#172035;border:1px solid #1e3a5a;border-radius:10px;color:#e2e8f0;text-align:center;letter-spacing:8px;margin-bottom:10px;}
+.input-code::placeholder{letter-spacing:0;font-size:14px;font-weight:400;color:#334155;}
+.input-code:focus{outline:none;border-color:#2563eb;}
+
+/* PLAY */
+.play-header{text-align:center;margin-bottom:20px;}
+.play-title{font-size:17px;font-weight:700;color:#e2e8f0;}
+.play-sub{font-size:13px;color:#64748b;margin-top:4px;}
+.session-pill{display:inline-block;background:#172035;border:1px solid #1e3a5a;border-radius:20px;padding:5px 14px;font-size:12px;color:#94a3b8;margin-top:8px;cursor:pointer;}
+.session-pill span{color:#2563eb;font-weight:700;letter-spacing:3px;}
+
+/* Unit selector */
+.unit-row{display:flex;gap:8px;margin-bottom:20px;}
+.ubtn{flex:1;padding:11px 0;font-size:13px;font-weight:600;font-family:inherit;border:1px solid #1e3a5a;background:#172035;color:#94a3b8;border-radius:9px;cursor:pointer;transition:all .2s;}
+.ubtn.selected{background:#2563eb;color:#fff;border-color:#2563eb;}
+.ubtn:disabled{opacity:.35;cursor:not-allowed;}
+.unit-prompt{text-align:center;font-size:13px;color:#64748b;margin-bottom:10px;}
+
+/* Cards */
+.cards-row{display:flex;gap:12px;justify-content:center;margin:0 0 20px;}
+.cw{flex:1;max-width:108px;cursor:pointer;perspective:900px;}
+.ci{position:relative;width:100%;height:158px;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.4,0,.2,1);}
+.ci.flipped{transform:rotateY(180deg);}
+.cf{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+.cf-front{background:#172035;border:1px solid #1e3a5a;}
+.cf-front .cn{font-size:30px;font-weight:800;color:#2563eb;}
+.cf-front .cs{width:26px;height:26px;border-radius:50%;border:2px solid #1e3a5a;}
+.cf-back{transform:rotateY(180deg);padding:14px;text-align:center;}
+.cf-back .mn{font-size:14px;font-weight:700;color:#fff;line-height:1.35;}
+.cf-back .ul{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;}
+/* states */
+.cw.taken .cf-front{background:#111a28;border-color:#0f1e33;}
+.cw.taken .cf-front .cn{color:#1e3a5a;}
+.cw.taken .cf-front .cs{border-color:#0f1e33;}
+.cw.my-pick .cf-front{border:2px solid #f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.15);}
+.cw.disabled-card{cursor:default;}
+
+/* Status */
+.status-box{background:#172035;border:1px solid #1e3a5a;border-radius:12px;padding:12px 16px;margin-bottom:14px;}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;}
+.srow+.srow{border-top:1px solid #0f1e33;}
+.srow-name{font-size:13px;color:#94a3b8;}
+.srow-name span{color:#e2e8f0;font-weight:600;}
+.sdot{width:10px;height:10px;border-radius:50%;background:#1e3a5a;flex-shrink:0;}
+.sdot.done{background:#22c55e;}
+.smsg{text-align:center;font-size:13px;color:#64748b;min-height:20px;margin-bottom:6px;}
+
+/* Copy toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:#1e3a5a;color:#e2e8f0;font-size:13px;padding:8px 18px;border-radius:20px;opacity:0;transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Reveal banner */
+.reveal-banner{text-align:center;padding:10px 0 4px;}
+.reveal-banner .rb-title{font-size:16px;font-weight:700;color:#e2e8f0;}
+.reveal-banner .rb-sub{font-size:12px;color:#64748b;margin-top:3px;}
+
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <div id="s-home">
+    <div class="logo">
+      <div class="logo-title">สุ่มภารกิจ</div>
+      <div class="logo-sub">สัปดาห์แรกปฏิบัติการ — สน.ปทุมวัน</div>
+    </div>
+    <button class="btn-main" onclick="createGame()">สร้างเกมสุ่มภารกิจ</button>
+    <div class="divider">หรือมีรหัสอยู่แล้ว</div>
+    <input class="input-code" id="joinInput" type="text" maxlength="6" placeholder="ใส่รหัสเกม" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+    <button class="btn-main ghost" onclick="joinByCode()">เข้าร่วม</button>
+  </div>
+
+  <!-- PLAY -->
+  <div id="s-play" class="hidden">
+    <div class="play-header">
+      <div class="play-title" id="play-title">เลือกการ์ดของคุณ</div>
+      <div class="play-sub" id="play-sub">เลือกชุดและแตะการ์ด</div>
+      <div class="session-pill" onclick="copyLink()" title="แตะเพื่อคัดลอกลิงค์">
+        รหัส <span id="code-label">——</span>
+      </div>
+    </div>
+
+    <div class="unit-prompt">ฉันคือ</div>
+    <div class="unit-row" id="unit-row">
+      <button class="ubtn" id="ub1" onclick="selectUnit(1)">ชุดที่ 1</button>
+      <button class="ubtn" id="ub2" onclick="selectUnit(2)">ชุดที่ 2</button>
+      <button class="ubtn" id="ub3" onclick="selectUnit(3)">ชุดที่ 3</button>
+    </div>
+
+    <div class="cards-row">
+      <div class="cw" id="cw0" onclick="pickCard(0)">
+        <div class="ci" id="ci0">
+          <div class="cf cf-front"><div class="cn">1</div><div class="cs"></div></div>
+          <div class="cf cf-back" id="cb0"><div class="mn">—</div><div class="ul"></div></div>
+        </div>
+      </div>
+      <div class="cw" id="cw1" onclick="pickCard(1)">
+        <div class="ci" id="ci1">
+          <div class="cf cf-front"><div class="cn">2</div><div class="cs"></div></div>
+          <div class="cf cf-back" id="cb1"><div class="mn">—</div><div class="ul"></div></div>
+        </div>
+      </div>
+      <div class="cw" id="cw2" onclick="pickCard(2)">
+        <div class="ci" id="ci2">
+          <div class="cf cf-front"><div class="cn">3</div><div class="cs"></div></div>
+          <div class="cf cf-back" id="cb2"><div class="mn">—</div><div class="ul"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-box">
+      <div class="srow"><span class="srow-name"><span>ชุดที่ 1</span></span><div class="sdot" id="sd1"></div></div>
+      <div class="srow"><span class="srow-name"><span>ชุดที่ 2</span></span><div class="sdot" id="sd2"></div></div>
+      <div class="srow"><span class="srow-name"><span>ชุดที่ 3</span></span><div class="sdot" id="sd3"></div></div>
+    </div>
+
+    <div class="smsg" id="smsg">รอทุกชุดเลือกการ์ด</div>
+    <button class="btn-main ghost hidden" id="restart-btn" onclick="goHome()">สร้างเกมใหม่</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">คัดลอกลิงค์แล้ว</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyCDCb_pVAlzyhmfz1CfsHT3mMpKhZX2Obw",
+  authDomain:"pathumwan-ops.firebaseapp.com",
+  databaseURL:"https://pathumwan-ops-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"pathumwan-ops",
+  appId:"1:885912094879:web:812e36a0248d56907f3aaa"
+});
+const db = firebase.database();
+
+const MISSIONS = ['สายตรวจ','ถวายความปลอดภัย','วันพัก'];
+const M_COLORS  = ['#1d4ed8','#92400e','#166534'];
+
+let sid=null, myUnit=0, myCard=null, revealed=false;
+
+function shuffle(a){
+  const x=[...a];
+  for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}
+  return x;
+}
+function randId(){
+  return Math.random().toString(36).substr(2,6).toUpperCase();
+}
+
+// ── on load: check URL ──────────────────────────────────
+(function(){
+  const p=new URLSearchParams(location.search);
+  const s=p.get('s');
+  if(s) enterSession(s);
+})();
+
+// ── create ──────────────────────────────────────────────
+function createGame(){
+  const id=randId();
+  const missions=shuffle(MISSIONS);
+  db.ref('missionDraw/'+id).set({
+    missions, picks:{}, status:'waiting', createdAt:Date.now()
+  }).then(()=>{
+    history.replaceState(null,'','?s='+id);
+    enterSession(id);
+  }).catch(e=>alert('ไม่สามารถสร้างเกมได้: '+e.message));
+}
+
+function joinByCode(){
+  const v=document.getElementById('joinInput').value.trim();
+  if(v.length<4){alert('ใส่รหัสเกม (4–6 ตัว)');return;}
+  history.replaceState(null,'','?s='+v);
+  enterSession(v);
+}
+
+// ── enter session ────────────────────────────────────────
+function enterSession(id){
+  sid=id;
+  myUnit=parseInt(localStorage.getItem('mdu_'+id)||'0');
+  const stored=localStorage.getItem('mdc_'+id);
+  myCard=stored!==null?parseInt(stored):null;
+
+  document.getElementById('s-home').classList.add('hidden');
+  document.getElementById('s-play').classList.remove('hidden');
+  document.getElementById('code-label').textContent=id;
+
+  // Restore unit button
+  if(myUnit){
+    document.getElementById('ub'+myUnit).classList.add('selected');
+    [1,2,3].forEach(i=>{if(i!==myUnit)document.getElementById('ub'+i).disabled=true;});
+  }
+
+  db.ref('missionDraw/'+id).on('value', snap=>{
+    const data=snap.val();
+    if(!data){document.getElementById('smsg').textContent='ไม่พบเกมนี้';return;}
+    render(data);
+  });
+}
+
+// ── select unit ─────────────────────────────────────────
+function selectUnit(n){
+  if(myUnit) return;
+  myUnit=n;
+  localStorage.setItem('mdu_'+sid,n);
+  document.getElementById('ub'+n).classList.add('selected');
+  [1,2,3].forEach(i=>{if(i!==n)document.getElementById('ub'+i).disabled=true;});
+}
+
+// ── pick card ────────────────────────────────────────────
+function pickCard(idx){
+  if(revealed) return;
+  if(!myUnit){alert('เลือกชุดของคุณก่อน');return;}
+  if(myCard!==null) return;
+
+  db.ref('missionDraw/'+sid+'/picks').once('value', snap=>{
+    const p=snap.val()||{};
+    if(Object.values(p).includes(idx)){return;}
+    if(p[myUnit]!==undefined){return;}
+
+    p[myUnit]=idx;
+    myCard=idx;
+    localStorage.setItem('mdc_'+sid,idx);
+
+    db.ref('missionDraw/'+sid+'/picks').set(p).then(()=>{
+      if(Object.keys(p).length===3){
+        db.ref('missionDraw/'+sid+'/status').set('revealed');
+      }
+    });
+  });
+}
+
+// ── render ───────────────────────────────────────────────
+function render(data){
+  const picks=data.picks||{};
+  const missions=data.missions||[];
+  const status=data.status;
+
+  // Status dots
+  [1,2,3].forEach(u=>{
+    document.getElementById('sd'+u).className='sdot'+(picks[u]!==undefined?' done':'');
+  });
+
+  // Card states
+  const takenCards=Object.values(picks).map(Number);
+  [0,1,2].forEach(ci=>{
+    const cw=document.getElementById('cw'+ci);
+    const isMe=myCard===ci;
+    const isTaken=takenCards.includes(ci)&&!isMe;
+    cw.className='cw'+(isMe?' my-pick':isTaken?' taken disabled-card':'');
+  });
+
+  // Card backs (set content before reveal)
+  if(missions.length){
+    [0,1,2].forEach(ci=>{
+      const cb=document.getElementById('cb'+ci);
+      const m=missions[ci];
+      const mIdx=MISSIONS.indexOf(m);
+      const col=mIdx>=0?M_COLORS[mIdx]:'#1e3a5a';
+      cb.style.background=col;
+      const pickerUnit=Object.keys(picks).find(u=>parseInt(picks[u])===ci);
+      cb.innerHTML=`<div class="mn">${m}</div><div class="ul">${pickerUnit?'ชุดที่ '+pickerUnit:''}</div>`;
+    });
+  }
+
+  const cnt=Object.keys(picks).length;
+
+  if(status==='revealed'&&!revealed){
+    revealed=true;
+    document.getElementById('play-title').textContent='ผลการสุ่มภารกิจ';
+    document.getElementById('play-sub').textContent='สัปดาห์แรก — ยืนยันแล้ว';
+    document.getElementById('smsg').textContent='';
+    document.getElementById('restart-btn').classList.remove('hidden');
+    [0,1,2].forEach(ci=>{
+      setTimeout(()=>document.getElementById('ci'+ci).classList.add('flipped'), ci*450+300);
+    });
+  } else if(status!=='revealed'){
+    document.getElementById('smsg').textContent=
+      cnt===0?'รอทุกชุดเลือกการ์ด':
+      cnt===1?'รออีก 2 ชุด...':
+      cnt===2?'รออีกชุดเดียว...':'กำลังเปิดเผยผล...';
+  }
+}
+
+// ── copy link ────────────────────────────────────────────
+function copyLink(){
+  const url=location.href;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(url);
+  } else {
+    const ta=document.createElement('textarea');
+    ta.value=url;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);
+  }
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function goHome(){
+  history.replaceState(null,'',location.pathname);
+  location.reload();
+}
+</script>
+</body>
+</html>
