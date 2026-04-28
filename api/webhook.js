@@ -34,32 +34,44 @@ export default async function handler(req, res) {
   res.status(200).send('OK');
 }
 
+function getField(text, ...keys) {
+  for (const k of keys) {
+    const m = text.match(new RegExp(k + '[:\\s]+([^\\n]+)'));
+    if (m) return m[1].trim();
+  }
+  return '';
+}
+
 function parseReport(text) {
-  const get = (k) => { const m = text.match(new RegExp(k+'[:\\s]+(.+)')); return m?m[1].trim():''; };
   const now = new Date();
-  const v15raw = get('✅[\\s\\S]*?ผล ว\\.15')||get('ผล ว\\.15')||'';
-  const id = `PTW_${now.toISOString().replace(/[-:T.]/g,'').slice(0,14)}_${Math.floor(Math.random()*1000)}`;
-  return {
-    id, ts: now.toISOString(),
-    date: get('📅[\\s\\S]*?วันที่')||get('วันที่'),
-    time: get('🕐[\\s\\S]*?เวลา')||get('เวลา'),
-    officer: get('👮[\\s\\S]*?ชุดสายตรวจ')||get('ชุดสายตรวจ'),
-    zone: get('📍[\\s\\S]*?จุดตรวจ')||get('จุดตรวจ'),
-    code: get('🚨[\\s\\S]*?รหัสเหตุ')||get('รหัสเหตุ'),
-    mission: get('📝[\\s\\S]*?ประเภทภารกิจ')||get('ประเภทภารกิจ'),
-    detail: get('รายละเอียด'),
-    v15: ['ว.15','ว15','พบ'].some(k=>v15raw.includes(k)),
-    raw: text
-  };
+  const officer = getField(text, '👮‍♂️\\s*ผู้ปฏิบัติ', '👮\\s*ชุดสายตรวจ', 'ผู้ปฏิบัติ', 'ชุดสายตรวจ');
+  const unit = getField(text, '🚓\\s*ประเภทสายตรวจ', 'ประเภทสายตรวจ');
+  const zone = getField(text, '📍\\s*จุดตรวจ', 'จุดตรวจ');
+  const detail = getField(text, '📝\\s*รายละเอียด', 'รายละเอียด');
+  const codeMatch = detail.match(/เหตุ\s*(\d{3})/);
+  const code = codeMatch ? codeMatch[1] : getField(text, '🚨\\s*รหัสเหตุ', 'รหัสเหตุ');
+  const mission = getField(text, '-\\s*ภารกิจ', '📝\\s*ประเภทภารกิจ', 'ประเภทภารกิจ', 'ภารกิจ');
+  const datetime = getField(text, '⏱️\\s*เวลา', 'เวลา');
+  const coordMatch = text.match(/q=([\d.]+),([\d.]+)/);
+  const lat = coordMatch ? parseFloat(coordMatch[1]) : 0;
+  const lng = coordMatch ? parseFloat(coordMatch[2]) : 0;
+  const v15Keywords = ['ว.15','ว15','ว. 15','วัด.15','ว.l5','ว.๑๕'];
+  const noV15Keywords = ['ไม่ ว.15','ไม่ว.15','ไม่พบ','ไม่ วัด.15','ไม่วัด.15'];
+  const hasNo = noV15Keywords.some(k => text.includes(k));
+  const hasYes = v15Keywords.some(k => text.includes(k));
+  const v15 = hasYes && !hasNo;
+  const id = `PTW_${now.toISOString().replace(/[-:T.Z]/g,'').slice(0,14)}_${Math.floor(Math.random()*1000)}`;
+  return { id, ts: now.toISOString(), datetime, officer, unit, zone, code,
+           event_name: EVENT_CODES[code] || code, mission, detail, v15, lat, lng, raw: text };
 }
 
 function validateReport(p) {
   const e = [];
-  if (!p.officer) e.push('ไม่พบ ชุดสายตรวจ');
+  if (!p.officer) e.push('ไม่พบ ผู้ปฏิบัติ');
   if (!p.zone) e.push('ไม่พบ จุดตรวจ');
-  if (!p.code) e.push('ไม่พบ รหัสเหตุ');
-  if (!p.mission) e.push('ไม่พบ ประเภทภารกิจ');
-  if (p.mission && !MISSION_TYPES.includes(p.mission)) e.push(`ประเภทภารกิจ "${p.mission}" ไม่ถูกต้อง`);
+  if (!p.code) e.push('ไม่พบ รหัสเหตุ (เช่น เหตุ910)');
+  if (!p.mission) e.push('ไม่พบ ภารกิจ');
+  if (p.mission && !MISSION_TYPES.includes(p.mission)) e.push(`ภารกิจ "${p.mission}" ไม่ถูกต้อง`);
   return e;
 }
 
