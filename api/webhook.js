@@ -2,7 +2,7 @@ import crypto from 'crypto';
 
 const LINE_CHANNEL_TOKEN = process.env.LINE_CHANNEL_TOKEN || '';
 const LINE_CHANNEL_SECRET = process.env.LINE_CHANNEL_SECRET || '';
-const FIREBASE_DB_URL = '<https://pathumwan-ops-default-rtdb.asia-southeast1.firebasedatabase.app>';
+const FIREBASE_DB_URL = 'https://pathumwan-ops-default-rtdb.asia-southeast1.firebasedatabase.app';
 const FIREBASE_DB_SECRET = process.env.FIREBASE_DB_SECRET || '';
 
 const EVENT_CODES = {
@@ -80,14 +80,14 @@ function validateReport(p) {
 
 async function saveFirebase(p) {
   if (!FIREBASE_DB_SECRET) return;
-  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${<p.id>}.json?auth=${FIREBASE_DB_SECRET}`,{
+  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${p.id}.json?auth=${FIREBASE_DB_SECRET}`,{
     method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(p)
   });
 }
 
 async function reply(token, text) {
   if (!LINE_CHANNEL_TOKEN || !token) return;
-  await fetch('<https://api.line.me/v2/bot/message/reply>',{
+  await fetch('https://api.line.me/v2/bot/message/reply',{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':`Bearer ${LINE_CHANNEL_TOKEN}`},
     body:JSON.stringify({replyToken:token, messages:[{type:'text',text}]})
