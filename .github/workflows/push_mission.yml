@@ -1,0 +1,30 @@
+name: Push Missions to Firebase
+
+on:
+  push:
+    paths:
+      - 'missions_import.json'
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests cryptography
+
+      - name: Write Firebase key
+        run: echo '${{ secrets.FIREBASE_KEY }}' > firebase_key.json
+
+      - name: Push missions to Firebase
+        run: python push_mission.py
+
+      - name: Clean up key
+        if: always()
+        run: rm -f firebase_key.json
