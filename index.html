@@ -656,6 +656,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   </div>
 </div>
 
+
 <footer>สน.ปทุมวัน — ศูนย์ปฏิบัติการ | ข้อมูล C3I: ม.ค.–เม.ย. 2569 (244 เหตุ) | Phase-Based Patrol Approach 3</footer>
 
 <script>
@@ -1980,6 +1981,8 @@ document.getElementById('code-table').innerHTML=
   `<thead><tr><th>รหัส</th><th>ประเภทเหตุ</th><th>กลุ่ม</th></tr></thead><tbody>`+
   CODE.map(c=>`<tr><td><strong style="color:var(--accent2)">${c[0]}</strong></td><td>${c[1]}</td><td style="color:${c[2]==='G1'?'var(--gr1)':'var(--gr2)'}">${c[2]==='G1'?'กลุ่ม 1':'กลุ่ม 2'}</td></tr>`).join('')+
   '</tbody>';
+
+
 
 // Init on load
 initRoster();
