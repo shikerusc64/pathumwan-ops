@@ -138,10 +138,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
 .flag{display:flex;gap:9px;background:var(--surface2);border-radius:7px;
   padding:9px 12px;border-left:3px solid transparent;}
 .flag.r{border-color:var(--gr1);} .flag.y{border-color:var(--gr2);}
-.flag.g{border-color:var(--green);} .flag.p{border-color:var(--purple);}
+.flag.g{border-color:var(--green);} .flag.p{border-color:var(--purple);} .flag.a{border-color:var(--accent2);}
 .flag .d{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0;}
 .flag.r .d{background:var(--gr1);} .flag.y .d{background:var(--gr2);}
-.flag.g .d{background:var(--green);} .flag.p .d{background:var(--purple);}
+.flag.g .d{background:var(--green);} .flag.p .d{background:var(--purple);} .flag.a .d{background:var(--accent2);}
 .flag .ft{font-size:12px;line-height:1.5;}
 .flag .ft strong{color:var(--text);display:block;margin-bottom:1px;}
 /* MONTH TABLE */
@@ -310,6 +310,39 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
     <div class="kpi y"><div class="lbl">กลุ่ม 2 ทรัพย์</div><div class="val" style="color:var(--gr2)">83</div><div class="sub">35.8%</div></div>
     <div class="kpi g"><div class="lbl">เฉลี่ย/เดือน</div><div class="val" style="color:var(--green)">58</div><div class="sub">เหตุ / เดือน</div></div>
     <div class="kpi p"><div class="lbl">Peak Hour</div><div class="val" style="color:var(--purple);font-size:18px">20:00–21:00</div><div class="sub">21 เหตุ (รวม 4 เดือน)</div></div>
+  </div>
+
+  <div class="sh"><h2>วิเคราะห์อาชญากรรม</h2><div class="line"></div></div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="mf-row" id="ca-text-mf" style="margin-bottom:12px">
+      <button class="mf-btn active" onclick="setCaText('all',this)">ภาพรวม</button>
+      <button class="mf-btn" onclick="setCaText('jan',this)">ม.ค.</button>
+      <button class="mf-btn" onclick="setCaText('feb',this)">ก.พ.</button>
+      <button class="mf-btn" onclick="setCaText('mar',this)">มี.ค.</button>
+      <button class="mf-btn" onclick="setCaText('apr',this)">เม.ย.</button>
+    </div>
+    <div id="ca-text-all" class="ca-text-block">
+      <div style="font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:8px">ภาพรวม ม.ค.–เม.ย. 2569 (244 เหตุ)</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--text)">ในช่วง 4 เดือนแรกของปี 2569 สน.ปทุมวัน รับแจ้งเหตุรวม <strong>244 ครั้ง</strong> เฉลี่ย 61 เหตุ/เดือน โดยแนวโน้มรายเดือนเริ่มจาก 65 เหตุ (ม.ค.) ลดลงต่อเนื่องถึง 56 เหตุ (มี.ค.) ก่อนกระโดดขึ้นสู่ 64 เหตุ (เม.ย.) ซึ่งถือเป็นสัญญาณที่ต้องติดตาม</p>
+      <p style="font-size:13px;line-height:1.8;color:var(--text);margin-top:8px"><strong style="color:var(--gr1)">กลุ่ม 1 (ชีวิตร่างกาย)</strong> คือปัญหาหลัก ด้วย 149 เหตุ (61%) โดย <strong>ทะเลาะวิวาท รหัส 200</strong> คิดเป็น 59% ของกลุ่มนี้ (88 ครั้ง) กระจุกตัวในพื้นที่ PCT-01 สกายวอล์ค ช่วง 16:00–21:00 น. <strong style="color:var(--gr2)">กลุ่ม 2 (ทรัพย์สิน)</strong> มีแนวโน้มดีขึ้น ลดจาก 36 เหตุ (ม.ค.) เหลือ 16 เหตุ (เม.ย.) — ลักทรัพย์ รหัส 111 เป็นปัญหาหลัก 61 ครั้ง (74%)</p>
+      <p style="font-size:13px;line-height:1.8;color:var(--text);margin-top:8px">ประเด็นที่ต้องพิจารณาคือ <strong style="color:var(--cyan)">อัตรา G0 (False Alarm) สะสม 25.2%</strong> หรือ 57 ครั้งจาก 226 ครั้งที่ออกตรวจ สูงที่สุดในเดือนมี.ค. (39.2%) ส่วนใหญ่เป็นเหตุ 200 ที่ยุติก่อนสายตรวจถึง ซึ่งสะท้อนถึงลักษณะ Spontaneous Violence ที่คู่กรณีแยกย้ายอย่างรวดเร็ว ช่วงเวลาวิกฤตคือ <strong style="color:var(--purple)">18:00–24:00 น.</strong> คิดเป็น 46% ของเหตุทั้งหมด และถ้ารวมช่วงดึก 00:00–06:00 น. จะอยู่ที่ 65% ของทั้งหมด</p>
+    </div>
+    <div id="ca-text-jan" class="ca-text-block" style="display:none">
+      <div style="font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:8px">ม.ค. 2569 — 65 เหตุ</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--text)">เดือนมกราคมเป็นเดือนที่มีเหตุสูงสุดในไตรมาส ด้วย 65 เหตุ แบ่งเป็น <strong style="color:var(--gr1)">G1 พบเหตุ 21 ครั้ง</strong> (ชีวิตร่างกาย) <strong style="color:var(--gr2)">G2 พบเหตุ 29 ครั้ง</strong> (ทรัพย์สิน) G0 ออกตรวจไม่พบ 9 ครั้ง และยกเลิก/ซ้ำ 6 ครั้ง อัตรา G0 ยังอยู่ในระดับต่ำที่ <strong>15.3%</strong> เหตุทะเลาะวิวาท 200 พบ 17 ครั้ง กระจุกตัวแขวงรองเมือง ช่วง 18:00–23:00 น. ลักทรัพย์ 111 พบ 23 ครั้ง สูงที่สุดในรอบ 4 เดือน สะท้อนช่วงเทศกาลปีใหม่ที่มีนักท่องเที่ยวจำนวนมากในพื้นที่ห้าง MBK/สยาม Overlap Zone A (15:00–17:00) และ B (21:00–23:00) ครอบคลุมช่วงที่เหตุสูงที่สุดได้ตรงจุด</p>
+    </div>
+    <div id="ca-text-feb" class="ca-text-block" style="display:none">
+      <div style="font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:8px">ก.พ. 2569 — 59 เหตุ (−9.2%)</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--text)">เหตุรวมลดลง 9.2% เป็น 59 ครั้ง แต่มีสัญญาณน่าห่วง: <strong style="color:var(--cyan)">G0 Rate พุ่งขึ้นเป็น 27.1%</strong> (16 ครั้ง) สูงกว่าเดือนก่อนเกือบ 2 เท่า G0/G1 เพิ่มจาก 7 เป็น 14 ครั้ง โดยส่วนใหญ่เป็นเหตุ 200 ทะเลาะวิวาทที่ยุติก่อนสายตรวจถึง 12 ครั้ง สะท้อนว่าเหตุลักษณะนี้มักใช้เวลาสั้นและคู่กรณีแยกย้ายเร็ว G2 ลดลงชัดเจนจาก 29 เป็น 20 ครั้ง ซึ่งน่าจะสัมพันธ์กับปริมาณนักท่องเที่ยวที่ลดลงหลังเทศกาล ช่วงเวลาที่เหตุกระจุกตัวยังคงเป็น 18:00–23:00 น. สอดคล้องกับ Phase 3 RED ของระบบสายตรวจ</p>
+    </div>
+    <div id="ca-text-mar" class="ca-text-block" style="display:none">
+      <div style="font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:8px">มี.ค. 2569 — 56 เหตุ (−5.1%) · G0 Rate สูงสุด</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--text)">เหตุรวมต่ำสุดในไตรมาสที่ 56 ครั้ง แต่ <strong style="color:var(--cyan)">G0 Rate สูงสุด 4 เดือนที่ 39.2%</strong> (20 ครั้งจาก 51 ครั้งที่ออกตรวจ) — G0/G1 สูงถึง 17 ครั้ง โดย 11 ครั้งเป็นเหตุ 200 และมีเพียง 1 ครั้งที่มีหลักฐาน "แยกย้ายก่อนหน้า" ชัดเจน G2 ลดต่ำเหลือ 12 ครั้ง (พบเหตุจริง) G2 ลักทรัพย์ลดลงอย่างมีนัยสำคัญ อาจสะท้อนผลของการเพิ่มกำลังในพื้นที่ห้างช่วงกลางวัน อย่างไรก็ดี G1 ทะเลาะวิวาทยังคงสูง และ Response Time ที่ช้าทำให้สัดส่วน G0 พุ่งขึ้น ควรพิจารณาการวาง Pre-position ใน PCT-01 ให้ชิดช่วง 16:00–19:00 น. มากขึ้น</p>
+    </div>
+    <div id="ca-text-apr" class="ca-text-block" style="display:none">
+      <div style="font-size:13px;font-weight:600;color:var(--gr1);margin-bottom:8px">เม.ย. 2569 — 64 เหตุ (+14.3%) ⚠ เพิ่มขึ้น</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--text)">เดือนเมษายนเป็นสัญญาณเตือนที่ต้องจับตา เหตุรวมพุ่งขึ้น 14.3% จาก 56 เป็น 64 ครั้ง โดย <strong style="color:var(--gr1)">G1 กระโดดจาก 18 เป็น 34 ครั้ง</strong> (เพิ่มเกือบ 2 เท่า) ขับเคลื่อนหลักโดยเหตุ 200 ทะเลาะวิวาท (20 ครั้ง) และ 221 ทำร้ายบาดเจ็บ (11 ครั้ง) สอดคล้องกับช่วงสงกรานต์ที่มีการรวมตัวของกลุ่มวัยรุ่นในพื้นที่ PCT-01 มากขึ้น G2 ทรง 16 ครั้ง และ G0 Rate ลดลงเหลือ 19.6% — สะท้อนว่าเหตุที่เกิดขึ้นจริงมีปริมาณสูงขึ้น ไม่ใช่ False Alarm เพิ่ม แนวโน้มนี้จำเป็นต้องติดตามในเดือนพฤษภาคม โดยเฉพาะการ Pre-position กำลังที่ PCT-01 ช่วง 16:00–21:00 น. ก่อนเปิดระบบสายตรวจ Phase-Based อย่างเต็มรูปแบบ 4 พ.ค. 2569</p>
+    </div>
   </div>
 
   <div class="sh"><h2>แนวโน้มรายเดือน</h2><div class="line"></div></div>
@@ -530,10 +563,10 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
       <div class="card">
         <div class="ct">จุด PCT ทั้งหมด</div><div class="cs">Pathumwan Crime Triangles</div>
         <div class="flags">
-          <div class="flag p"><div class="d"></div><div class="ft"><strong>PCT-1: ถ.พระราม 1 / สยาม / MBK</strong>24 เหตุ — เน้น ฉก.600 ช่วง 18:00–24:00</div></div>
-          <div class="flag r"><div class="d"></div><div class="ft"><strong>PCT-2: บริเวณจุฬา / ซอยจุฬา</strong>18 เหตุ — ทะเลาะวิวาทนักศึกษา</div></div>
-          <div class="flag y"><div class="d"></div><div class="ft"><strong>PCT-3: สยาม / MBK / ห้างสรรพสินค้า</strong>11 เหตุ — ลักทรัพย์, วิ่งราว</div></div>
-          <div class="flag g"><div class="d"></div><div class="ft"><strong>PCT-4: ถ.พระราม 4 / ลุมพินี</strong>6 เหตุ — ผู้เร่ร่อน, บุคคลวิกลจริต</div></div>
+          <div class="flag a"><div class="d"></div><div class="ft"><strong>PCT-00: วังสระปทุม</strong>ถวายความปลอดภัย 24 ชม. — ประจำจุด 1 นาย/ผลัด × 3 ผลัด</div></div>
+          <div class="flag p"><div class="d"></div><div class="ft"><strong>PCT-01: สกายวอล์ค แยกปทุมวัน</strong>เสี่ยงสูง 16:00–21:00 — นักศึกษาต่างสถาบันทะเลาะวิวาท ICP เชิงรุก</div></div>
+          <div class="flag r"><div class="d"></div><div class="ft"><strong>PCT-02: ปากซอยพระราม 6 ซอย 15</strong>เสี่ยงสูง 00:01–04:00 — เยาวชนขับ จยย. ก่อกวน / ระเบิดปิงปอง</div></div>
+          <div class="flag y"><div class="d"></div><div class="ft"><strong>PCT-04: รพ.จุฬาลงกรณ์ (สภากาชาดไทย)</strong>วนตรวจตลอดเวร 16:00–22:00 — ประสาน รพ. เมื่อมีเหตุ</div></div>
         </div>
       </div>
     </div>
@@ -1005,10 +1038,10 @@ const mtb=document.getElementById('mtbody');
 // Flags
 const flagData=[
   {c:'r',t:'กลุ่ม 2 (ทรัพย์) ลดลง 48%',b:'31 เหตุ (ม.ค.) → 16 เหตุ (มี.ค.–เม.ย.) — สัญญาณบวก อาจสะท้อนผลสายตรวจเชิงรุก'},
-  {c:'r',t:'กลุ่ม 1 (ชีวิตร่างกาย) ยังสูง ~37/เดือน',b:'ทะเลาะวิวาท (200) = 82 เหตุ / 4 เดือน — เน้น PCT-1 ถ.พระราม 1 / สยาม'},
+  {c:'r',t:'กลุ่ม 1 (ชีวิตร่างกาย) ยังสูง ~37/เดือน',b:'ทะเลาะวิวาท (200) = 88 เหตุ / 4 เดือน — เน้น PCT-01 สกายวอล์ค แยกปทุมวัน 16:00–21:00'},
   {c:'y',t:'Peak 20:00–21:00 (21 เหตุ)',b:'Ph.3 RED ZONE (15:00–22:00) = 102 เหตุ (41.8%) — ช่วงวิกฤตสูงสุด ต้องมี Slot3+ICP เต็มกำลัง'},
   {c:'g',t:'เหตุรวมลดลง 20% ใน 4 เดือน',b:'65→59→56→52 — แนวโน้มดี ควรวิเคราะห์ผล Phase-Based Patrol'},
-  {c:'p',t:'Hot Spot: ถ.พระราม 1 สูงสุด (24 เหตุ)',b:'PCT-1 ยังคงเป็นจุดสำคัญตลอด 4 เดือน'}
+  {c:'p',t:'Hot Spot: PCT-01 สกายวอล์ค / PCT-02 ร.6 ซ.15 — 2 จุดวิกฤต',b:'PCT-01 เสี่ยง 16:00–21:00 | PCT-02 เสี่ยง 00:01–04:00 | Overlap Zone ครอบทั้ง 2 จุด'}
 ];
 document.getElementById('flags').innerHTML=flagData.map(f=>`
   <div class="flag ${f.c}"><div class="d"></div><div class="ft"><strong>${f.t}</strong>${f.b}</div></div>`).join('');
@@ -1137,10 +1170,14 @@ function initMap(){
 
   // PCT_OFFICIAL recommend spots
   const PCT_OFFICIAL=[
-    {lat:13.7463,lng:100.5307,count:24,id:'PCT-1',label:'สกายวอล์ค แยกปทุมวัน',
-     note:'เหตุทะเลาะวิวาท peak 16:00–21:00 | ฉก.600 Pre-position ก่อน 20:00'},
-    {lat:13.7508,lng:100.5216,count:18,id:'PCT-2',label:'ถ.พระราม 6 ซอย 15',
-     note:'เยาวชนรถจักรยานยนต์ + ระเบิดปิงปอง peak 00:01–04:00'}
+    {lat:13.7505,lng:100.5283,count:0,id:'PCT-00',label:'วังสระปทุม',
+     note:'ถวายความปลอดภัย 24 ชม. | 1 นาย/ผลัด × 3 ผลัด | ชุดรับสัปดาห์ ถปภ.'},
+    {lat:13.7463,lng:100.5307,count:24,id:'PCT-01',label:'สกายวอล์ค แยกปทุมวัน',
+     note:'เสี่ยง 16:00–21:00 | นักศึกษาต่างสถาบันทะเลาะวิวาท | ICP เชิงรุก ไม่ประจำจุด'},
+    {lat:13.7508,lng:100.5216,count:18,id:'PCT-02',label:'ปากซอยพระราม 6 ซอย 15',
+     note:'เสี่ยง 00:01–04:00 | เยาวชนขับ จยย. ก่อกวน / ระเบิดปิงปอง | ประสาน P5 ก่อน Deploy'},
+    {lat:13.7336,lng:100.5342,count:6,id:'PCT-04',label:'รพ.จุฬาลงกรณ์',
+     note:'วนตรวจตลอดเวร | เน้น 16:00–22:00 | ห้ามขัดขวางรถ EMS ให้ทางก่อนเสมอ'}
   ];
   PCT_OFFICIAL.forEach(s=>{
     L.circle([s.lat,s.lng],{radius:60,color:'#a371f7',fillColor:'#a371f7',fillOpacity:.5,weight:2})
@@ -1405,7 +1442,7 @@ function initRoster(){
 // DEFAULT_MISSIONS — แสดงเมื่อยังไม่มีข้อมูลใน Firebase/localStorage
 const DEFAULT_MISSIONS=[
   {id:'default_1',type:'alert',author:'ระบบ',
-   title:'ระวังพื้นที่ PCT-1 ช่วง 20:00–23:00',
+   title:'ระวัง PCT-01 สกายวอล์ค ช่วง 16:00–21:00',
    body:'เหตุทะเลาะวิวาทกลุ่มใหญ่มักเกิดบริเวณ MBK / ถ.พระราม 1 ช่วงดึก — ฉก.600 เน้นตรวจ Pre-position ก่อน 20:00',
    dateStr:'24/4/2569 08:00',timeStart:'20:00',timeEnd:'23:00',ts:1},
   {id:'default_2',type:'info',author:'ระบบ',
@@ -1984,6 +2021,15 @@ document.getElementById('code-table').innerHTML=
 
 
 
+// Crime Analysis Text Tabs
+function setCaText(key,btn){
+  document.querySelectorAll('#ca-text-mf .mf-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.ca-text-block').forEach(b=>b.style.display='none');
+  const el=document.getElementById('ca-text-'+key);
+  if(el) el.style.display='block';
+}
+
 // Init on load
 initRoster();
 // Set default date in mission form
@@ -1991,6 +2037,14 @@ initRoster();
   const d=document.getElementById('msg-date');
   if(d) d.value=new Date().toISOString().split('T')[0];
 })();
+// Force chart resize after full page load (fixes responsive:true sizing edge case)
+window.addEventListener('load',function(){
+  [monthlyChartObj,donutChartObj,hourlyChartObj,phaseChartObj,
+   g1Chart,g2Chart,g1MonthChartObj,g2MonthChartObj,
+   g0SubChartObj,g0DispatchChartObj].forEach(function(c){
+    if(c&&typeof c.resize==='function') c.resize();
+  });
+});
 </script>
 </body>
 </html>
