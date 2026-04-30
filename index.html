@@ -12,7 +12,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root {
   --bg:#0d1117; --surface:#161b22; --surface2:#1e2530; --border:#30363d;
@@ -289,8 +288,6 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <div class="tab active" onclick="switchTab('analytics',this)">📊 วิเคราะห์ C3I</div>
   <div class="tab" onclick="switchTab('map',this)">🗺️ แผนที่เหตุ</div>
   <div class="tab" onclick="switchTab('roster',this)">📅 ตารางเวร</div>
-  <div class="tab" onclick="switchTab('mission',this)">📢 แจ้งภารกิจ</div>
-  <div class="tab" onclick="switchTab('upload',this)">📁 นำเข้าข้อมูล</div>
 </div>
 
 <!-- ===== PAGE: ANALYTICS ===== -->
@@ -298,7 +295,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <!-- HOME MISSION BOARD -->
   <div id="home-mission-wrap">
     <div class="sh"><h2>📢 แจ้งภารกิจ &amp; ประชาสัมพันธ์</h2><div class="line"></div>
-      <button class="btn outline" style="font-size:11px;padding:4px 10px;margin-left:8px;white-space:nowrap" onclick="switchTab('mission',document.querySelectorAll('.tab')[3])">+ เพิ่มภารกิจ</button>
+      <button class="btn outline" style="font-size:11px;padding:4px 10px;margin-left:8px;white-space:nowrap" onclick="switchTab('analytics',document.querySelectorAll('.tab')[3])">+ เพิ่มภารกิจ</button>
     </div>
     <div class="mboard-grid" id="home-mission-board"></div>
   </div>
@@ -603,92 +600,8 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   </div>
 </div>
 
-<!-- ===== PAGE: MISSION ===== -->
-<div class="page" id="page-mission">
-  <div class="sh"><h2>แจ้งภารกิจ &amp; ประชาสัมพันธ์ภายใน</h2><div class="line"></div></div>
-  <div class="g2" style="align-items:start">
-    <!-- BOARD -->
-    <div>
-      <div class="card" style="margin-bottom:12px">
-        <div class="ct">กระดานแจ้งภารกิจ</div>
-        <div class="cs">ข่าวประชาสัมพันธ์และภารกิจสำหรับเจ้าหน้าที่</div>
-        <div class="mboard" id="mission-board"></div>
-      </div>
-    </div>
-    <!-- FORM -->
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card">
-        <div class="ct">เพิ่มข้อความแจ้งภารกิจ</div>
-        <div class="cs">กรอกข้อมูลเพื่อประชาสัมพันธ์เจ้าหน้าที่</div>
-        <div class="form-row">
-          <select id="msg-type">
-            <option value="general">📋 ทั่วไป</option>
-            <option value="alert">🔴 แจ้งเตือน</option>
-            <option value="royal">👑 ขบวนเสด็จ</option>
-            <option value="info">ℹ️ ข้อมูล</option>
-          </select>
-          <input id="msg-author" placeholder="ผู้แจ้ง (ชื่อ/ตำแหน่ง)" style="max-width:200px">
-        </div>
-        <div class="form-row"><input id="msg-title" placeholder="หัวเรื่อง / ชื่อภารกิจ"></div>
-        <div class="form-row"><input type="date" id="msg-date" style="max-width:160px"><input id="msg-time-start" placeholder="เวลาเริ่ม เช่น 20:00" style="max-width:130px"><input id="msg-time-end" placeholder="เวลาสิ้นสุด เช่น 24:00" style="max-width:130px"></div>
-        <div class="form-row"><textarea id="msg-body" placeholder="รายละเอียดภารกิจ เส้นทาง เวลา ข้อควรระวัง..."></textarea></div>
-        <button class="btn" onclick="addMsg()">📌 ติดประกาศ</button>
-      </div>
-      <div class="card">
-        <div class="ct">อัปโหลดภาพแจ้งภารกิจ</div>
-        <div class="cs">อัปโหลดภาพขบวนเสด็จหรือ Order ภารกิจ — ระบบจะถอดข้อความให้</div>
-        <div class="upzone" id="img-drop" onclick="document.getElementById('img-input').click()">
-          <div style="font-size:24px">🖼️</div>
-          <strong>ลากรูปภาพมาวางที่นี่</strong>
-          <p>PNG, JPG — รองรับหนังสือราชการ, Order ภารกิจ</p>
-          <input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImage(this.files[0])">
-        </div>
-        <img id="img-preview" src="" alt="preview">
-        <div id="ocr-result"></div>
-        <div id="ocr-buttons" style="display:none;margin-top:10px;display:flex;gap:8px">
-          <button class="btn outline" onclick="useOcrText()">📌 ใช้ข้อความนี้</button>
-          <button class="btn outline" onclick="clearOcr()">ล้าง</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
-<!-- ===== PAGE: UPLOAD ===== -->
-<div class="page" id="page-upload">
-  <div class="sh"><h2>นำเข้าข้อมูล C3I รายสัปดาห์</h2><div class="line"></div></div>
-  <div class="g2">
-    <div class="card">
-      <div class="ct">อัปโหลดไฟล์ข้อมูล C3I</div>
-      <div class="cs">ลากไฟล์ .xls / .xlsx (Export จากระบบ C3I) มาวาง</div>
-      <div class="upzone" id="data-drop" onclick="document.getElementById('data-input').click()">
-        <div style="font-size:28px">📂</div>
-        <strong>ลากไฟล์มาวางที่นี่</strong>
-        <p>รองรับ .xls / .xlsx จากระบบ C3I | .pdf ในอนาคต</p>
-        <input type="file" id="data-input" accept=".xls,.xlsx,.pdf,.json" multiple style="display:none">
-        <br><button class="btn" style="margin-top:8px" onclick="event.stopPropagation();document.getElementById('data-input').click()">เลือกไฟล์</button>
-        <div class="up-status" id="data-status"></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="ct">คำแนะนำการนำเข้าข้อมูล</div><div class="cs">ขั้นตอนอัปเดตรายสัปดาห์</div>
-      <div class="flags">
-        <div class="flag p"><div class="d"></div><div class="ft"><strong>ขั้นตอน 1 — Export PDF</strong>ระบบ C3I สตช. → เลือกช่วงเวลา → Export PDF กลุ่ม 1 และ กลุ่ม 2</div></div>
-        <div class="flag p"><div class="d"></div><div class="ft"><strong>ขั้นตอน 2 — ส่งไฟล์ให้ผู้ดูแล</strong>ส่งทั้ง 2 ไฟล์ให้ผู้ดูแลระบบเพื่อ parse และอัปเดต dashboard</div></div>
-        <div class="flag p"><div class="d"></div><div class="ft"><strong>ขั้นตอน 3 — อัปโหลด JSON</strong>หากมี JSON ที่ parse แล้ว อัปโหลดที่นี่ได้โดยตรง</div></div>
-        <div class="flag g"><div class="d"></div><div class="ft"><strong>ข้อมูลปัจจุบัน</strong>ม.ค.–เม.ย. 2569 | 244 เหตุ | อัปเดต เม.ย. 2569</div></div>
-      </div>
-    </div>
-  </div>
-  <div id="import-preview" style="display:none;margin-bottom:16px;"></div>
-  <div class="sh"><h2>รหัสเหตุ C3I อ้างอิง</h2><div class="line"></div></div>
-  <div class="g1">
-    <div class="card">
-      <div class="ct">รหัสเหตุ C3I (3 หลัก)</div><div class="cs">กลุ่ม 1 ชีวิตร่างกาย และ กลุ่ม 2 ทรัพย์</div>
-      <table class="mt" id="code-table"></table>
-    </div>
-  </div>
-</div>
+
 
 
 <footer>สน.ปทุมวัน — ศูนย์ปฏิบัติการ | ข้อมูล C3I: ม.ค.–เม.ย. 2569 (244 เหตุ) | Phase-Based Patrol Approach 3</footer>
@@ -1665,41 +1578,6 @@ function renderAllBoards(missions){
   }
 }
 
-function addMsg(){
-  const type=document.getElementById('msg-type').value;
-  const author=document.getElementById('msg-author').value||'ผู้ดูแลระบบ';
-  const title=document.getElementById('msg-title').value;
-  const body=document.getElementById('msg-body').value;
-  const tsEl=document.getElementById('msg-time-start');
-  const teEl=document.getElementById('msg-time-end');
-  const timeStart=tsEl?tsEl.value:'';
-  const timeEnd=teEl?teEl.value:'';
-  if(!title||!body){alert('กรุณากรอกหัวเรื่องและรายละเอียด');return;}
-  const now=new Date();
-  const dateEl=document.getElementById('msg-date');
-  const missionDate=dateEl&&dateEl.value?dateEl.value:now.toISOString().split('T')[0];
-  const dp=missionDate.split('-');
-  const thaiDate=parseInt(dp[2])+'/'+(parseInt(dp[1]))+'/'+(parseInt(dp[0])+543);
-  const dateStr=thaiDate+' '+(timeStart||now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0'));
-  const dateNum=parseInt(missionDate.replace(/-/g,''));// YYYYMMDD for sorting
-  const id='m_'+Date.now();
-  const mission={id,type,author,title,body,dateStr,missionDate,dateNum,timeStart,timeEnd,ts:Date.now()};
-  if(MISSIONS_REF){
-    MISSIONS_REF.child(id).set(mission);
-  } else {
-    try{
-      const saved=JSON.parse(localStorage.getItem('sn_ptw_missions')||'[]');
-      saved.unshift(mission);
-      localStorage.setItem('sn_ptw_missions',JSON.stringify(saved.slice(0,50)));
-      renderAllBoards(saved);
-    }catch(e){}
-  }
-  document.getElementById('msg-title').value='';
-  document.getElementById('msg-body').value='';
-  if(tsEl) tsEl.value='';
-  if(teEl) teEl.value='';
-  if(dateEl) dateEl.value='';
-}
 
 function delMission(btn,id){
   if(MISSIONS_REF&&id){
@@ -1729,24 +1607,7 @@ function handleImage(file){
   };
   reader.readAsDataURL(file);
 }
-function useOcrText(){
-  document.getElementById('msg-type').value='royal';
-  document.getElementById('msg-title').value='ภารกิจจากเอกสาร (โปรดแก้ไข)';
-  document.getElementById('msg-body').value='[ถอดข้อความจากภาพ — โปรดแก้ไขข้อมูลที่ถูกต้อง]';
-  switchTab('mission');
-}
-function clearOcr(){
-  document.getElementById('img-preview').style.display='none';
-  document.getElementById('ocr-result').style.display='none';
-  document.getElementById('ocr-buttons').style.display='none';
-  document.getElementById('img-input').value='';
-}
 
-// Image drag/drop
-const imgDrop=document.getElementById('img-drop');
-imgDrop.addEventListener('dragover',e=>{e.preventDefault();imgDrop.classList.add('dragover');});
-imgDrop.addEventListener('dragleave',()=>imgDrop.classList.remove('dragover'));
-imgDrop.addEventListener('drop',e=>{e.preventDefault();imgDrop.classList.remove('dragover');handleImage(e.dataTransfer.files[0]);});
 
 // =========================================================
 // G0 CHARTS
@@ -1867,184 +1728,6 @@ function setG0Filter(idx,btn){
     +`— G0/G1 ${d.g0_g1} ครั้ง | G0/G2 ${d.g0_g2} ครั้ง `
     +`| <strong style="color:var(--text-dim)">FAR ${far}</strong>`;
 }
-
-// =========================================================
-// DATA UPLOAD
-// =========================================================
-const dataDrop=document.getElementById('data-drop');
-dataDrop.addEventListener('dragover',e=>{e.preventDefault();dataDrop.classList.add('dragover');});
-dataDrop.addEventListener('dragleave',()=>dataDrop.classList.remove('dragover'));
-dataDrop.addEventListener('drop',e=>{e.preventDefault();dataDrop.classList.remove('dragover');handleData(e.dataTransfer.files);});
-
-function classifyIncident(row){
-  const result=(row[22]||'').trim();
-  const remark=(row[24]||'').trim();
-  const desc=(row[11]||'').trim();
-  const combined=remark+' '+desc;
-  if(result==='ยกเลิกเหตุ') return {group:'ยกเลิก'};
-  if(result==='เหตุซ้ำซ้อน') return {group:'ซ้ำ'};
-  if(result==='ไม่พบเหตุ'||combined.includes('ไม่พบเหตุ')||combined.includes('ไม่ ว.15')){
-    if(combined.includes('ว.13 ไม่รับสาย')) return {group:'G0',sub:'ว13ไม่รับสาย'};
-    if(combined.includes('ปกปิด')) return {group:'G0',sub:'ปกปิด'};
-    return {group:'G0',sub:'ไม่พบเหตุ'};
-  }
-  const code=(row[7]||'').split(' ')[0];
-  const d=code[0]||'';
-  if(['2','6','9'].includes(d)) return {group:'G1'};
-  if(['1','3','4','5'].includes(d)) return {group:'G2'};
-  return {group:'อื่นๆ'};
-}
-
-let _pendingImport=null;
-
-function handleData(files){
-  const st=document.getElementById('data-status');
-  const preview=document.getElementById('import-preview');
-  if(!files||!files.length) return;
-  const f=files[0];
-  const ext=f.name.split('.').pop().toLowerCase();
-  if(ext==='pdf'){
-    st.textContent='📄 '+f.name+' — PDF import ยังไม่รองรับอัตโนมัติ กรุณาแปลงเป็น XLS ก่อน';
-    if(preview) preview.style.display='none';
-    return;
-  }
-  if(ext!=='xls'&&ext!=='xlsx'){
-    st.textContent='⚠️ รองรับเฉพาะ .xls / .xlsx | PDF รองรับในอนาคต';
-    return;
-  }
-  if(typeof XLSX==='undefined'){
-    st.textContent='❌ SheetJS ยังไม่โหลด กรุณารีเฟรช';
-    return;
-  }
-  st.textContent='⏳ กำลังอ่านไฟล์ '+f.name+'...';
-  const reader=new FileReader();
-  reader.onload=function(ev){
-    try{
-      const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
-      const ws=wb.Sheets[wb.SheetNames[0]];
-      const raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-      const rows=raw.slice(1).filter(r=>r[1]&&String(r[1]).trim());
-      const parsed=rows.map(r=>({
-        id:String(r[1]||'').trim(),
-        date:String(r[3]||'').trim(),
-        time:String(r[4]||'').trim(),
-        type:String(r[7]||'').trim(),
-        desc:String(r[11]||'').trim(),
-        result:String(r[22]||'').trim(),
-        remark:String(r[24]||'').trim(),
-        cls:classifyIncident(r)
-      })).filter(p=>p.id);
-      _pendingImport=parsed;
-      renderImportPreview(parsed,f.name);
-      st.textContent='✅ อ่านได้ '+parsed.length+' รายการ — ตรวจสอบด้านล่างก่อนนำเข้า';
-    }catch(err){
-      st.textContent='❌ อ่านไฟล์ไม่ได้: '+err.message;
-    }
-  };
-  reader.readAsArrayBuffer(f);
-}
-
-function renderImportPreview(incidents,filename){
-  const preview=document.getElementById('import-preview');
-  if(!preview) return;
-  const counts={G1:0,G2:0,G0:0,'ยกเลิก':0,'ซ้ำ':0,'อื่นๆ':0};
-  const g0s={'ไม่พบเหตุ':0,'ว13ไม่รับสาย':0,'ปกปิด':0};
-  incidents.forEach(i=>{
-    const g=i.cls.group;
-    counts[g]=(counts[g]||0)+1;
-    if(g==='G0'&&i.cls.sub) g0s[i.cls.sub]=(g0s[i.cls.sub]||0)+1;
-  });
-  const total=incidents.length;
-  const g0pct=total?Math.round(counts.G0/total*100):0;
-  const clrMap={G1:'var(--gr1)',G2:'var(--gr2)',G0:'var(--cyan)'};
-  const tableRows=incidents.slice(0,50).map(i=>{
-    const c=clrMap[i.cls.group]||'var(--text2)';
-    const lbl=i.cls.group+(i.cls.sub?'/'+i.cls.sub:'');
-    return '<tr><td style="font-family:monospace;font-size:11px;color:var(--text2)">'+i.id.slice(-10)+'</td><td>'+i.date+'</td><td>'+(i.type||'').slice(0,22)+'</td><td style="color:'+c+';font-weight:600">'+lbl+'</td></tr>';
-  }).join('');
-  const more=incidents.length>50?'<p style="color:var(--text2);font-size:11px;margin-top:4px">... และอีก '+(incidents.length-50)+' รายการ</p>':'';
-  const g0block=counts.G0>0?'<div class="cs" style="color:var(--cyan);margin-top:2px">G0 → ไม่พบเหตุ: '+g0s['ไม่พบเหตุ']+' | ว.13 ไม่รับสาย: '+g0s['ว13ไม่รับสาย']+' | ปกปิด: '+g0s['ปกปิด']+'</div>':'';
-  preview.style.display='block';
-  preview.innerHTML='<div class="card"><div class="ct">ตรวจสอบ — '+filename+'</div>'
-    +'<div class="cs">รวม '+total+' รายการ | G1: <span style="color:var(--gr1)">'+counts.G1+'</span> | G2: <span style="color:var(--gr2)">'+counts.G2+'</span> | G0: <span style="color:var(--cyan)">'+counts.G0+'</span> ('+g0pct+'%) | ยกเลิก/ซ้ำ: '+(counts['ยกเลิก']+counts['ซ้ำ'])+'</div>'
-    +g0block
-    +'<div style="overflow-x:auto;margin:12px 0"><table class="mt" style="width:100%;font-size:12px"><thead><tr><th>หมายเลขเหตุ (10)</th><th>วันที่</th><th>ประเภทเหตุ</th><th>จำแนก</th></tr></thead><tbody>'+tableRows+'</tbody></table></div>'
-    +more
-    +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'
-    +'<button class="btn" onclick="confirmImport()">✅ นำเข้าระบบ ('+total+' รายการ)</button>'
-    +'<button class="btn" style="background:transparent;border:1px solid var(--border);color:var(--text)" onclick="cancelImport()">ยกเลิก</button>'
-    +'</div></div>';
-}
-
-function confirmImport(){
-  if(!_pendingImport||!_pendingImport.length) return;
-  const incidents=_pendingImport;
-  const st=document.getElementById('data-status');
-  const preview=document.getElementById('import-preview');
-  let saved=0,skipped=0;
-  const makeRecord=i=>({id:i.id,date:i.date,time:i.time,type:i.type,desc:i.desc,
-    result:i.result,remark:i.remark,group:i.cls.group,sub:i.cls.sub||'',
-    importedAt:new Date().toISOString()});
-  const finish=()=>{
-    st.textContent='✅ นำเข้าสำเร็จ: '+saved+' รายการใหม่ | ข้ามซ้ำ: '+skipped+' รายการ';
-    if(preview) preview.style.display='none';
-    _pendingImport=null;
-  };
-  if(INCIDENTS_REF){
-    INCIDENTS_REF.once('value',snap=>{
-      const existing=snap.val()||{};
-      const batch={};
-      incidents.forEach(i=>{
-        if(!i.id) return;
-        const key=i.id.replace(/[.#$\/\[\]]/g,'_');
-        if(existing[key]){skipped++;return;}
-        batch[key]=makeRecord(i); saved++;
-      });
-      if(Object.keys(batch).length){
-        INCIDENTS_REF.update(batch).then(finish)
-          .catch(err=>{st.textContent='❌ Firebase: '+err.message;});
-      } else finish();
-    });
-  } else {
-    try{
-      const stored=JSON.parse(localStorage.getItem('sn_ptw_incidents')||'{}');
-      incidents.forEach(i=>{
-        if(!i.id) return;
-        const key=i.id.replace(/[.#$\/\[\]]/g,'_');
-        if(stored[key]){skipped++;return;}
-        stored[key]=makeRecord(i); saved++;
-      });
-      localStorage.setItem('sn_ptw_incidents',JSON.stringify(stored));
-      finish();
-    }catch(err){st.textContent='❌ localStorage: '+err.message;}
-  }
-}
-
-function cancelImport(){
-  const preview=document.getElementById('import-preview');
-  if(preview) preview.style.display='none';
-  document.getElementById('data-status').textContent='';
-  _pendingImport=null;
-  const inp=document.getElementById('data-input');
-  if(inp) inp.value='';
-}
-
-document.getElementById('data-input').addEventListener('change',e=>handleData(e.target.files));
-
-// =========================================================
-// C3I CODE TABLE
-// =========================================================
-const CODE=[
-  ['200','ทะเลาะวิวาท','G1'],['221','ทำร้ายบาดเจ็บ','G1'],['261','อนาจาร','G1'],
-  ['451','บุคคลวิกลจริต','G1'],['600','นักเรียนตีกัน','G1'],['931','บุคคลเร่ร่อน','G1'],
-  ['111','ลักทรัพย์','G2'],['113','รถจักรยานยนต์หาย','G2'],['121','วิ่งราวทรัพย์','G2'],
-  ['181','ทำให้เสียทรัพย์','G2'],['312','บุกรุก','G2'],['151','ฉ้อโกงทรัพย์','G2'],
-];
-document.getElementById('code-table').innerHTML=
-  `<thead><tr><th>รหัส</th><th>ประเภทเหตุ</th><th>กลุ่ม</th></tr></thead><tbody>`+
-  CODE.map(c=>`<tr><td><strong style="color:var(--accent2)">${c[0]}</strong></td><td>${c[1]}</td><td style="color:${c[2]==='G1'?'var(--gr1)':'var(--gr2)'}">${c[2]==='G1'?'กลุ่ม 1':'กลุ่ม 2'}</td></tr>`).join('')+
-  '</tbody>';
-
 
 
 // Crime Analysis Text Tabs
