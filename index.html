@@ -358,7 +358,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
           <div><div style="font-size:11px;color:var(--gr2);font-weight:600;margin-bottom:4px">กลุ่ม 2 — แยกประเภท</div><canvas id="monthlyG2Chart" height="130"></canvas></div>
         </div>
       </div>
-      <div class="insight" id="monthly-insight"><strong>แนวโน้ม:</strong> เหตุรวมลดลงต่อเนื่อง 65→52 (-20%) — <strong>กลุ่ม 2 ลดชัดเจน</strong> 31→16 ราย แต่กลุ่ม 1 ยังสูง ~37/เดือน</div>
+      <div class="insight" id="monthly-insight"><strong>แนวโน้ม:</strong> เหตุรวมแกว่งตัว 65→59→56→64 (มี.ค. ต่ำสุด เม.ย. กลับขึ้น) — <strong style="color:var(--gr1)">กลุ่ม 1 ขาขึ้น 29→43 (+48%)</strong> | <strong style="color:var(--gr2)">กลุ่ม 2 ลดสุทธิ 36→21 (-42%)</strong></div>
     </div>
     <div class="card">
       <div class="ct">สัดส่วนกลุ่มเหตุ</div>
@@ -378,14 +378,15 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <div class="g2">
     <div class="card">
       <div class="ct">เหตุตามชั่วโมง</div><div class="cs" id="hourly-cs">สีแดง = 18:00–06:00 | สีเหลือง = 10:00–14:00 — รวม 4 เดือน</div>
-      <div class="mf-row" id="hourly-mf"><button class="mf-btn active" onclick="setHourlyFilter(null,this)">รวม 4 เดือน</button><button class="mf-btn" onclick="setHourlyFilter(0,this)">ม.ค. (65)</button><button class="mf-btn" onclick="setHourlyFilter(1,this)">ก.พ. (59)</button><button class="mf-btn" onclick="setHourlyFilter(2,this)">มี.ค. (56)</button><button class="mf-btn" onclick="setHourlyFilter(3,this)">เม.ย. (52)</button></div>
+      <div class="mf-row" id="hourly-mf"><button class="mf-btn active" onclick="setHourlyFilter(null,this)">รวม 4 เดือน</button><button class="mf-btn" onclick="setHourlyFilter(0,this)">ม.ค. (65)</button><button class="mf-btn" onclick="setHourlyFilter(1,this)">ก.พ. (59)</button><button class="mf-btn" onclick="setHourlyFilter(2,this)">มี.ค. (56)</button><button class="mf-btn" onclick="setHourlyFilter(3,this)">เม.ย. (64)</button></div>
       <canvas id="hourlyChart" height="120"></canvas>
-      <div class="insight" id="hourly-insight"><strong>Peak 18:00–24:00</strong>: 107 เหตุ (46%) — เหตุกลางคืน 18:00–06:00 รวม <strong>151 เหตุ = 65%</strong></div>
+      <div class="insight" id="hourly-insight"><strong>Peak 20:00</strong>: 21 เหตุ | 18:00–24:00 = <strong>109 เหตุ (44.7%)</strong> | กลางคืน 18:00–06:00 รวม <strong>157 เหตุ (64.3%)</strong></div>
     </div>
     <div class="card">
-      <div class="ct">Phase Distribution</div><div class="cs">เหตุตาม Slot ตารางเวร (Ph.1–6) จัดกลุ่ม Slot1→Slot4</div>
+      <div class="ct">Phase Distribution</div><div class="cs" id="phase-cs">เหตุตาม Slot ตารางเวร (Ph.1–6) จัดกลุ่ม Slot1→Slot4 — รวม 4 เดือน (244 เหตุ)</div>
+      <div class="mf-row" id="phase-mf"><button class="mf-btn active" onclick="setPhaseFilter(null,this)">รวม 4 เดือน</button><button class="mf-btn" onclick="setPhaseFilter(0,this)">ม.ค. (65)</button><button class="mf-btn" onclick="setPhaseFilter(1,this)">ก.พ. (59)</button><button class="mf-btn" onclick="setPhaseFilter(2,this)">มี.ค. (56)</button><button class="mf-btn" onclick="setPhaseFilter(3,this)">เม.ย. (64)</button></div>
       <canvas id="phaseChart" height="120"></canvas>
-      <div class="insight"><strong style="color:rgba(224,82,82,.9)">Ph.3 🔴 RED ZONE (15:00–22:00)</strong>: 102 เหตุ (41.8%) — ช่วงวิกฤตสูงสุด | <strong>Ph.4 FRICTION (21:00–00:00)</strong>: 53 เหตุ</div>
+      <div class="insight" id="phase-insight"><strong style="color:rgba(224,82,82,.9)">Ph.3 🔴 RED ZONE (15:00–22:00)</strong>: 102 เหตุ (41.8%) — ช่วงวิกฤตสูงสุด | <strong>Ph.4 FRICTION (21:00–00:00)</strong>: 53 เหตุ</div>
     </div>
   </div>
 
@@ -729,6 +730,12 @@ const CD={
   monthly:{labels:["ม.ค.","ก.พ.","มี.ค.","เม.ย."],g1:[29,36,38,43],g2:[36,23,18,21],total:[65,59,56,64]},
   hourly:[8,8,11,10,5,6,3,1,4,6,13,7,13,11,1,6,14,8,20,15,21,18,18,17],
   phase:[30,27,21,45,20,102,36,53],
+  phaseM:{
+    "ม.ค.":[9,6,4,13,9,33,8,11],
+    "ก.พ.":[5,7,4,11,6,30,9,12],
+    "มี.ค.":[7,4,5,11,2,18,10,16],
+    "เม.ย.":[9,10,8,10,3,21,9,14]
+  },
   g1t:[["200 ทะเลาะวิวาท",88],["221 ทำร้ายบาดเจ็บ",30],["261 อนาจาร",13],["931 บุคคลเร่ร่อน",7],["211 ทำร้ายร่างกาย",4],["600 นักเรียนตีกัน",3],["251 หน่วงเหนี่ยว",1]],
   g2t:[["111 ลักทรัพย์",61],["451 บุคคลวิกลจริต",13],["312 บุกรุก",9],["181 ทำให้เสียทรัพย์",7],["113 รถจักรยานยนต์หาย",5],["121 วิ่งราวทรัพย์",2],["151 ฉ้อโกงทรัพย์",1]],
   hotspots:{"แขวงรองเมือง":116,"แขวงวังใหม่":58,"แขวงปทุมวัน":52,"ถ.ราชดำริ":17},
@@ -920,7 +927,8 @@ function setHourlyFilter(idx,btn){
 
 
 // Phase — จัดตาม Slot: Slot1(Ph1+Ph5) → Ov.C → Slot2(Ph2+Ph6) → Ov.A → Slot3(Ph3) → Ov.B → Slot4(Ph4)
-new Chart(document.getElementById('phaseChart'),{type:'bar',
+let phaseTotal=244;
+let phaseChartObj=new Chart(document.getElementById('phaseChart'),{type:'bar',
 data:{
   labels:[
     'Ph.1 LOW→BUILD  08:00–12:00',
@@ -950,7 +958,7 @@ data:{
 options:{responsive:true,indexAxis:'y',
   plugins:{
     legend:{display:false},
-    tooltip:{callbacks:{label:c=>` ${c.parsed} เหตุ (${(c.parsed/244*100).toFixed(1)}%)`}},
+    tooltip:{callbacks:{label:c=>` ${c.parsed} เหตุ (${(c.parsed/phaseTotal*100).toFixed(1)}%)`}},
     datalabels:{
       display:true,
       anchor:'end',
@@ -970,6 +978,24 @@ options:{responsive:true,indexAxis:'y',
              'rgba(224,82,82,.9)','rgba(240,169,74,.55)','rgba(240,169,74,.9)']}}
   }
 }});
+
+function setPhaseFilter(idx,btn){
+  document.querySelectorAll('#phase-mf .mf-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const mLabels=["ม.ค.","ก.พ.","มี.ค.","เม.ย."];
+  const totals=[65,59,56,64];
+  const data=idx===null?CD.phase:CD.phaseM[mLabels[idx]];
+  phaseTotal=idx===null?244:totals[idx];
+  const label=idx===null?'รวม 4 เดือน':mLabels[idx];
+  phaseChartObj.data.datasets[0].data=data;
+  phaseChartObj.update();
+  document.getElementById('phase-cs').textContent=
+    `เหตุตาม Slot ตารางเวร (Ph.1–6) จัดกลุ่ม Slot1→Slot4 — ${label} (${phaseTotal} เหตุ)`;
+  // data: [Ph1, Ph5, OvC, Ph2, OvA, Ph3, OvB, Ph4]
+  const ph3=data[5], ph4=data[7];
+  document.getElementById('phase-insight').innerHTML=
+    `<strong style="color:rgba(224,82,82,.9)">Ph.3 🔴 RED ZONE (15:00–22:00)</strong>: ${ph3} เหตุ (${(ph3/phaseTotal*100).toFixed(1)}%) — ช่วงวิกฤตสูงสุด | <strong>Ph.4 FRICTION (21:00–00:00)</strong>: ${ph4} เหตุ`;
+}
 
 // G1/G2 types
 const G1_XMAX=Math.max(...CD.g1t.map(t=>t[1]),...Object.values(CD.g1tM).map(a=>Math.max(...a)))+5;
@@ -1040,7 +1066,7 @@ const flagData=[
   {c:'r',t:'กลุ่ม 2 (ทรัพย์) ลดลง 48%',b:'31 เหตุ (ม.ค.) → 16 เหตุ (มี.ค.–เม.ย.) — สัญญาณบวก อาจสะท้อนผลสายตรวจเชิงรุก'},
   {c:'r',t:'กลุ่ม 1 (ชีวิตร่างกาย) ยังสูง ~37/เดือน',b:'ทะเลาะวิวาท (200) = 88 เหตุ / 4 เดือน — เน้น PCT-01 สกายวอล์ค แยกปทุมวัน 16:00–21:00'},
   {c:'y',t:'Peak 20:00–21:00 (21 เหตุ)',b:'Ph.3 RED ZONE (15:00–22:00) = 102 เหตุ (41.8%) — ช่วงวิกฤตสูงสุด ต้องมี Slot3+ICP เต็มกำลัง'},
-  {c:'g',t:'เหตุรวมลดลง 20% ใน 4 เดือน',b:'65→59→56→52 — แนวโน้มดี ควรวิเคราะห์ผล Phase-Based Patrol'},
+  {c:'g',t:'เหตุรวมแกว่งตัว 65→59→56→64',b:'มี.ค. ต่ำสุด เม.ย. กลับขึ้น | กลุ่ม 1 ขาขึ้น +48% ต้องเฝ้าระวัง | กลุ่ม 2 ลด -42% (Phase-Based อาจมีผล)'},
   {c:'p',t:'Hot Spot: PCT-01 สกายวอล์ค / PCT-02 ร.6 ซ.15 — 2 จุดวิกฤต',b:'PCT-01 เสี่ยง 16:00–21:00 | PCT-02 เสี่ยง 00:01–04:00 | Overlap Zone ครอบทั้ง 2 จุด'}
 ];
 document.getElementById('flags').innerHTML=flagData.map(f=>`
