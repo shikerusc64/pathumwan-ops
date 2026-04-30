@@ -1600,10 +1600,10 @@ function renderAllBoards(missions){
 
 
 function delMission(btn,id){
+  btn.closest('.mcard').remove();
   if(MISSIONS_REF&&id){
     MISSIONS_REF.child(id).remove();
   } else {
-    btn.closest('.mcard').remove();
     try{
       const saved=JSON.parse(localStorage.getItem('sn_ptw_missions')||'[]');
       localStorage.setItem('sn_ptw_missions',JSON.stringify(saved.filter(m=>m.id!==id)));
