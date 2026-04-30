@@ -2039,9 +2039,7 @@ initRoster();
 })();
 // Force chart resize after full page load (fixes responsive:true sizing edge case)
 window.addEventListener('load',function(){
-  [monthlyChartObj,donutChartObj,hourlyChartObj,phaseChartObj,
-   g1Chart,g2Chart,g1MonthChartObj,g2MonthChartObj,
-   g0SubChartObj,g0DispatchChartObj].forEach(function(c){
+  Object.values(Chart.instances).forEach(function(c){
     if(c&&typeof c.resize==='function') c.resize();
   });
 });
