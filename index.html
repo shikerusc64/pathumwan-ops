@@ -1380,14 +1380,34 @@ function initRoster(){
 // =========================================================
 // DEFAULT_MISSIONS — แสดงเมื่อยังไม่มีข้อมูลใน Firebase/localStorage
 const DEFAULT_MISSIONS=[
-  {id:'default_1',type:'alert',author:'ระบบ',
-   title:'ระวัง PCT-01 สกายวอล์ค ช่วง 16:00–21:00',
-   body:'เหตุทะเลาะวิวาทกลุ่มใหญ่มักเกิดบริเวณ MBK / ถ.พระราม 1 ช่วงดึก — ฉก.600 เน้นตรวจ Pre-position ก่อน 20:00',
-   dateStr:'24/4/2569 08:00',timeStart:'20:00',timeEnd:'23:00',ts:1},
-  {id:'default_2',type:'info',author:'ระบบ',
-   title:'สถิติ ม.ค.–เม.ย. 2569',
-   body:'เหตุรวม 244 ราย | กลุ่ม 1 (ชีวิต): 138 ราย | กลุ่ม 2 (ทรัพย์): 88 ราย | แนวโน้ม: เพิ่มขึ้น เม.ย.',
-   dateStr:'24/4/2569 08:00',timeStart:'',timeEnd:'',ts:0},
+  {id:'m0501_1',type:'general',author:'รอง ผกก.ป.',missionDate:'2026-05-01',
+   title:'ว.28 ไกล่เกลี่ยข้อพิพาท — ปทุม 3-2',
+   body:'มอบ ปทุม 3-2 ว.28 เรื่องไกล่เกลี่ยข้อพิพาททางแพ่งและอาญา ที่ เทคโนฯปทุมวัน',
+   timeStart:'08:00',timeEnd:'09:30',ts:1746057600},
+  {id:'m0501_2',type:'alert',author:'รอง ผกก.ป.',missionDate:'2026-05-01',
+   title:'รับกำลัง คฝ. แยกปทุมวัน — ปทุม 2-4',
+   body:'มอบ ปทุม 2-4 รับกำลัง คฝ. ที่ป้อมจราจร แยกปทุมวัน',
+   timeStart:'08:30',timeEnd:'10:00',ts:1746057900},
+  {id:'m0501_3',type:'royal',author:'รอง ผกก.ป.',missionDate:'2026-05-01',
+   title:'945 ว.25 อิมแพค เมืองทองธานี',
+   body:'945 ว.25 อิมแพค เมืองทองธานี (สะพานหัวช้าง) — ภารกิจรับเสด็จ',
+   timeStart:'08:45',timeEnd:'12:00',ts:1746058200},
+  {id:'m0501_4',type:'royal',author:'รอง ผกก.ป.',missionDate:'2026-05-01',
+   title:'ว.28 กอร.ถปภ. รพ.จุฬาฯ — ปทุม 3',
+   body:'มอบ ปทุม 3 ว.28 กอร.ถปภ.รพ.จุฬาลงกรณ์',
+   timeStart:'09:00',timeEnd:'12:00',ts:1746058800},
+  {id:'m0501_5',type:'alert',author:'รอง ผกก.ป.',missionDate:'2026-05-01',
+   title:'ชุมนุมแรงงานไทย–พม่า หน้าหอศิลป์ฯ',
+   body:'ชุมนุม "เพื่อสร้างความสมานฉันท์ในกลุ่มแรงงานไทยและพม่า" ลานหน้าหอศิลป์ฯ — ป./จร./สส. ประกบ',
+   timeStart:'09:30',timeEnd:'17:00',ts:1746060600},
+  {id:'m0501_6',type:'general',author:'รอง ผกก.ป.',missionDate:'2026-05-01',
+   title:'ว.28 เร่งรัดเบิกจ่ายงบ บก.น.6 (Zoom)',
+   body:'ว.28 เร่งรัดการเบิกจ่ายงบประมาณ บก.น.6 ผ่าน Zoom ที่ ศปก.สน. — ธร.การเงิน/ธร.งบประมาณ/ตชส./ธร.สส.',
+   timeStart:'10:00',timeEnd:'12:00',ts:1746061200},
+  {id:'m0501_7',type:'royal',author:'รอง ผกก.ป.',missionDate:'2026-05-01',
+   title:'945 ว.25 โรงละครแห่งชาติ (รอ ว.8)',
+   body:'945 ว.25 โรงละครแห่งชาติ เขตพระนคร — รอ ว.8 | ภารกิจรับเสด็จ',
+   timeStart:'14:30',timeEnd:'20:00',ts:1746068400},
 ];
 
 // FIREBASE CONFIG
@@ -1437,7 +1457,7 @@ let INCIDENTS_REF=null;
       MISSIONS_REF.on('value',snap=>{
         const data=snap.val()||{};
         const fbMissions=Object.values(data);
-        _renderWithImport(fbMissions.length?fbMissions:DEFAULT_MISSIONS);
+        _renderWithImport([...DEFAULT_MISSIONS,...fbMissions.filter(m=>!DEFAULT_MISSIONS.find(d=>d.id===m.id))]);
       });
     }catch(e){
       MISSIONS_REF=null;
