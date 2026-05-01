@@ -188,6 +188,20 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
   border:1px solid rgba(240,169,74,.5);border-radius:6px;padding:3px 8px;
   font-size:11px;font-weight:700;color:#f0a94a;margin:0 0 4px 6px;animation:warnPulse 1.5s infinite;}
 @keyframes warnPulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+@keyframes incPulse{0%{box-shadow:0 0 0 0 rgba(224,82,82,.7);}70%{box-shadow:0 0 0 8px rgba(224,82,82,0);}100%{box-shadow:0 0 0 0 rgba(224,82,82,0);}}
+@keyframes incPulseY{0%{box-shadow:0 0 0 0 rgba(240,169,74,.7);}70%{box-shadow:0 0 0 8px rgba(240,169,74,0);}100%{box-shadow:0 0 0 0 rgba(240,169,74,0);}}
+.inc-open-g1{animation:incPulse 1.4s infinite;border-radius:50%;}
+.inc-open-g2{animation:incPulseY 1.4s infinite;border-radius:50%;}
+.live-item{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--border);}
+.live-item:last-child{border-bottom:none;}
+.live-badge{flex-shrink:0;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4;}
+.live-badge.g1{background:rgba(224,82,82,.2);color:#e05252;}
+.live-badge.g2{background:rgba(240,169,74,.2);color:#f0a94a;}
+.live-badge.open{background:rgba(240,169,74,.15);color:#f0a94a;border:1px solid rgba(240,169,74,.4);}
+.live-meta{font-size:11px;color:var(--text);line-height:1.5;}
+.live-meta .lm-code{font-weight:700;color:var(--text);}
+.live-meta .lm-time{color:var(--text2);}
+#live-count-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(224,82,82,.15);border:1px solid rgba(224,82,82,.35);color:#e05252;}
 .home-mcard.warn-active{border-color:rgba(240,169,74,.5);box-shadow:0 0 0 2px rgba(240,169,74,.15);}
 .mboard-grid{display:flex;flex-direction:column;gap:8px;}
 footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
@@ -533,6 +547,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
         <button id="map-btn-patrol" onclick="setMapMode('patrol')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">Patrol (Firebase)</button>
         <button id="map-btn-both" onclick="setMapMode('both')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">รวม</button>
         <span id="map-patrol-count" style="margin-left:auto;font-size:11px;color:var(--text2);align-self:center;"></span>
+        <span id="live-count-badge" style="display:none">🔴 <span id="live-inc-count">0</span> เหตุ พ.ค.</span>
       </div>
       <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
         <span style="font-size:11px;color:var(--text2);align-self:center;margin-right:2px;">เดือน:</span>
@@ -541,10 +556,16 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
         <button id="map-m-feb" onclick="setMapMonth('ก.พ.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ก.พ.</button>
         <button id="map-m-mar" onclick="setMapMonth('มี.ค.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">มี.ค.</button>
         <button id="map-m-apr" onclick="setMapMonth('เม.ย.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">เม.ย.</button>
+        <button id="map-m-may" onclick="setMapMonth('พ.ค.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid rgba(224,82,82,.5);background:transparent;color:#e05252;cursor:pointer;">⚡ พ.ค. Live</button>
       </div>
       <div id="map"></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" id="live-incidents-card">
+        <div class="ct">🔴 Live เหตุ พ.ค. 2569</div>
+        <div class="cs" id="live-feed-status">กดปุ่ม "⚡ พ.ค. Live" เพื่อแสดงผล</div>
+        <div id="live-feed" style="max-height:200px;overflow-y:auto;margin-top:6px"></div>
+      </div>
       <div class="card">
         <div class="ct">สัญลักษณ์แผนที่</div><div class="cs">ขนาดวงกลม = จำนวนเหตุสะสม</div>
         <div class="legend-box" style="border:none;padding:4px 0;background:transparent">
@@ -552,6 +573,9 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
           <div class="li"><div class="dot" style="background:#f0a94a;width:15px;height:15px;opacity:.7"></div><span>10–23 เหตุ — จุดเสี่ยงระดับกลาง</span></div>
           <div class="li"><div class="dot" style="background:#3fb950;width:10px;height:10px;opacity:.7"></div><span>1–9 เหตุ — จุดเสี่ยงระดับต่ำ</span></div>
           <div class="li"><div class="dot" style="background:#a371f7;width:8px;height:8px;opacity:.9"></div><span>PCT ที่กำหนดไว้</span></div>
+          <div class="li" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border)"><div class="dot" style="background:#e05252;width:11px;height:11px;border:2px solid #fff"></div><span>เหตุ G1 ปิดแล้ว (v.15)</span></div>
+          <div class="li"><div class="dot" style="background:#f0a94a;width:11px;height:11px;border:2px solid #fff"></div><span>เหตุ G2 ปิดแล้ว (v.15)</span></div>
+          <div class="li"><div class="dot" style="background:transparent;width:11px;height:11px;border:2px solid #f0a94a;border-radius:50%"></div><span>รับเหตุ ยังไม่ปิด</span></div>
         </div>
       </div>
       <div class="card">
@@ -989,6 +1013,64 @@ document.getElementById('flags').innerHTML=flagData.map(f=>`
 // MAP
 // =========================================================
 let mapInit=false, _map=null, _xlsHeat=null, _xlsCircles=[], _patrolHeat=null, _patrolMarkers=[], _mapMode='xls', _mapMonth=null, _allPatrols=[];
+let _incidentMarkers=[], _liveRef=null;
+const MAY_START_TS=new Date('2026-05-01T00:00:00+07:00').getTime();
+function codeGroup(c){const n=parseInt(c)||0;if(n>=200&&n<300)return'G1';if(n>=100&&n<200)return'G2';return'other';}
+function tsToTimeStr(ts){if(!ts)return'';const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function renderLiveFeed(incidents){
+  const el=document.getElementById('live-feed');
+  const st=document.getElementById('live-feed-status');
+  const badge=document.getElementById('live-count-badge');
+  const cnt=document.getElementById('live-inc-count');
+  if(!el)return;
+  const sorted=[...incidents].sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const total=incidents.length;
+  if(cnt) cnt.textContent=total;
+  if(badge) badge.style.display=total>0?'inline-flex':'none';
+  if(st) st.textContent=total>0?`${total} เหตุ | รับเหตุแล้วปิด: ${incidents.filter(i=>i.v15===true).length} | ยังเปิด: ${incidents.filter(i=>i.v15!==true).length}`:'ยังไม่มีข้อมูลเหตุ พ.ค. ใน Firebase';
+  if(sorted.length===0){el.innerHTML='<div style="color:var(--text2);font-size:12px;padding:8px 0">ยังไม่มีข้อมูล</div>';return;}
+  el.innerHTML=sorted.slice(0,15).map(p=>{
+    const grp=codeGroup(p.code);
+    const closed=p.v15===true;
+    const badgeCls=closed?(grp==='G1'?'g1':'g2'):'open';
+    const badgeTxt=closed?(grp==='G1'?'G1 ปิด':'G2 ปิด'):'รับเหตุ';
+    const timeStr=p.ts?tsToTimeStr(p.ts):(p.time||'');
+    return '<div class="live-item">'
+      +'<span class="live-badge '+badgeCls+'">'+badgeTxt+'</span>'
+      +'<div class="live-meta">'
+      +'<span class="lm-code">'+(p.code?p.code+' ':'')+(p.mission||p.type||'รายงาน')+'</span>'
+      +(p.officer?'<br>'+p.officer:'')
+      +(timeStr?'<span class="lm-time"> · '+timeStr+'</span>':'')
+      +'</div></div>';
+  }).join('');
+}
+function buildIncidentLayers(incidents){
+  _incidentMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
+  _incidentMarkers=[];
+  incidents.forEach(p=>{
+    if(!p.lat||!p.lng||p.lat<13)return;
+    const grp=codeGroup(p.code);
+    const closed=p.v15===true;
+    const col=grp==='G1'?'#e05252':grp==='G2'?'#f0a94a':'#8b949e';
+    const m=L.circleMarker([p.lat,p.lng],{
+      radius:closed?8:6,
+      fillColor:closed?col:'transparent',
+      color:col,weight:2,
+      fillOpacity:closed?0.85:0,
+      className:closed?'':'inc-open-'+(grp==='G1'?'g1':'g2')
+    });
+    const timeStr=p.ts?'<br>'+new Date(p.ts).toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit'}):'';
+    m.bindPopup('<b>'+(p.code?p.code+' ':'')+(grp==='G1'?'G1':'G2'==='G2'?'G2':'—')+'</b>'
+      +'<br>'+(p.mission||'—')
+      +'<br>เจ้าหน้าที่: '+(p.officer||'—')
+      +(closed?'<br><span style="color:#3fb950">✓ ว.15 ปิดเหตุแล้ว</span>':'<br><span style="color:#f0a94a">⏳ ยังไม่ปิดเหตุ</span>')
+      +timeStr);
+    _incidentMarkers.push(m);
+  });
+  if(_mapMode==='patrol'||_mapMode==='both'||_mapMode==='live'){
+    _incidentMarkers.forEach(l=>l.addTo(_map));
+  }
+}
 
 const MONTH_NUM={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};
 
@@ -1004,11 +1086,13 @@ function buildPatrolLayers(patrols){
   if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){}}
   _patrolMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   _patrolMarkers=[];
-  const pts=patrols.filter(p=>p.lat&&p.lng&&p.lat>13).map(p=>[p.lat,p.lng,1.0]);
+  // แยกรายการปกติ vs เหตุ (มีรหัส C3I)
+  const purePatrol=patrols.filter(p=>!p.code||(p.type==='patrol'||p.type==='general'||p.type==='parade'));
+  const incidentRec=patrols.filter(p=>p.code&&p.type!=='patrol'&&p.type!=='general'&&p.type!=='parade');
+  const pts=purePatrol.filter(p=>p.lat&&p.lng&&p.lat>13).map(p=>[p.lat,p.lng,1.0]);
   if(pts.length>0) _patrolHeat=L.heatLayer(pts,{radius:38,blur:22,maxZoom:17,gradient:{0.3:'#34D399',0.7:'#10B981',1.0:'#065F46'}});
-  patrols.filter(p=>p.lat&&p.lng&&p.lat>13).forEach(p=>{
+  purePatrol.filter(p=>p.lat&&p.lng&&p.lat>13).forEach(p=>{
     const m=L.circleMarker([p.lat,p.lng],{radius:4,fillColor:'#10B981',color:'#fff',weight:1,fillOpacity:0.9});
-    // ป้องกันทั่วไป/ปล่อยแถว ไม่แสดง ว.15 | กรณีอื่น default = ว.15 เว้นแต่ explicit false
     const isGeneral=(p.type==='patrol'||p.type==='general'||p.type==='parade');
     const v15html=isGeneral?'':`<br><span style="color:${p.v15===false?'#9CA3AF':'#059669'}">${p.v15===false?'ไม่ ว.15':'✓ ว.15'}</span>`;
     m.bindPopup(`<b>${p.officer||'—'}</b><br>${p.code?'รหัส '+p.code+' · ':''}${p.mission||'—'}${v15html}`);
@@ -1020,15 +1104,43 @@ function buildPatrolLayers(patrols){
   }
   const lbl=document.getElementById('map-patrol-count');
   if(lbl) lbl.textContent=patrols.length>0?`Patrol: ${patrols.length} รายการ`:'ยังไม่มีข้อมูล patrol';
+  // render incident layer (รหัสเหตุ)
+  if(incidentRec.length>0) buildIncidentLayers(incidentRec);
 }
 
 function setMapMonth(month){
   _mapMonth=month;
-  const ids={'ม.ค.':'map-m-jan','ก.พ.':'map-m-feb','มี.ค.':'map-m-mar','เม.ย.':'map-m-apr'};
-  document.getElementById('map-m-all').style.background=month===null?'#3b82f6':'transparent';
-  document.getElementById('map-m-all').style.color=month===null?'#fff':'var(--text2)';
-  document.getElementById('map-m-all').style.borderColor=month===null?'#3b82f6':'var(--border)';
+  const ids={'ม.ค.':'map-m-jan','ก.พ.':'map-m-feb','มี.ค.':'map-m-mar','เม.ย.':'map-m-apr','พ.ค.':'map-m-may'};
+  // ปุ่ม "รวม"
+  const allActive=month===null;
+  document.getElementById('map-m-all').style.background=allActive?'#3b82f6':'transparent';
+  document.getElementById('map-m-all').style.color=allActive?'#fff':'var(--text2)';
+  document.getElementById('map-m-all').style.borderColor=allActive?'#3b82f6':'var(--border)';
+  // ปุ่ม พ.ค. Live — พิเศษ: เมื่อเลือก เปิด realtime listener
+  const mayBtn=document.getElementById('map-m-may');
+  if(mayBtn){
+    const isMay=month==='พ.ค.';
+    mayBtn.style.background=isMay?'#e05252':'transparent';
+    mayBtn.style.color=isMay?'#fff':'#e05252';
+    mayBtn.style.borderColor='rgba(224,82,82,.5)';
+  }
+  // เมื่อเลือก พ.ค. → subscribe realtime
+  if(month==='พ.ค.'&&_FB_CONFIGURED&&!_liveRef){
+    _liveRef=firebase.database().ref('sn_pathumwan/patrols');
+    _liveRef.on('value',snap=>{
+      const all=Object.values(snap.val()||{});
+      _allPatrols=all;
+      const mayRec=all.filter(p=>p.ts>=MAY_START_TS||(p.ts&&new Date(p.ts).getMonth()===4));
+      const incidents=mayRec.filter(p=>p.code&&p.type!=='patrol'&&p.type!=='general'&&p.type!=='parade');
+      buildPatrolLayers(mayRec);
+      renderLiveFeed(incidents);
+      if(_mapMode!=='patrol'&&_mapMode!=='both') setMapMode('patrol');
+    });
+  } else if(month!=='พ.ค.'&&_liveRef){
+    // ไม่ unsubscribe — ให้ข้อมูล stay แต่ filter เปลี่ยน
+  }
   Object.entries(ids).forEach(([m,id])=>{
+    if(m==='พ.ค.') return; // handled above
     const b=document.getElementById(id);
     const active=m===month;
     b.style.background=active?'#3b82f6':'transparent';
@@ -1097,12 +1209,21 @@ function initMap(){
   // XLS Heatmap — ใช้ INCIDENT_POINTS ถ้ามี
   buildXlsLayers(typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[]);
 
-  // Firebase Patrol Reports
+  // Firebase Patrol Reports — realtime (ครอบคลุม พ.ค. ด้วย)
   if(_FB_CONFIGURED){
-    firebase.database().ref('sn_pathumwan/patrols').once('value').then(snap=>{
+    _liveRef=firebase.database().ref('sn_pathumwan/patrols');
+    _liveRef.on('value',snap=>{
       _allPatrols=Object.values(snap.val()||{});
-      buildPatrolLayers(_allPatrols);
-    }).catch(()=>{});
+      const filtered=_mapMonth?_allPatrols.filter(p=>{
+        if(!p.ts) return false;
+        const mo=new Date(p.ts).getMonth()+1;
+        return mo===(MONTH_NUM[_mapMonth]||0);
+      }):_allPatrols;
+      const incidents=filtered.filter(p=>p.code&&p.type!=='patrol'&&p.type!=='general'&&p.type!=='parade');
+      buildPatrolLayers(filtered);
+      // update live feed เฉพาะตอน พ.ค. active
+      if(_mapMonth==='พ.ค.') renderLiveFeed(incidents);
+    },(err)=>{console.warn('Firebase patrol error',err);});
   }
 
   // 82-point official PCT boundary (KML)
