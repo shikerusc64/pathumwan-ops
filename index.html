@@ -547,7 +547,6 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
         <button id="map-btn-patrol" onclick="setMapMode('patrol')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">Patrol (Firebase)</button>
         <button id="map-btn-both" onclick="setMapMode('both')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">รวม</button>
         <span id="map-patrol-count" style="margin-left:auto;font-size:11px;color:var(--text2);align-self:center;"></span>
-        <span id="live-count-badge" style="display:none">🔴 <span id="live-inc-count">0</span> เหตุ พ.ค.</span>
       </div>
       <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
         <span style="font-size:11px;color:var(--text2);align-self:center;margin-right:2px;">เดือน:</span>
@@ -561,11 +560,6 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
       <div id="map"></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card" id="live-incidents-card">
-        <div class="ct">🔴 Live เหตุ พ.ค. 2569</div>
-        <div class="cs" id="live-feed-status">กดปุ่ม "⚡ พ.ค. Live" เพื่อแสดงผล</div>
-        <div id="live-feed" style="max-height:200px;overflow-y:auto;margin-top:6px"></div>
-      </div>
       <div class="card">
         <div class="ct">สัญลักษณ์แผนที่</div><div class="cs">ขนาดวงกลม = จำนวนเหตุสะสม</div>
         <div class="legend-box" style="border:none;padding:4px 0;background:transparent">
@@ -573,9 +567,6 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
           <div class="li"><div class="dot" style="background:#f0a94a;width:15px;height:15px;opacity:.7"></div><span>10–23 เหตุ — จุดเสี่ยงระดับกลาง</span></div>
           <div class="li"><div class="dot" style="background:#3fb950;width:10px;height:10px;opacity:.7"></div><span>1–9 เหตุ — จุดเสี่ยงระดับต่ำ</span></div>
           <div class="li"><div class="dot" style="background:#a371f7;width:8px;height:8px;opacity:.9"></div><span>PCT ที่กำหนดไว้</span></div>
-          <div class="li" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border)"><div class="dot" style="background:#e05252;width:11px;height:11px;border:2px solid #fff"></div><span>เหตุ G1 ปิดแล้ว (v.15)</span></div>
-          <div class="li"><div class="dot" style="background:#f0a94a;width:11px;height:11px;border:2px solid #fff"></div><span>เหตุ G2 ปิดแล้ว (v.15)</span></div>
-          <div class="li"><div class="dot" style="background:transparent;width:11px;height:11px;border:2px solid #f0a94a;border-radius:50%"></div><span>รับเหตุ ยังไม่ปิด</span></div>
         </div>
       </div>
       <div class="card">
@@ -1013,64 +1004,8 @@ document.getElementById('flags').innerHTML=flagData.map(f=>`
 // MAP
 // =========================================================
 let mapInit=false, _map=null, _xlsHeat=null, _xlsCircles=[], _patrolHeat=null, _patrolMarkers=[], _mapMode='xls', _mapMonth=null, _allPatrols=[];
-let _incidentMarkers=[], _liveRef=null;
+let _liveRef=null;
 const MAY_START_TS=new Date('2026-05-01T00:00:00+07:00').getTime();
-function codeGroup(c){const n=parseInt(c)||0;if(n>=200&&n<300)return'G1';if(n>=100&&n<200)return'G2';return'other';}
-function tsToTimeStr(ts){if(!ts)return'';const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
-function renderLiveFeed(incidents){
-  const el=document.getElementById('live-feed');
-  const st=document.getElementById('live-feed-status');
-  const badge=document.getElementById('live-count-badge');
-  const cnt=document.getElementById('live-inc-count');
-  if(!el)return;
-  const sorted=[...incidents].sort((a,b)=>(b.ts||0)-(a.ts||0));
-  const total=incidents.length;
-  if(cnt) cnt.textContent=total;
-  if(badge) badge.style.display=total>0?'inline-flex':'none';
-  if(st) st.textContent=total>0?`${total} เหตุ | รับเหตุแล้วปิด: ${incidents.filter(i=>i.v15===true).length} | ยังเปิด: ${incidents.filter(i=>i.v15!==true).length}`:'ยังไม่มีข้อมูลเหตุ พ.ค. ใน Firebase';
-  if(sorted.length===0){el.innerHTML='<div style="color:var(--text2);font-size:12px;padding:8px 0">ยังไม่มีข้อมูล</div>';return;}
-  el.innerHTML=sorted.slice(0,15).map(p=>{
-    const grp=codeGroup(p.code);
-    const closed=p.v15===true;
-    const badgeCls=closed?(grp==='G1'?'g1':'g2'):'open';
-    const badgeTxt=closed?(grp==='G1'?'G1 ปิด':'G2 ปิด'):'รับเหตุ';
-    const timeStr=p.ts?tsToTimeStr(p.ts):(p.time||'');
-    return '<div class="live-item">'
-      +'<span class="live-badge '+badgeCls+'">'+badgeTxt+'</span>'
-      +'<div class="live-meta">'
-      +'<span class="lm-code">'+(p.code?p.code+' ':'')+(p.mission||p.type||'รายงาน')+'</span>'
-      +(p.officer?'<br>'+p.officer:'')
-      +(timeStr?'<span class="lm-time"> · '+timeStr+'</span>':'')
-      +'</div></div>';
-  }).join('');
-}
-function buildIncidentLayers(incidents){
-  _incidentMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
-  _incidentMarkers=[];
-  incidents.forEach(p=>{
-    if(!p.lat||!p.lng||p.lat<13)return;
-    const grp=codeGroup(p.code);
-    const closed=p.v15===true;
-    const col=grp==='G1'?'#e05252':grp==='G2'?'#f0a94a':'#8b949e';
-    const m=L.circleMarker([p.lat,p.lng],{
-      radius:closed?8:6,
-      fillColor:closed?col:'transparent',
-      color:col,weight:2,
-      fillOpacity:closed?0.85:0,
-      className:closed?'':'inc-open-'+(grp==='G1'?'g1':'g2')
-    });
-    const timeStr=p.ts?'<br>'+new Date(p.ts).toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit'}):'';
-    m.bindPopup('<b>'+(p.code?p.code+' ':'')+(grp==='G1'?'G1':'G2'==='G2'?'G2':'—')+'</b>'
-      +'<br>'+(p.mission||'—')
-      +'<br>เจ้าหน้าที่: '+(p.officer||'—')
-      +(closed?'<br><span style="color:#3fb950">✓ ว.15 ปิดเหตุแล้ว</span>':'<br><span style="color:#f0a94a">⏳ ยังไม่ปิดเหตุ</span>')
-      +timeStr);
-    _incidentMarkers.push(m);
-  });
-  if(_mapMode==='patrol'||_mapMode==='both'||_mapMode==='live'){
-    _incidentMarkers.forEach(l=>l.addTo(_map));
-  }
-}
 
 const MONTH_NUM={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};
 
@@ -1086,12 +1021,9 @@ function buildPatrolLayers(patrols){
   if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){}}
   _patrolMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   _patrolMarkers=[];
-  // แยกรายการปกติ vs เหตุ (มีรหัส C3I)
-  const purePatrol=patrols.filter(p=>!p.code||(p.type==='patrol'||p.type==='general'||p.type==='parade'));
-  const incidentRec=patrols.filter(p=>p.code&&p.type!=='patrol'&&p.type!=='general'&&p.type!=='parade');
-  const pts=purePatrol.filter(p=>p.lat&&p.lng&&p.lat>13).map(p=>[p.lat,p.lng,1.0]);
+  const pts=patrols.filter(p=>p.lat&&p.lng&&p.lat>13).map(p=>[p.lat,p.lng,1.0]);
   if(pts.length>0) _patrolHeat=L.heatLayer(pts,{radius:38,blur:22,maxZoom:17,gradient:{0.3:'#34D399',0.7:'#10B981',1.0:'#065F46'}});
-  purePatrol.filter(p=>p.lat&&p.lng&&p.lat>13).forEach(p=>{
+  patrols.filter(p=>p.lat&&p.lng&&p.lat>13).forEach(p=>{
     const m=L.circleMarker([p.lat,p.lng],{radius:4,fillColor:'#10B981',color:'#fff',weight:1,fillOpacity:0.9});
     const isGeneral=(p.type==='patrol'||p.type==='general'||p.type==='parade');
     const v15html=isGeneral?'':`<br><span style="color:${p.v15===false?'#9CA3AF':'#059669'}">${p.v15===false?'ไม่ ว.15':'✓ ว.15'}</span>`;
@@ -1104,8 +1036,6 @@ function buildPatrolLayers(patrols){
   }
   const lbl=document.getElementById('map-patrol-count');
   if(lbl) lbl.textContent=patrols.length>0?`Patrol: ${patrols.length} รายการ`:'ยังไม่มีข้อมูล patrol';
-  // render incident layer (รหัสเหตุ)
-  if(incidentRec.length>0) buildIncidentLayers(incidentRec);
 }
 
 function setMapMonth(month){
@@ -1131,9 +1061,7 @@ function setMapMonth(month){
       const all=Object.values(snap.val()||{});
       _allPatrols=all;
       const mayRec=all.filter(p=>p.ts>=MAY_START_TS||(p.ts&&new Date(p.ts).getMonth()===4));
-      const incidents=mayRec.filter(p=>p.code&&p.type!=='patrol'&&p.type!=='general'&&p.type!=='parade');
       buildPatrolLayers(mayRec);
-      renderLiveFeed(incidents);
       if(_mapMode!=='patrol'&&_mapMode!=='both') setMapMode('patrol');
     });
   } else if(month!=='พ.ค.'&&_liveRef){
@@ -1219,10 +1147,7 @@ function initMap(){
         const mo=new Date(p.ts).getMonth()+1;
         return mo===(MONTH_NUM[_mapMonth]||0);
       }):_allPatrols;
-      const incidents=filtered.filter(p=>p.code&&p.type!=='patrol'&&p.type!=='general'&&p.type!=='parade');
       buildPatrolLayers(filtered);
-      // update live feed เฉพาะตอน พ.ค. active
-      if(_mapMonth==='พ.ค.') renderLiveFeed(incidents);
     },(err)=>{console.warn('Firebase patrol error',err);});
   }
 
