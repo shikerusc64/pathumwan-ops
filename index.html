@@ -1548,7 +1548,8 @@ function homeMissionCardHTML(m){
       const diffH=diffMs/(1000*3600);
       if(diffMs>0 && diffH<=2){
         const minsLeft=Math.ceil(diffMs/60000);
-        const label=minsLeft>=60?'อีก '+(diffH<1?'<1':Math.floor(diffH))+' ชม.':'อีก '+minsLeft+' นาที';
+        const h=Math.floor(minsLeft/60),rem=minsLeft%60;
+        const label=minsLeft>=60?'อีก '+h+' ชม.'+(rem>0?' '+rem+' นาที':''):'อีก '+minsLeft+' นาที';
         warnHTML='<span class="hm-warn-badge">⏰ '+label+'</span>';
         warnClass=' warn-active';
       }
@@ -1595,7 +1596,9 @@ function sortMissions(arr){
   });
 }
 
+window._currentMissions=null;
 function renderAllBoards(missions){
+  window._currentMissions=missions;
   const active=(missions||[]).filter(m=>!isExpired(m));
   const sorted=sortMissions(active);
   // Main board (แจ้งภารกิจ tab)
@@ -1619,6 +1622,20 @@ function renderAllBoards(missions){
   }
 }
 
+
+// Realtime countdown — re-render home mission board ทุก 30 วินาที
+function refreshHomeWarnings(){
+  if(!window._currentMissions) return;
+  const active=(window._currentMissions).filter(m=>!isExpired(m));
+  const sorted=sortMissions(active);
+  const homeBoard=document.getElementById('home-mission-board');
+  const homeWrap=document.getElementById('home-mission-wrap');
+  if(!homeBoard||!homeWrap) return;
+  if(!sorted.length){homeWrap.classList.remove('has-items');homeBoard.innerHTML='';return;}
+  homeWrap.classList.add('has-items');
+  homeBoard.innerHTML=sorted.map(m=>homeMissionCardHTML(m)).join('');
+}
+setInterval(refreshHomeWarnings,30000);
 
 function delMission(btn,id){
   btn.closest('.mcard').remove();
