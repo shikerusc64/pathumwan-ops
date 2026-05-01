@@ -314,6 +314,21 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
     <div class="mboard-grid" id="home-mission-board"></div>
   </div>
 
+  <!-- LIVE MAY STATS -->
+  <div class="sh" id="live-stats-sh" style="display:none"><h2>⚡ พ.ค. 2569 — Live</h2><div class="line"></div></div>
+  <div class="g5" id="live-stats-row" style="display:none;margin-bottom:4px">
+    <div class="kpi" style="border-color:var(--red);background:rgba(248,81,73,.08)">
+      <div class="lbl">ภารกิจ พ.ค. (Live)</div>
+      <div class="val" style="color:var(--red)" id="live-mission-count">—</div>
+      <div class="sub" id="live-mission-sub">กำลังโหลด...</div>
+    </div>
+    <div class="kpi" style="border-color:var(--green);background:rgba(63,185,80,.08)">
+      <div class="lbl">Patrol วันนี้ (Live)</div>
+      <div class="val" style="color:var(--green)" id="live-patrol-count">—</div>
+      <div class="sub" id="live-patrol-sub">กำลังโหลด...</div>
+    </div>
+  </div>
+
   <div class="sh"><h2>ภาพรวม ม.ค.–เม.ย. 2569</h2><div class="line"></div></div>
   <div class="g5">
     <div class="kpi a"><div class="lbl">เหตุทั้งหมด</div><div class="val" style="color:#388bfd">251</div><div class="sub">ม.ค.–เม.ย. 2569</div></div>
@@ -1479,6 +1494,37 @@ let INCIDENTS_REF=null;
         const data=snap.val()||{};
         const fbMissions=Object.values(data);
         _renderWithImport(fbMissions.length?fbMissions:DEFAULT_MISSIONS);
+        // Live May mission counter
+        const MAY_TS=new Date('2026-05-01T00:00:00+07:00').getTime();
+        const JUN_TS=new Date('2026-06-01T00:00:00+07:00').getTime();
+        const mayCount=fbMissions.filter(m=>m.ts&&new Date(m.ts).getTime()>=MAY_TS&&new Date(m.ts).getTime()<JUN_TS).length;
+        const elMC=document.getElementById('live-mission-count');
+        const elMS=document.getElementById('live-mission-sub');
+        const sh=document.getElementById('live-stats-sh');
+        const row=document.getElementById('live-stats-row');
+        if(elMC) elMC.textContent=mayCount;
+        if(elMS) elMS.textContent='ภารกิจที่รายงานใน พ.ค. 2569';
+        if(sh) sh.style.display='';
+        if(row) row.style.display='';
+      });
+      // Live today patrol counter
+      _db.ref('sn_pathumwan/patrols').on('value',snap=>{
+        const all=Object.values(snap.val()||{});
+        const nowBKK=new Date(new Date().getTime()+7*3600000);
+        const todayStr=nowBKK.toISOString().slice(0,10);
+        const todayCount=all.filter(p=>{
+          if(!p.ts) return false;
+          return new Date(new Date(p.ts).getTime()+7*3600000).toISOString().slice(0,10)===todayStr;
+        }).length;
+        const elPC=document.getElementById('live-patrol-count');
+        const elPS=document.getElementById('live-patrol-sub');
+        const d=todayStr.split('-');
+        if(elPC) elPC.textContent=todayCount;
+        if(elPS) elPS.textContent=`วันที่ ${d[2]}/${d[1]}/${parseInt(d[0])+543}`;
+        const sh=document.getElementById('live-stats-sh');
+        const row=document.getElementById('live-stats-row');
+        if(sh) sh.style.display='';
+        if(row) row.style.display='';
       });
     }catch(e){
       MISSIONS_REF=null;
