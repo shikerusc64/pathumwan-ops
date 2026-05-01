@@ -51,7 +51,9 @@ function parseReport(text) {
   const partner = getField(text, '👥\\s*คู่ตรวจ', 'คู่ตรวจ');
   const zone = getField(text,'📍\\s*สถานที่','📍\\s*จุดตรวจ','สถานที่','จุดตรวจ');
   const detail = getField(text, '📝\\s*รายละเอียด', 'รายละเอียด');
-  const codeMatch = detail.match(/เหตุ\s*(\d{3})/);
+  const codeMatch = detail.match(/เหตุ\s*(\d{3})/)
+    || text.match(/รหัส(?:เหตุ)?\s*[:\s]\s*(\d{3})/)
+    || text.match(/(?<![.\d])(\d{3})(?![.\d])/);
   const code = codeMatch ? codeMatch[1] : getField(text, '🚨\\s*รหัสเหตุ', 'รหัสเหตุ');
   const mission = getField(text,'-\\s*ภารกิจ','ภารกิจ','📝\\s*ประเภทภารกิจ','ประเภทภารกิจ');
   const datetime = getField(text, '⏱️\\s*เวลา', '⏰\\s*เวลา', 'เวลา');
@@ -69,10 +71,9 @@ function parseReport(text) {
 
 function validateReport(p) {
   const e = [];
-  const isGeneralMission = NO_CODE_MISSIONS.includes(p.mission);
   if (!p.officer) e.push('ไม่พบ ผู้ปฏิบัติ');
-  if (!p.zone && !isGeneralMission) e.push('ไม่พบ จุดตรวจ/สถานที่');
-  if (!p.code && !isGeneralMission) e.push('ไม่พบ รหัสเหตุ (เช่น เหตุ910)');
+  if (!p.zone) e.push('ไม่พบ จุดตรวจ/สถานที่');
+  if (!p.code && p.mission === 'ปิดเหตุ') e.push('ไม่พบ รหัสเหตุ (เช่น เหตุ910)');
   if (!p.mission) e.push('ไม่พบ ภารกิจ');
   if (p.mission && !MISSION_TYPES.includes(p.mission)) e.push(`ภารกิจ "${p.mission}" ไม่ถูกต้อง`);
   return e;
