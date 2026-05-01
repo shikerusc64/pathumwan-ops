@@ -412,7 +412,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
       <div class="ct">Phase Distribution</div><div class="cs" id="phase-cs">เหตุตาม Slot ตารางเวร (Ph.1–6) จัดกลุ่ม Slot1→Slot4 — รวม 4 เดือน (251 เหตุ)</div>
       <div class="mf-row" id="phase-mf"><button class="mf-btn active" onclick="setPhaseFilter(null,this)">รวม 4 เดือน</button><button class="mf-btn" onclick="setPhaseFilter(0,this)">ม.ค. (65)</button><button class="mf-btn" onclick="setPhaseFilter(1,this)">ก.พ. (59)</button><button class="mf-btn" onclick="setPhaseFilter(2,this)">มี.ค. (56)</button><button class="mf-btn" onclick="setPhaseFilter(3,this)">เม.ย. (71)</button></div>
       <canvas id="phaseChart" height="120"></canvas>
-      <div class="insight" id="phase-insight"><strong style="color:rgba(224,82,82,.9)">Ph.3 🔴 RED ZONE (15:00–22:00)</strong>: 102 เหตุ (40.6%) — ช่วงวิกฤตสูงสุด | <strong>Ph.4 FRICTION (21:00–00:00)</strong>: 53 เหตุ</div>
+      <div class="insight" id="phase-insight"><strong style="color:rgba(224,82,82,.9)">Ph.3 🔴 RED ZONE (15:00–22:00)</strong>: 106 เหตุ (42.2%) — ช่วงวิกฤตสูงสุด | <strong>Ph.4 FRICTION (21:00–00:00)</strong>: 55 เหตุ</div>
     </div>
   </div>
 
@@ -672,12 +672,12 @@ Chart.defaults.borderColor='#30363d';
 const CD={
   monthly:{labels:["ม.ค.","ก.พ.","มี.ค.","เม.ย."],g1:[28,33,35,46],g2:[31,22,15,24],total:[65,59,56,71]},
   hourly:[8,8,11,10,5,6,3,1,4,6,13,8,14,12,1,7,14,8,20,16,21,20,18,17],
-  phase:[30,27,21,45,20,102,36,53],
+  phase:[31,27,21,48,21,106,38,55],
   phaseM:{
     "ม.ค.":[9,6,4,13,9,33,8,11],
     "ก.พ.":[5,7,4,11,6,30,9,12],
     "มี.ค.":[7,4,5,11,2,18,10,16],
-    "เม.ย.":[9,10,8,10,3,21,9,14]
+    "เม.ย.":[10,10,8,13,4,25,11,16]
   },
   g1t:[["200 ทะเลาะวิวาท",90],["221 ทำร้ายบาดเจ็บ",32],["261 อนาจาร",13],["931 บุคคลเร่ร่อน",7],["211 ทำร้ายร่างกาย",4],["600 นักเรียนตีกัน",3],["251 หน่วงเหนี่ยว",0]],
   g2t:[["111 ลักทรัพย์",64],["451 บุคคลวิกลจริต",14],["312 บุกรุก",9],["181 ทำให้เสียทรัพย์",7],["113 รถจักรยานยนต์หาย",5],["121 วิ่งราวทรัพย์",2],["151 ฉ้อโกงทรัพย์",0]],
