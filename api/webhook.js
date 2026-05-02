@@ -51,11 +51,15 @@ function parseReport(text) {
   const partner = getField(text, '👥\\s*คู่ตรวจ', 'คู่ตรวจ');
   const zone = getField(text,'📍\\s*สถานที่','📍\\s*จุดตรวจ','สถานที่','จุดตรวจ');
   const detail = getField(text, '📝\\s*รายละเอียด', 'รายละเอียด');
-  const codeMatch = detail.match(/เหตุ\s*(\d{3})/)
-    || text.match(/รหัส(?:เหตุ)?\s*[:\s]\s*(\d{3})/)
-    || text.match(/(?<![.\d])(\d{3})(?![.\d])/);
-  const code = codeMatch ? codeMatch[1] : getField(text, '🚨\\s*รหัสเหตุ', 'รหัสเหตุ');
   const mission = getField(text,'-\\s*ภารกิจ','ภารกิจ','📝\\s*ประเภทภารกิจ','ประเภทภารกิจ');
+  // ตรวจจับรหัสเหตุ 3 หลัก เฉพาะภารกิจ "ปิดเหตุ" เท่านั้น
+  let code = '';
+  if (mission === 'ปิดเหตุ') {
+    const codeMatch = detail.match(/เหตุ\s*(\d{3})/)
+      || text.match(/รหัส(?:เหตุ)?\s*[:\s]\s*(\d{3})/)
+      || text.match(/(?<![.\d])(\d{3})(?![.\d])/);
+    code = codeMatch ? codeMatch[1] : getField(text, '🚨\\s*รหัสเหตุ', 'รหัสเหตุ');
+  }
   const datetime = getField(text, '⏱️\\s*เวลา', '⏰\\s*เวลา', 'เวลา');
   const coordMatch = text.match(/[?&]q=([-\d.]+),([-\d.]+)/);
   const lat = coordMatch ? parseFloat(coordMatch[1]) : 0;
