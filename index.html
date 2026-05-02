@@ -224,9 +224,11 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   /* NAV */
   .topnav{padding:0 12px;height:48px;}
   .topnav h1{font-size:12px;
-    /* ตัดชื่อยาวให้พอดีหน้าจอ */
-    max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .clock{font-size:11px;}
+  .ops-txt{display:none;}
+  #ops-link{padding:3px 7px;font-size:13px;}
+  #sync-lbl{display:none;}
   /* TAB BAR — เลื่อนซ้าย-ขวาได้ */
   .tabbar{padding:0 8px;gap:0;}
   .tab{padding:8px 12px;font-size:12px;}
@@ -295,7 +297,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
     <h1>สน.ปทุมวัน — ศูนย์ปฏิบัติการและวิเคราะห์ข้อมูล</h1>
   </div>
   <div style="display:flex;align-items:center;gap:8px">
-    <a href="compliance_demo.html" target="_blank" style="font-size:11px;color:#00e5ff;text-decoration:none;border:1px solid #1a3a5c;padding:3px 9px;border-radius:3px;letter-spacing:.05em;white-space:nowrap">🎯 PATROL OPS</a>
+    <a id="ops-link" href="compliance_demo.html" target="_blank" style="font-size:11px;color:#00e5ff;text-decoration:none;border:1px solid #1a3a5c;padding:3px 9px;border-radius:3px;letter-spacing:.05em;white-space:nowrap">🎯<span class="ops-txt"> PATROL OPS</span></a>
     <span id="sync-dot" class="sync-dot" style="background:#8b949e"></span><span id="sync-lbl" style="font-size:11px;color:var(--text2)">💾 ท้องถิ่น</span><span class="clock" id="clock">--:--:--</span>
   </div>
 </nav>
