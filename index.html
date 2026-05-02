@@ -1197,7 +1197,7 @@ function initMap(){
     {lat:13.747813206970399,lng:100.5247196446213,label:'จับกุมอาวุธมีด',note:'กรณีจับกุมอาวุธมีด (ที่เกิดเหตุจริง)',color:'#ef4444'}
   ];
   SPECIAL_INCIDENTS.forEach(s=>{
-    L.circleMarker([s.lat,s.lng],{radius:10,fillColor:s.color,color:'#fff',weight:2,fillOpacity:0.9})
+    L.circleMarker([s.lat,s.lng],{radius:6,fillColor:s.color,color:'#fff',weight:2,fillOpacity:0.9})
       .addTo(_map).bindPopup(`<b>🔴 ${s.label}</b><br>${s.note}`);
   });
 
