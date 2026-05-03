@@ -641,7 +641,7 @@
       dA=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;
     return R*2*Math.atan2(Math.sqrt(dA),Math.sqrt(1-dA));
   }
-  function bkkH(ts){const d=new Date(new Date(ts).getTime()+7*3600000);return{h:d.getHours(),date:d.toISOString().slice(0,10)};}
+  function bkkH(ts){const d=new Date(new Date(ts).getTime()+7*3600000);return{h:d.getUTCHours(),date:d.toISOString().slice(0,10)};}
   // shiftDate: report ก่อน 08:00 นับเป็นเวรวันก่อนหน้า
   function shiftDateOf(ts){const{h,date}=bkkH(ts);if(h<8){const d=new Date(date+'T00:00:00+07:00');d.setDate(d.getDate()-1);return d.toISOString().slice(0,10);}return date;}
   function addDays(dateStr,n){const d=new Date(dateStr+'T00:00:00+07:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
@@ -864,8 +864,10 @@
   (function initDates(){
     const bkk=new Date(new Date().getTime()+7*3600000);
     const todayStr=bkk.toISOString().slice(0,10);
+    const yd=new Date(bkk.getTime()-86400000);
+    const yestStr=yd.toISOString().slice(0,10);
     document.getElementById('b-date').value=todayStr;
-    document.getElementById('p-shift-date').value=todayStr;
+    document.getElementById('p-shift-date').value=yestStr;
     document.getElementById('p-end').value=todayStr;
     // Monday of current week
     const dow=bkk.getUTCDay(); // 0=Sun
