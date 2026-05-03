@@ -642,8 +642,8 @@
     return R*2*Math.atan2(Math.sqrt(dA),Math.sqrt(1-dA));
   }
   function bkkH(ts){const d=new Date(new Date(ts).getTime()+7*3600000);return{h:d.getUTCHours(),date:d.toISOString().slice(0,10)};}
-  // shiftDate: report ก่อน 08:00 นับเป็นเวรวันก่อนหน้า
-  function shiftDateOf(ts){const{h,date}=bkkH(ts);if(h<8){const d=new Date(date+'T00:00:00+07:00');d.setDate(d.getDate()-1);return d.toISOString().slice(0,10);}return date;}
+  // shiftDate: report ก่อน 08:00 นับเป็นเวรวันก่อนหน้า (FIXED: UTC arithmetic ป้องกัน timezone bug)
+  function shiftDateOf(ts){const{h,date}=bkkH(ts);if(h<8){const p=date.split('-');const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}return date;}
   function addDays(dateStr,n){const p=dateStr.split('-');const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
   function normZone(raw){
     if(!raw)return'';const s=raw.toLowerCase();
