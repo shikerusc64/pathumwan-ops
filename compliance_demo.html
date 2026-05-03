@@ -543,6 +543,23 @@
   const db=firebase.database();
   let allPatrols=[];
 
+  // ── LINE Compliance Alert ──────────────────────────────────────────────
+  // แก้ URL ให้ตรงกับ Vercel project ของคุณ (เช่น https://pathumwan-ops.vercel.app)
+  const COMPLIANCE_ALERT_URL = 'https://pathumwan-ops.vercel.app/api/compliance-alert';
+
+  function maybeSendComplianceAlert(date, crew, overallPct, overallPass, totalPhases) {
+    if (overallPct < 80) return; // ส่งเฉพาะเมื่อผ่านเกณฑ์
+    const key = `ptw_alert_${date}_c${crew}`;
+    if (localStorage.getItem(key)) return; // ส่งแล้ววันนี้ ข้าม
+    localStorage.setItem(key, '1');
+    fetch(COMPLIANCE_ALERT_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ date, crew, overallPct, overallPass, totalPhases })
+    }).catch(() => { localStorage.removeItem(key); }); // ล้าง key ถ้า POST ล้มเหลว เพื่อให้ retry
+  }
+  // ─────────────────────────────────────────────────────────────────────
+
   const LOCS={
     'PCT-01':{lat:13.7463,lng:100.5307,r:200},
     'PCT-02':{lat:13.7508,lng:100.5216,r:400},
@@ -868,6 +885,10 @@
     const valid=phaseEvals.filter(({ev})=>ev.n>0);
     const overallPct=valid.length?Math.round(valid.reduce((a,{ev})=>a+ev.pct,0)/valid.length):0;
     const overallPass=valid.filter(({ev})=>ev.passed).length;
+
+    // LINE notification — trigger เมื่อผ่านเกณฑ์ 80%
+    maybeSendComplianceAlert(date, crew?.patrolCrew||'?', overallPct, overallPass, valid.length);
+
     const sc=overallPct>=80?'var(--green)':overallPct>=60?'var(--yellow)':'var(--red)';
     const dsEl=document.getElementById('b-daily-score');
     dsEl.style.display='flex';
