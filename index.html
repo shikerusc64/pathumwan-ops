@@ -563,25 +563,29 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
       <div class="ct">PCT Hot Spot Map</div>
       <div class="cs" id="map-subtitle">ความหนาแน่นของเหตุ ม.ค.–เม.ย. 2569 — XLS + Patrol รวมกัน</div>
       <!-- XLS month selector -->
-      <div style="display:flex;gap:4px;margin-bottom:5px;flex-wrap:wrap;align-items:center;">
-        <span style="font-size:10px;font-weight:600;color:#3b82f6;min-width:36px;letter-spacing:.04em;">XLS:</span>
+      <div id="xls-row" style="display:flex;gap:4px;margin-bottom:5px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:10px;font-weight:600;color:#3b82f6;min-width:30px;letter-spacing:.04em;">XLS</span>
         <button id="xls-m-all" onclick="setXlsMonth(null)" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;cursor:pointer;">รวม</button>
         <button id="xls-m-jan" onclick="setXlsMonth('ม.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ม.ค.</button>
         <button id="xls-m-feb" onclick="setXlsMonth('ก.พ.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ก.พ.</button>
         <button id="xls-m-mar" onclick="setXlsMonth('มี.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">มี.ค.</button>
         <button id="xls-m-apr" onclick="setXlsMonth('เม.ย.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">เม.ย.</button>
+        <button id="xls-clear-btn" onclick="clearXlsLayer()" style="font-size:10px;padding:1px 8px;border-radius:20px;border:1px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;margin-left:auto;">× ล้าง</button>
       </div>
+      <div id="xls-hidden-lbl" style="display:none;font-size:10px;color:#ef4444;margin-bottom:5px;padding-left:4px;">— XLS ซ่อนอยู่ — คลิกปุ่มเพื่อแสดงใหม่</div>
       <!-- Patrol month selector -->
-      <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
-        <span style="font-size:10px;font-weight:600;color:#10B981;min-width:36px;letter-spacing:.04em;">PTW:</span>
+      <div id="ptw-row" style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:10px;font-weight:600;color:#1d4ed8;min-width:30px;letter-spacing:.04em;">PTW</span>
         <button id="ptw-m-all" onclick="setPatrolMonth(null)" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">รวม</button>
         <button id="ptw-m-jan" onclick="setPatrolMonth('ม.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ม.ค.</button>
         <button id="ptw-m-feb" onclick="setPatrolMonth('ก.พ.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ก.พ.</button>
         <button id="ptw-m-mar" onclick="setPatrolMonth('มี.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">มี.ค.</button>
         <button id="ptw-m-apr" onclick="setPatrolMonth('เม.ย.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">เม.ย.</button>
         <button id="ptw-m-may" onclick="setPatrolMonth('พ.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid rgba(224,82,82,.5);background:transparent;color:#e05252;cursor:pointer;">⚡ พ.ค.</button>
-        <span id="map-patrol-count" style="margin-left:auto;font-size:11px;color:var(--text2);align-self:center;"></span>
+        <button id="ptw-clear-btn" onclick="clearPatrolLayer()" style="font-size:10px;padding:1px 8px;border-radius:20px;border:1px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;margin-left:auto;">× ล้าง</button>
       </div>
+      <div id="ptw-hidden-lbl" style="display:none;font-size:10px;color:#ef4444;margin-bottom:8px;padding-left:4px;">— Patrol ซ่อนอยู่ — คลิกปุ่มเพื่อแสดงใหม่</div>
+      <span id="map-patrol-count" style="display:block;font-size:11px;color:var(--text2);margin-bottom:4px;"></span>
       <div id="map"></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px">
@@ -1029,7 +1033,7 @@ document.getElementById('flags').innerHTML=flagData.map(f=>`
 // =========================================================
 // MAP
 // =========================================================
-let mapInit=false, _map=null, _xlsHeat=null, _xlsCircles=[], _patrolHeat=null, _patrolMarkers=[], _mapMode='both', _xlsMonth=null, _patrolMonth=null, _allPatrols=[];
+let mapInit=false, _map=null, _xlsHeat=null, _xlsCircles=[], _patrolHeat=null, _patrolMarkers=[], _mapMode='both', _xlsMonth=null, _patrolMonth=null, _allPatrols=[], _xlsHidden=false, _patrolHidden=false;
 let _liveRef=null;
 const MAY_START_TS=new Date('2026-05-01T00:00:00+07:00').getTime();
 
@@ -1056,9 +1060,10 @@ function buildXlsLayers(incidentPts){
   if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){}}
   _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   _xlsCircles=[];
+  if(_xlsHidden) return;
   const pts=(incidentPts||[]);
   const heat=pts.map(p=>[p[0],p[1],0.7]);
-  _xlsHeat=L.heatLayer(heat,{radius:28,blur:22,maxZoom:17,gradient:{0.2:'#60A5FA',0.55:'#F59E0B',0.9:'#EF4444'}});
+  _xlsHeat=L.heatLayer(heat,{radius:28,blur:22,maxZoom:17,gradient:{0.2:'#F59E0B',0.55:'#F97316',0.9:'#EF4444'}});
   _xlsHeat.addTo(_map);
   _clusterPts(pts).forEach(z=>{
     const{color,r}=_zoneStyle(z.count);
@@ -1073,8 +1078,9 @@ function buildPatrolLayers(patrols){
   if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){}}
   _patrolMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   _patrolMarkers=[];
+  if(_patrolHidden) return;
   const pts=patrols.filter(p=>p.lat&&p.lng&&p.lat>13).map(p=>[p.lat,p.lng,1.0]);
-  if(pts.length>0) _patrolHeat=L.heatLayer(pts,{radius:38,blur:22,maxZoom:17,gradient:{0.3:'#34D399',0.7:'#10B981',1.0:'#065F46'}});
+  if(pts.length>0) _patrolHeat=L.heatLayer(pts,{radius:38,blur:22,maxZoom:17,gradient:{0.2:'#0f172a',0.5:'#1e3a5f',0.8:'#2563eb',1.0:'#60a5fa'}});
   patrols.filter(p=>p.lat&&p.lng&&p.lat>13).forEach(p=>{
     const m=L.circleMarker([p.lat,p.lng],{radius:4,fillColor:'#10B981',color:'#fff',weight:1,fillOpacity:0.9});
     const isGeneral=(p.type==='patrol'||p.type==='general'||p.type==='parade');
@@ -1111,13 +1117,42 @@ function _activateMonthBtn(prefix, month, accentColor){
 
 function _updateSubtitle(){
   const sub=document.getElementById('map-subtitle'); if(!sub) return;
-  const xLabel=_xlsMonth?`XLS ${_xlsMonth}`:'XLS รวม ม.ค.–เม.ย.';
-  const pLabel=_patrolMonth?`Patrol ${_patrolMonth}`:'Patrol รวม';
+  const xLabel=_xlsHidden?'XLS [ซ่อน]':(_xlsMonth?`XLS ${_xlsMonth}`:'XLS รวม ม.ค.–เม.ย.');
+  const pLabel=_patrolHidden?'Patrol [ซ่อน]':(_patrolMonth?`Patrol ${_patrolMonth}`:'Patrol รวม');
   sub.textContent=`${xLabel} + ${pLabel} 2569 — วงกลม = ระดับความเสี่ยง`;
+}
+
+// ── Clear layer functions ────────────────────────────────────────────────────
+function clearXlsLayer(){
+  _xlsHidden=true;
+  if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){}}
+  _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
+  // deactivate all XLS buttons
+  ['all','jan','feb','mar','apr'].forEach(k=>{
+    const b=document.getElementById('xls-m-'+k);if(!b)return;
+    b.style.background='transparent';b.style.color='var(--text2)';b.style.borderColor='var(--border)';
+  });
+  const lbl=document.getElementById('xls-hidden-lbl');if(lbl)lbl.style.display='block';
+  _updateSubtitle();
+}
+function clearPatrolLayer(){
+  _patrolHidden=true;
+  if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){}}
+  _patrolMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
+  // deactivate all PTW buttons
+  ['all','jan','feb','mar','apr','may'].forEach(k=>{
+    const b=document.getElementById('ptw-m-'+k);if(!b)return;
+    b.style.background='transparent';b.style.color=k==='may'?'#e05252':'var(--text2)';b.style.borderColor=k==='may'?'rgba(224,82,82,.5)':'var(--border)';
+  });
+  const lbl=document.getElementById('ptw-hidden-lbl');if(lbl)lbl.style.display='block';
+  const cnt=document.getElementById('map-patrol-count');if(cnt)cnt.textContent='';
+  _updateSubtitle();
 }
 
 // ── XLS month ───────────────────────────────────────────────────────────────
 function setXlsMonth(month){
+  _xlsHidden=false;
+  const lbl=document.getElementById('xls-hidden-lbl');if(lbl)lbl.style.display='none';
   _xlsMonth=month;
   _activateMonthBtn('xls',month,'#3b82f6');
   _updateSubtitle();
@@ -1143,8 +1178,10 @@ function setXlsMonth(month){
 
 // ── Patrol month ─────────────────────────────────────────────────────────────
 function setPatrolMonth(month){
+  _patrolHidden=false;
+  const lbl=document.getElementById('ptw-hidden-lbl');if(lbl)lbl.style.display='none';
   _patrolMonth=month;
-  _activateMonthBtn('ptw',month,'#10B981');
+  _activateMonthBtn('ptw',month,'#1d4ed8');
   _updateSubtitle();
   // เลือก พ.ค. → subscribe realtime (ถ้ายังไม่ได้ทำ)
   if(month==='พ.ค.'&&_FB_CONFIGURED&&!_liveRef){
