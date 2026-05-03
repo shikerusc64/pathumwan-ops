@@ -562,20 +562,31 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
     <div class="card" style="padding:12px">
       <div class="ct">PCT Hot Spot Map</div>
       <div class="cs" id="map-subtitle">ความหนาแน่นของเหตุ ม.ค.–เม.ย. 2569 — แต่ละวงกลม = จุดเสี่ยง</div>
-      <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+      <!-- Mode buttons -->
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
         <button id="map-btn-xls" onclick="setMapMode('xls')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;cursor:pointer;">สถิติ XLS</button>
         <button id="map-btn-patrol" onclick="setMapMode('patrol')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">Patrol (Firebase)</button>
         <button id="map-btn-both" onclick="setMapMode('both')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">รวม</button>
         <span id="map-patrol-count" style="margin-left:auto;font-size:11px;color:var(--text2);align-self:center;"></span>
       </div>
-      <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
-        <span style="font-size:11px;color:var(--text2);align-self:center;margin-right:2px;">เดือน:</span>
-        <button id="map-m-all" onclick="setMapMonth(null)" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;cursor:pointer;">รวม</button>
-        <button id="map-m-jan" onclick="setMapMonth('ม.ค.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ม.ค.</button>
-        <button id="map-m-feb" onclick="setMapMonth('ก.พ.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ก.พ.</button>
-        <button id="map-m-mar" onclick="setMapMonth('มี.ค.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">มี.ค.</button>
-        <button id="map-m-apr" onclick="setMapMonth('เม.ย.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">เม.ย.</button>
-        <button id="map-m-may" onclick="setMapMonth('พ.ค.')" style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid rgba(224,82,82,.5);background:transparent;color:#e05252;cursor:pointer;">⚡ พ.ค. Live</button>
+      <!-- XLS month selector -->
+      <div style="display:flex;gap:4px;margin-bottom:5px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:10px;font-weight:600;color:#3b82f6;min-width:36px;letter-spacing:.04em;">XLS:</span>
+        <button id="xls-m-all" onclick="setXlsMonth(null)" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;cursor:pointer;">รวม</button>
+        <button id="xls-m-jan" onclick="setXlsMonth('ม.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ม.ค.</button>
+        <button id="xls-m-feb" onclick="setXlsMonth('ก.พ.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ก.พ.</button>
+        <button id="xls-m-mar" onclick="setXlsMonth('มี.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">มี.ค.</button>
+        <button id="xls-m-apr" onclick="setXlsMonth('เม.ย.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">เม.ย.</button>
+      </div>
+      <!-- Patrol month selector -->
+      <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:10px;font-weight:600;color:#10B981;min-width:36px;letter-spacing:.04em;">PTW:</span>
+        <button id="ptw-m-all" onclick="setPatrolMonth(null)" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">รวม</button>
+        <button id="ptw-m-jan" onclick="setPatrolMonth('ม.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ม.ค.</button>
+        <button id="ptw-m-feb" onclick="setPatrolMonth('ก.พ.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">ก.พ.</button>
+        <button id="ptw-m-mar" onclick="setPatrolMonth('มี.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">มี.ค.</button>
+        <button id="ptw-m-apr" onclick="setPatrolMonth('เม.ย.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">เม.ย.</button>
+        <button id="ptw-m-may" onclick="setPatrolMonth('พ.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid rgba(224,82,82,.5);background:transparent;color:#e05252;cursor:pointer;">⚡ พ.ค.</button>
       </div>
       <div id="map"></div>
     </div>
@@ -1023,7 +1034,7 @@ document.getElementById('flags').innerHTML=flagData.map(f=>`
 // =========================================================
 // MAP
 // =========================================================
-let mapInit=false, _map=null, _xlsHeat=null, _xlsCircles=[], _patrolHeat=null, _patrolMarkers=[], _mapMode='xls', _mapMonth=null, _allPatrols=[];
+let mapInit=false, _map=null, _xlsHeat=null, _xlsCircles=[], _patrolHeat=null, _patrolMarkers=[], _mapMode='xls', _xlsMonth=null, _patrolMonth=null, _allPatrols=[];
 let _liveRef=null;
 const MAY_START_TS=new Date('2026-05-01T00:00:00+07:00').getTime();
 
@@ -1058,52 +1069,45 @@ function buildPatrolLayers(patrols){
   if(lbl) lbl.textContent=patrols.length>0?`Patrol: ${patrols.length} รายการ`:'ยังไม่มีข้อมูล patrol';
 }
 
-function setMapMonth(month){
-  _mapMonth=month;
-  const ids={'ม.ค.':'map-m-jan','ก.พ.':'map-m-feb','มี.ค.':'map-m-mar','เม.ย.':'map-m-apr','พ.ค.':'map-m-may'};
-  // ปุ่ม "รวม"
-  const allActive=month===null;
-  document.getElementById('map-m-all').style.background=allActive?'#3b82f6':'transparent';
-  document.getElementById('map-m-all').style.color=allActive?'#fff':'var(--text2)';
-  document.getElementById('map-m-all').style.borderColor=allActive?'#3b82f6':'var(--border)';
-  // ปุ่ม พ.ค. Live — พิเศษ: เมื่อเลือก เปิด realtime listener
-  const mayBtn=document.getElementById('map-m-may');
-  if(mayBtn){
-    const isMay=month==='พ.ค.';
-    mayBtn.style.background=isMay?'#e05252':'transparent';
-    mayBtn.style.color=isMay?'#fff':'#e05252';
-    mayBtn.style.borderColor='rgba(224,82,82,.5)';
-  }
-  // เมื่อเลือก พ.ค. → subscribe realtime
-  if(month==='พ.ค.'&&_FB_CONFIGURED&&!_liveRef){
-    _liveRef=firebase.database().ref('sn_pathumwan/patrols');
-    _liveRef.on('value',snap=>{
-      const all=Object.values(snap.val()||{});
-      _allPatrols=all;
-      const mayRec=all.filter(p=>p.ts>=MAY_START_TS||(p.ts&&new Date(p.ts).getMonth()===4));
-      buildPatrolLayers(mayRec);
-      if(_mapMode!=='patrol'&&_mapMode!=='both') setMapMode('patrol');
-    });
-  } else if(month!=='พ.ค.'&&_liveRef){
-    // ไม่ unsubscribe — ให้ข้อมูล stay แต่ filter เปลี่ยน
-  }
-  Object.entries(ids).forEach(([m,id])=>{
-    if(m==='พ.ค.') return; // handled above
-    const b=document.getElementById(id);
-    const active=m===month;
-    b.style.background=active?'#3b82f6':'transparent';
-    b.style.color=active?'#fff':'var(--text2)';
-    b.style.borderColor=active?'#3b82f6':'var(--border)';
+// ── ตัวช่วยไฮไลต์ปุ่มเดือน ─────────────────────────────────────────────────
+function _activateMonthBtn(prefix, month, accentColor){
+  const map={null:prefix+'-all','ม.ค.':prefix+'-jan','ก.พ.':prefix+'-feb','มี.ค.':prefix+'-mar','เม.ย.':prefix+'-apr','พ.ค.':prefix+'-may'};
+  Object.entries(map).forEach(([m,id])=>{
+    const b=document.getElementById(id); if(!b) return;
+    const active=(m==='null'?month===null:m===month);
+    const isMay=(m==='พ.ค.');
+    if(active){
+      b.style.background=isMay?'#e05252':accentColor;
+      b.style.color='#fff';
+      b.style.borderColor=isMay?'#e05252':accentColor;
+    } else {
+      b.style.background='transparent';
+      b.style.color=isMay?'#e05252':'var(--text2)';
+      b.style.borderColor=isMay?'rgba(224,82,82,.5)':'var(--border)';
+    }
   });
-  const sub=document.getElementById('map-subtitle');
-  if(sub) sub.textContent=month?`ความหนาแน่นของเหตุ ${month} 2569`:'ความหนาแน่นของเหตุ ม.ค.–เม.ย. 2569 — แต่ละวงกลม = จุดเสี่ยง';
-  // อัพเดต hotspot chart
+}
+
+function _updateSubtitle(){
+  const sub=document.getElementById('map-subtitle'); if(!sub) return;
+  const xLabel=_xlsMonth?`XLS ${_xlsMonth}`:'XLS รวม';
+  const pLabel=_patrolMonth?`Patrol ${_patrolMonth}`:'Patrol รวม';
+  if(_mapMode==='xls') sub.textContent=`ความหนาแน่นเหตุ ${xLabel} 2569 — แต่ละวงกลม = จุดเสี่ยง`;
+  else if(_mapMode==='patrol') sub.textContent=`ตำแหน่ง ${pLabel} (Firebase)`;
+  else sub.textContent=`${xLabel} + ${pLabel} — วางซ้อนกัน`;
+}
+
+// ── XLS month ───────────────────────────────────────────────────────────────
+function setXlsMonth(month){
+  _xlsMonth=month;
+  _activateMonthBtn('xls',month,'#3b82f6');
+  _updateSubtitle();
+  // อัพเดต hotspot chart ตาม XLS month
   if(window._hotspotChart && typeof HOTSPOT_LOC_MONTHLY!=='undefined'){
     const key=month||'รวม';
     const hd=HOTSPOT_LOC_MONTHLY[key]||[];
     window._hotspotChart.data.labels=hd.map(x=>x[0]);
     window._hotspotChart.data.datasets[0].data=hd.map(x=>x[1]);
-    // ล็อคแกน X ด้วยค่าสูงสุดร่วมของทุกเดือน (ไม่รวม "รวม")
     if(!window._hsMonthMax){
       const monthKeys=['ม.ค.','ก.พ.','มี.ค.','เม.ย.'];
       window._hsMonthMax=Math.max(...monthKeys.flatMap(k=>(HOTSPOT_LOC_MONTHLY[k]||[]).map(x=>x[1])));
@@ -1111,17 +1115,37 @@ function setMapMonth(month){
     window._hotspotChart.options.scales.x.max=month?window._hsMonthMax:undefined;
     window._hotspotChart.update();
   }
-  // XLS — ใช้ INCIDENT_POINTS_MONTHLY ถ้ามี
   const pts=month?(typeof INCIDENT_POINTS_MONTHLY!=='undefined'&&INCIDENT_POINTS_MONTHLY[month]||[]):(typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[]);
   buildXlsLayers(pts);
-  // Patrol filter by month
-  if(_allPatrols.length>0){
-    const filtered=month?_allPatrols.filter(p=>{
-      if(!p.ts) return false;
-      const d=new Date(p.ts); return d.getMonth()+1===(MONTH_NUM[month]||0);
-    }):_allPatrols;
-    buildPatrolLayers(filtered);
+}
+
+// ── Patrol month ─────────────────────────────────────────────────────────────
+function setPatrolMonth(month){
+  _patrolMonth=month;
+  _activateMonthBtn('ptw',month,'#10B981');
+  _updateSubtitle();
+  // เลือก พ.ค. → subscribe realtime (ถ้ายังไม่ได้ทำ)
+  if(month==='พ.ค.'&&_FB_CONFIGURED&&!_liveRef){
+    _liveRef=firebase.database().ref('sn_pathumwan/patrols');
+    _liveRef.on('value',snap=>{
+      const all=Object.values(snap.val()||{});
+      _allPatrols=all;
+      _applyPatrolFilter();
+      if(_mapMode==='xls') setMapMode('both'); // auto-switch to both when patrol data arrives
+    });
+    return;
   }
+  _applyPatrolFilter();
+}
+
+function _applyPatrolFilter(){
+  if(!_allPatrols.length) return;
+  const m=_patrolMonth;
+  const filtered=m?_allPatrols.filter(p=>{
+    if(!p.ts) return false;
+    return new Date(p.ts).getMonth()+1===(MONTH_NUM[m]||0);
+  }):_allPatrols;
+  buildPatrolLayers(filtered);
 }
 
 function setMapMode(mode){
@@ -1132,6 +1156,7 @@ function setMapMode(mode){
     if(m===mode){b.style.background='#3b82f6';b.style.color='#fff';b.style.borderColor='#3b82f6';}
     else{b.style.background='transparent';b.style.color='var(--text2)';b.style.borderColor='var(--border)';}
   });
+  _updateSubtitle();
   if(!_map) return;
   if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){}}
   _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
@@ -1157,17 +1182,12 @@ function initMap(){
   // XLS Heatmap — ใช้ INCIDENT_POINTS ถ้ามี
   buildXlsLayers(typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[]);
 
-  // Firebase Patrol Reports — realtime (ครอบคลุม พ.ค. ด้วย)
+  // Firebase Patrol Reports — subscribe realtime (พ.ค. เป็นต้นไป)
   if(_FB_CONFIGURED){
     _liveRef=firebase.database().ref('sn_pathumwan/patrols');
     _liveRef.on('value',snap=>{
       _allPatrols=Object.values(snap.val()||{});
-      const filtered=_mapMonth?_allPatrols.filter(p=>{
-        if(!p.ts) return false;
-        const mo=new Date(p.ts).getMonth()+1;
-        return mo===(MONTH_NUM[_mapMonth]||0);
-      }):_allPatrols;
-      buildPatrolLayers(filtered);
+      _applyPatrolFilter();
     },(err)=>{console.warn('Firebase patrol error',err);});
   }
 

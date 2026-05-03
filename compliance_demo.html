@@ -796,23 +796,19 @@
     const rows=[];
 
     if(mode==='single'){
-      // Single shift: แสดง Ph.1–6 ตามลำดับสำหรับเวรเดียว
+      // Single shift: แสดง Ph.1–6 ตามลำดับ — Ph.5/6 ใช้วันที่จริง (calendar date ถัดไป)
       const shiftReports=byDate[shiftDate]||[];
       const nextDateStr=addDays(shiftDate,1);
       phases.forEach(ph=>{
-        const dateLbl=ph.nextDay
-          ?`<span style="color:var(--sub)">${shiftDate}</span> <span style="color:var(--purple);font-size:.6rem">▸ Ph.5/6 เช้า ${nextDateStr.slice(5)} (+1)</span>`
-          :shiftDate;
+        const dateLbl=ph.nextDay?nextDateStr:shiftDate;
         rows.push({date:dateLbl,ph,ev:evalPhase(ph,shiftReports)});
       });
     } else {
-      // Range mode: เดิม — วันละ 6 เฟส
+      // Range mode: วันละ 6 เฟส — Ph.5/6 แสดงวันถัดไป
       Object.keys(byDate).sort().forEach(date=>{
         const nextDateStr=addDays(date,1);
         phases.forEach(ph=>{
-          const dateLbl=ph.nextDay
-            ?`<span style="color:var(--sub)">${date}</span> <span style="color:var(--purple);font-size:.6rem">▸ ${nextDateStr.slice(5)} +1</span>`
-            :date;
+          const dateLbl=ph.nextDay?nextDateStr:date;
           rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date])});
         });
       });
@@ -929,7 +925,7 @@
       const cls=isNA?'pc-na':ev.passed?'pc-pass':ev.pct>=60?'pc-warn':'pc-fail';
       const col=isNA?'var(--sub)':ev.pct>=80?'var(--green)':ev.pct>=60?'var(--yellow)':'var(--red)';
       const timeTxt=ph.nextDay
-        ?`${ph.startH}:00–${ph.endH}:00 <span style="font-size:.5rem;color:var(--purple);letter-spacing:.06em">(เช้า ${nextDate.slice(5)} +1)</span>`
+        ?`${ph.startH}:00–${ph.endH}:00 <span style="font-size:.5rem;color:var(--purple);letter-spacing:.06em">(${nextDate})</span>`
         :`${ph.startH}:00–${ph.endH===24?'00:00':ph.endH+':00'}`;
       return`<div class="phase-card ${cls}">
         <div class="pc-name">${ph.name}</div>
