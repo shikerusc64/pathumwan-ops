@@ -445,8 +445,21 @@
   <!-- ══════════════ PATROL TAB ══════════════ -->
   <div id="tab-patrol" class="tab-pane active">
     <div class="filters">
-      <div class="f-group"><label>DATE FROM</label><input type="date" id="p-start" value="2026-05-01"></div>
-      <div class="f-group"><label>DATE TO</label><input type="date" id="p-end" value="2026-05-02"></div>
+      <div class="f-group">
+        <label>SHIFT DATE <span style="font-size:.55rem;color:var(--sub)">(เวร 08:00 → +1 08:00)</span></label>
+        <input type="date" id="p-shift-date" value="2026-05-04">
+      </div>
+      <div class="f-group">
+        <label>VIEW MODE</label>
+        <select id="p-mode" onchange="onPatrolModeChange()">
+          <option value="single">รายวัน (1 เวร — Ph.1–6)</option>
+          <option value="range">ช่วงวันที่</option>
+        </select>
+      </div>
+      <div class="f-group" id="p-range-extra" style="display:none">
+        <label>ถึงวันที่</label>
+        <input type="date" id="p-end" value="2026-05-10">
+      </div>
       <div class="f-group"><label>PHASE FILTER</label>
         <select id="p-phase">
           <option value="">ALL PHASES</option>
@@ -454,8 +467,8 @@
           <option value="ph2">PH.2 — BUILD UP (12–17)</option>
           <option value="ph3">PH.3 — RED ZONE (15–22)</option>
           <option value="ph4">PH.4 — HIGH FRICTION (21–00)</option>
-          <option value="ph5">PH.5 — TARGETED RISK (00–03)</option>
-          <option value="ph6">PH.6 — STABILIZE (02–08)</option>
+          <option value="ph5">PH.5 — TARGETED RISK (00–03 +1)</option>
+          <option value="ph6">PH.6 — STABILIZE (02–08 +1)</option>
         </select>
       </div>
       <button class="exec-btn" onclick="analyzePatrol()">▶ EXECUTE</button>
@@ -756,25 +769,55 @@
     if(el.classList.toggle('open')){arr.textContent='▲';}else{arr.textContent='▼';}
   }
 
+  function onPatrolModeChange(){
+    const mode=document.getElementById('p-mode').value;
+    document.getElementById('p-range-extra').style.display=mode==='range'?'':'none';
+  }
+
   function analyzePatrol(){
-    const start=document.getElementById('p-start').value;
-    const end=document.getElementById('p-end').value;
+    const mode=document.getElementById('p-mode').value;
+    const shiftDate=document.getElementById('p-shift-date').value;
+    const rangeEnd=mode==='range'?(document.getElementById('p-end').value||shiftDate):shiftDate;
+    const start=shiftDate;
+    const end=rangeEnd;
     const phFilter=document.getElementById('p-phase').value;
     if(!allPatrols.length)return;
-    // เวรแต่ละวัน = 08:00 วันนั้น → 07:59 วันถัดไป — ขยาย window ครอบ Ph.5/Ph.6 เช้าวันสุดท้าย
+
+    // ดึง reports: start 08:00 → end+1 07:59
     const sTs=new Date(start+'T08:00:00+07:00').getTime();
     const eTs=new Date(addDays(end,1)+'T07:59:59+07:00').getTime();
     const filtered=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=sTs&&new Date(p.ts).getTime()<=eTs);
+
+    // Group by shift date
     const byDate={};
     filtered.forEach(p=>{const d=shiftDateOf(p.ts);if(d>=start&&d<=end)(byDate[d]=byDate[d]||[]).push(p);});
+
     const phases=phFilter?PHASES.filter(ph=>ph.id===phFilter):PHASES;
     const rows=[];
-    Object.keys(byDate).sort().forEach(date=>{
+
+    if(mode==='single'){
+      // Single shift: แสดง Ph.1–6 ตามลำดับสำหรับเวรเดียว
+      const shiftReports=byDate[shiftDate]||[];
+      const nextDateStr=addDays(shiftDate,1);
       phases.forEach(ph=>{
-        const dateLbl=ph.nextDay?`${date} <span style="font-size:.58rem;color:var(--purple)">(Ph.5/6 เช้า ${addDays(date,1).slice(5)})</span>`:date;
-        rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date])});
+        const dateLbl=ph.nextDay
+          ?`<span style="color:var(--sub)">${shiftDate}</span> <span style="color:var(--purple);font-size:.6rem">▸ Ph.5/6 เช้า ${nextDateStr.slice(5)} (+1)</span>`
+          :shiftDate;
+        rows.push({date:dateLbl,ph,ev:evalPhase(ph,shiftReports)});
       });
-    });
+    } else {
+      // Range mode: เดิม — วันละ 6 เฟส
+      Object.keys(byDate).sort().forEach(date=>{
+        const nextDateStr=addDays(date,1);
+        phases.forEach(ph=>{
+          const dateLbl=ph.nextDay
+            ?`<span style="color:var(--sub)">${date}</span> <span style="color:var(--purple);font-size:.6rem">▸ ${nextDateStr.slice(5)} +1</span>`
+            :date;
+          rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date])});
+        });
+      });
+    }
+
     const pass=rows.filter(r=>r.ev.passed).length;
     const rate=rows.length?Math.round(pass/rows.length*100):0;
     const totalR=rows.reduce((a,r)=>a+r.ev.n,0);
@@ -826,6 +869,7 @@
     const bkk=new Date(new Date().getTime()+7*3600000);
     const todayStr=bkk.toISOString().slice(0,10);
     document.getElementById('b-date').value=todayStr;
+    document.getElementById('p-shift-date').value=todayStr;
     document.getElementById('p-end').value=todayStr;
     // Monday of current week
     const dow=bkk.getUTCDay(); // 0=Sun
