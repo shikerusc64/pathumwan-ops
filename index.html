@@ -1057,7 +1057,7 @@ function _clusterPts(pts){
   return Object.values(cells).map(c=>({lat:c.sumLat/c.n,lng:c.sumLng/c.n,count:c.n}));
 }
 function buildXlsLayers(incidentPts){
-  if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){}}
+  if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){} _xlsHeat=null;}
   _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   _xlsCircles=[];
   if(_xlsHidden) return;
@@ -1075,7 +1075,7 @@ function buildXlsLayers(incidentPts){
 }
 
 function buildPatrolLayers(patrols){
-  if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){}}
+  if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){} _patrolHeat=null;}
   _patrolMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   _patrolMarkers=[];
   if(_patrolHidden) return;
@@ -1125,7 +1125,7 @@ function _updateSubtitle(){
 // ── Clear layer functions ────────────────────────────────────────────────────
 function clearXlsLayer(){
   _xlsHidden=true;
-  if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){}}
+  if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){} _xlsHeat=null;}
   _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   // deactivate all XLS buttons
   ['all','jan','feb','mar','apr'].forEach(k=>{
@@ -1137,7 +1137,7 @@ function clearXlsLayer(){
 }
 function clearPatrolLayer(){
   _patrolHidden=true;
-  if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){}}
+  if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){} _patrolHeat=null;}
   _patrolMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   // deactivate all PTW buttons
   ['all','jan','feb','mar','apr','may'].forEach(k=>{
@@ -1216,9 +1216,9 @@ function setMapMode(mode){
   });
   _updateSubtitle();
   if(!_map) return;
-  if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){}}
+  if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){} _xlsHeat=null;}
   _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
-  if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){}}
+  if(_patrolHeat){try{_map.removeLayer(_patrolHeat);}catch(e){} _patrolHeat=null;}
   _patrolMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   if(mode==='xls'||mode==='both'){
     if(_xlsHeat) _xlsHeat.addTo(_map);
