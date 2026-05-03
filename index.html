@@ -561,14 +561,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <div class="g2" style="align-items:start">
     <div class="card" style="padding:12px">
       <div class="ct">PCT Hot Spot Map</div>
-      <div class="cs" id="map-subtitle">ความหนาแน่นของเหตุ ม.ค.–เม.ย. 2569 — แต่ละวงกลม = จุดเสี่ยง</div>
-      <!-- Mode buttons -->
-      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-        <button id="map-btn-xls" onclick="setMapMode('xls')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;cursor:pointer;">สถิติ XLS</button>
-        <button id="map-btn-patrol" onclick="setMapMode('patrol')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">Patrol (Firebase)</button>
-        <button id="map-btn-both" onclick="setMapMode('both')" style="font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">รวม</button>
-        <span id="map-patrol-count" style="margin-left:auto;font-size:11px;color:var(--text2);align-self:center;"></span>
-      </div>
+      <div class="cs" id="map-subtitle">ความหนาแน่นของเหตุ ม.ค.–เม.ย. 2569 — XLS + Patrol รวมกัน</div>
       <!-- XLS month selector -->
       <div style="display:flex;gap:4px;margin-bottom:5px;flex-wrap:wrap;align-items:center;">
         <span style="font-size:10px;font-weight:600;color:#3b82f6;min-width:36px;letter-spacing:.04em;">XLS:</span>
@@ -587,21 +580,23 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
         <button id="ptw-m-mar" onclick="setPatrolMonth('มี.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">มี.ค.</button>
         <button id="ptw-m-apr" onclick="setPatrolMonth('เม.ย.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;">เม.ย.</button>
         <button id="ptw-m-may" onclick="setPatrolMonth('พ.ค.')" style="font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid rgba(224,82,82,.5);background:transparent;color:#e05252;cursor:pointer;">⚡ พ.ค.</button>
+        <span id="map-patrol-count" style="margin-left:auto;font-size:11px;color:var(--text2);align-self:center;"></span>
       </div>
       <div id="map"></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card">
-        <div class="ct">สัญลักษณ์แผนที่</div><div class="cs">ขนาดวงกลม = จำนวนเหตุสะสม</div>
+        <div class="ct">สัญลักษณ์แผนที่</div><div class="cs">ขนาดและสีวงกลม = ระดับความเสี่ยง</div>
         <div class="legend-box" style="border:none;padding:4px 0;background:transparent">
-          <div class="li"><div class="dot" style="background:#e05252;width:20px;height:20px;opacity:.7"></div><span>24+ เหตุ — Hot Spot สูงสุด</span></div>
-          <div class="li"><div class="dot" style="background:#f0a94a;width:15px;height:15px;opacity:.7"></div><span>10–23 เหตุ — จุดเสี่ยงระดับกลาง</span></div>
-          <div class="li"><div class="dot" style="background:#3fb950;width:10px;height:10px;opacity:.7"></div><span>1–9 เหตุ — จุดเสี่ยงระดับต่ำ</span></div>
-          <div class="li"><div class="dot" style="background:#a371f7;width:8px;height:8px;opacity:.9"></div><span>PCT ที่กำหนดไว้</span></div>
+          <div class="li"><div class="dot" style="background:#ef4444;width:22px;height:22px;opacity:.8;border-radius:50%;"></div><span>11+ เหตุ — Hot Spot สูงสุด</span></div>
+          <div class="li"><div class="dot" style="background:#f97316;width:16px;height:16px;opacity:.75;border-radius:50%;"></div><span>6–10 เหตุ — จุดเสี่ยงระดับสูง</span></div>
+          <div class="li"><div class="dot" style="background:#f59e0b;width:11px;height:11px;opacity:.75;border-radius:50%;"></div><span>3–5 เหตุ — จุดเสี่ยงระดับกลาง</span></div>
+          <div class="li"><div class="dot" style="background:#3fb950;width:7px;height:7px;opacity:.8;border-radius:50%;"></div><span>1–2 เหตุ — จุดสังเกตการณ์</span></div>
+          <div class="li"><div class="dot" style="background:#a371f7;width:8px;height:8px;opacity:.9;border-radius:50%;"></div><span>PCT ที่กำหนดไว้</span></div>
         </div>
       </div>
       <div class="card">
-        <div class="ct">Hot Spot Ranking</div><div class="cs">จุดเกิดเหตุสะสม ม.ค.–เม.ย. 2569</div>
+        <div class="ct">Hot Spot Ranking</div><div class="cs" id="hotspot-ranking-sub">จุดเกิดเหตุสะสม ม.ค.–เม.ย. 2569</div>
         <canvas id="hotspotChart" height="160"></canvas>
       </div>
       <div class="card">
@@ -1034,18 +1029,32 @@ document.getElementById('flags').innerHTML=flagData.map(f=>`
 // =========================================================
 // MAP
 // =========================================================
-let mapInit=false, _map=null, _xlsHeat=null, _xlsCircles=[], _patrolHeat=null, _patrolMarkers=[], _mapMode='xls', _xlsMonth=null, _patrolMonth=null, _allPatrols=[];
+let mapInit=false, _map=null, _xlsHeat=null, _xlsCircles=[], _patrolHeat=null, _patrolMarkers=[], _mapMode='both', _xlsMonth=null, _patrolMonth=null, _allPatrols=[];
 let _liveRef=null;
 const MAY_START_TS=new Date('2026-05-01T00:00:00+07:00').getTime();
 
 const MONTH_NUM={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};
 
-function buildXlsLayers(incidentPts){
+function _zoneStyle(count){
+  if(count>=11) return{color:'#ef4444',r:20};
+  if(count>=6)  return{color:'#f97316',r:14};
+  if(count>=3)  return{color:'#f59e0b',r:9};
+  return{color:'#3fb950',r:6};
+}
+function buildXlsLayers(incidentPts, zones){
   if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){}}
+  _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   _xlsCircles=[];
   const pts=(incidentPts||[]).map(p=>[p[0],p[1],0.7]);
   _xlsHeat=L.heatLayer(pts,{radius:28,blur:22,maxZoom:17,gradient:{0.2:'#60A5FA',0.55:'#F59E0B',0.9:'#EF4444'}});
-  if(_mapMode==='xls'||_mapMode==='both') _xlsHeat.addTo(_map);
+  _xlsHeat.addTo(_map);
+  (zones||[]).forEach(z=>{
+    const{color,r}=_zoneStyle(z.count);
+    const c=L.circleMarker([z.lat,z.lng],{radius:r,fillColor:color,color:'#fff',weight:1.5,fillOpacity:.55});
+    c.bindPopup(`<b>${z.name}</b><br>เหตุ: <b>${z.count}</b> ครั้ง`);
+    c.addTo(_map);
+    _xlsCircles.push(c);
+  });
 }
 
 function buildPatrolLayers(patrols){
@@ -1090,11 +1099,9 @@ function _activateMonthBtn(prefix, month, accentColor){
 
 function _updateSubtitle(){
   const sub=document.getElementById('map-subtitle'); if(!sub) return;
-  const xLabel=_xlsMonth?`XLS ${_xlsMonth}`:'XLS รวม';
+  const xLabel=_xlsMonth?`XLS ${_xlsMonth}`:'XLS รวม ม.ค.–เม.ย.';
   const pLabel=_patrolMonth?`Patrol ${_patrolMonth}`:'Patrol รวม';
-  if(_mapMode==='xls') sub.textContent=`ความหนาแน่นเหตุ ${xLabel} 2569 — แต่ละวงกลม = จุดเสี่ยง`;
-  else if(_mapMode==='patrol') sub.textContent=`ตำแหน่ง ${pLabel} (Firebase)`;
-  else sub.textContent=`${xLabel} + ${pLabel} — วางซ้อนกัน`;
+  sub.textContent=`${xLabel} + ${pLabel} 2569 — วงกลม = ระดับความเสี่ยง`;
 }
 
 // ── XLS month ───────────────────────────────────────────────────────────────
@@ -1102,6 +1109,9 @@ function setXlsMonth(month){
   _xlsMonth=month;
   _activateMonthBtn('xls',month,'#3b82f6');
   _updateSubtitle();
+  // อัพเดต hotspot ranking subtitle
+  const rankSub=document.getElementById('hotspot-ranking-sub');
+  if(rankSub) rankSub.textContent=month?`จุดเกิดเหตุ เดือน${month} 2569`:'จุดเกิดเหตุสะสม ม.ค.–เม.ย. 2569';
   // อัพเดต hotspot chart ตาม XLS month
   if(window._hotspotChart && typeof HOTSPOT_LOC_MONTHLY!=='undefined'){
     const key=month||'รวม';
@@ -1116,7 +1126,8 @@ function setXlsMonth(month){
     window._hotspotChart.update();
   }
   const pts=month?(typeof INCIDENT_POINTS_MONTHLY!=='undefined'&&INCIDENT_POINTS_MONTHLY[month]||[]):(typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[]);
-  buildXlsLayers(pts);
+  const zones=month?(typeof MAP_ZONES_MONTHLY!=='undefined'&&MAP_ZONES_MONTHLY[month]||[]):(typeof MAP_ZONES!=='undefined'?MAP_ZONES:[]);
+  buildXlsLayers(pts,zones);
 }
 
 // ── Patrol month ─────────────────────────────────────────────────────────────
@@ -1131,7 +1142,6 @@ function setPatrolMonth(month){
       const all=Object.values(snap.val()||{});
       _allPatrols=all;
       _applyPatrolFilter();
-      if(_mapMode==='xls') setMapMode('both'); // auto-switch to both when patrol data arrives
     });
     return;
   }
@@ -1179,8 +1189,11 @@ function initMap(){
   L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
     attribution:'© CartoDB',maxZoom:19}).addTo(_map);
 
-  // XLS Heatmap — ใช้ INCIDENT_POINTS ถ้ามี
-  buildXlsLayers(typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[]);
+  // XLS Heatmap + Zone circles — ใช้ INCIDENT_POINTS + MAP_ZONES ถ้ามี
+  buildXlsLayers(
+    typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[],
+    typeof MAP_ZONES!=='undefined'?MAP_ZONES:[]
+  );
 
   // Firebase Patrol Reports — subscribe realtime (พ.ค. เป็นต้นไป)
   if(_FB_CONFIGURED){
