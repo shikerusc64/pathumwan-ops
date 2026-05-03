@@ -1041,17 +1041,29 @@ function _zoneStyle(count){
   if(count>=3)  return{color:'#f59e0b',r:9};
   return{color:'#3fb950',r:6};
 }
-function buildXlsLayers(incidentPts, zones){
+// cluster incident points ในรัศมี ~150m → centroid พร้อม count
+function _clusterPts(pts){
+  const STEP=0.0015; // ~167m per cell
+  const cells={};
+  (pts||[]).forEach(p=>{
+    const rk=Math.round(p[0]/STEP)+','+Math.round(p[1]/STEP);
+    if(!cells[rk]) cells[rk]={sumLat:0,sumLng:0,n:0};
+    cells[rk].sumLat+=p[0]; cells[rk].sumLng+=p[1]; cells[rk].n++;
+  });
+  return Object.values(cells).map(c=>({lat:c.sumLat/c.n,lng:c.sumLng/c.n,count:c.n}));
+}
+function buildXlsLayers(incidentPts){
   if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){}}
   _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   _xlsCircles=[];
-  const pts=(incidentPts||[]).map(p=>[p[0],p[1],0.7]);
-  _xlsHeat=L.heatLayer(pts,{radius:28,blur:22,maxZoom:17,gradient:{0.2:'#60A5FA',0.55:'#F59E0B',0.9:'#EF4444'}});
+  const pts=(incidentPts||[]);
+  const heat=pts.map(p=>[p[0],p[1],0.7]);
+  _xlsHeat=L.heatLayer(heat,{radius:28,blur:22,maxZoom:17,gradient:{0.2:'#60A5FA',0.55:'#F59E0B',0.9:'#EF4444'}});
   _xlsHeat.addTo(_map);
-  (zones||[]).forEach(z=>{
+  _clusterPts(pts).forEach(z=>{
     const{color,r}=_zoneStyle(z.count);
-    const c=L.circleMarker([z.lat,z.lng],{radius:r,fillColor:color,color:'#fff',weight:1.5,fillOpacity:.55});
-    c.bindPopup(`<b>${z.name}</b><br>เหตุ: <b>${z.count}</b> ครั้ง`);
+    const c=L.circleMarker([z.lat,z.lng],{radius:r,fillColor:color,color:'#fff',weight:1.5,fillOpacity:.6});
+    c.bindPopup(`เหตุบริเวณนี้: <b>${z.count} ครั้ง</b>`);
     c.addTo(_map);
     _xlsCircles.push(c);
   });
@@ -1126,8 +1138,7 @@ function setXlsMonth(month){
     window._hotspotChart.update();
   }
   const pts=month?(typeof INCIDENT_POINTS_MONTHLY!=='undefined'&&INCIDENT_POINTS_MONTHLY[month]||[]):(typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[]);
-  const zones=month?(typeof MAP_ZONES_MONTHLY!=='undefined'&&MAP_ZONES_MONTHLY[month]||[]):(typeof MAP_ZONES!=='undefined'?MAP_ZONES:[]);
-  buildXlsLayers(pts,zones);
+  buildXlsLayers(pts);
 }
 
 // ── Patrol month ─────────────────────────────────────────────────────────────
@@ -1189,11 +1200,8 @@ function initMap(){
   L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
     attribution:'© CartoDB',maxZoom:19}).addTo(_map);
 
-  // XLS Heatmap + Zone circles — ใช้ INCIDENT_POINTS + MAP_ZONES ถ้ามี
-  buildXlsLayers(
-    typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[],
-    typeof MAP_ZONES!=='undefined'?MAP_ZONES:[]
-  );
+  // XLS Heatmap + clustered circles จาก INCIDENT_POINTS จริง
+  buildXlsLayers(typeof INCIDENT_POINTS!=='undefined'?INCIDENT_POINTS:[]);
 
   // Firebase Patrol Reports — subscribe realtime (พ.ค. เป็นต้นไป)
   if(_FB_CONFIGURED){
