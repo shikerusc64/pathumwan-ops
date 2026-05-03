@@ -1260,19 +1260,18 @@ const PAIRS=['P1+P6','P2+P7','P3+P8','P4+P9'];
 function getDailyRot(dayOffset, cycleOffset){
   const base=((cycleOffset%4)+(dayOffset%7)*3)%4;
   return{
-    ph15:PAIRS[base],
+    ph1: PAIRS[base],
     ph26:PAIRS[(base+1)%4],
     ph3: PAIRS[(base+2)%4],
     ph4: PAIRS[(base+3)%4],
+    ph5: PAIRS[(base+3)%4],   // Ph.5 = คู่เดิมกับ Ph.4 (★ ตาม SOP v7)
   };
 }
 
 // PHASE_TIMES: slot → [{name,time,cls,overlap}]
 const PHASE_TIMES={
-  ph15:[
-    {name:'Ph.1 LOW→BUILD',    time:'08:00–12:00', cls:'ph-low',      overlap:null},
-    {name:'Ph.5 TARGETED RISK', time:'00:00–03:00 (+1)', cls:'ph-target',
-     overlap:'◐ รอ Ov.C 02:00–03:00 จนกว่า Ph.6 มารับ'}
+  ph1:[
+    {name:'Ph.1 LOW→BUILD',     time:'08:00–12:00', cls:'ph-low', overlap:null},
   ],
   ph26:[
     {name:'Ph.2 BUILD UP',  time:'12:00–17:00', cls:'ph-build',
@@ -1284,6 +1283,8 @@ const PHASE_TIMES={
     overlap:'◐ มาก่อน Ov.A 15:00–17:00 | อยู่ต่อ Ov.B 21:00–22:00'}],
   ph4:[{name:'Ph.4 HIGH FRICTION', time:'21:00–00:00', cls:'ph-friction',
     overlap:'◐ มาถึงก่อน Ov.B 21:00–22:00 รับงานจาก Ph.3'}],
+  ph5:[{name:'Ph.5 TARGETED RISK', time:'00:00–03:00 (+1)', cls:'ph-target',
+    overlap:'◐ รอ Ov.C 02:00–03:00 จนกว่า Ph.6 มารับ'}],
 };
 
 function getCrewForDate(dt){
@@ -1433,8 +1434,8 @@ function initRoster(){
     +'ชุดที่ 1: <strong style="color:var(--gr2)">'+info.crewMission[1]+'</strong> &nbsp;|&nbsp; '
     +'ชุดที่ 2: <strong style="color:var(--accent2)">'+info.crewMission[2]+'</strong> &nbsp;|&nbsp; '
     +'ชุดที่ 3: <strong style="color:var(--green)">'+info.crewMission[3]+'</strong><br>'
-    +'Ph.1+Ph.5: <strong>'+rot.ph15+'</strong> | Ph.2+Ph.6: <strong>'+rot.ph26+'</strong><br>'
-    +'Ph.3 🔴: <strong>'+rot.ph3+'</strong> | Ph.4: <strong>'+rot.ph4+'</strong><br>'
+    +'Ph.1: <strong>'+rot.ph1+'</strong> | Ph.2+Ph.6: <strong>'+rot.ph26+'</strong><br>'
+    +'Ph.3 🔴: <strong>'+rot.ph3+'</strong> | Ph.4+Ph.5★: <strong>'+rot.ph4+'</strong><br>'
     +'ฉก.600 (ICP): <strong style="color:var(--purple)">16:00–24:00 ทุกวัน (8 นาย)</strong>';
   // Today detail phases
   let todayHTML='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
