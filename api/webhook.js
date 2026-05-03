@@ -22,6 +22,13 @@ export default async function handler(req, res) {
   for (const ev of events) {
     if (ev.type !== 'message' || ev.message?.type !== 'text') continue;
     const text = ev.message.text.trim();
+    // Auto-capture group ID whenever any message arrives from a group
+    const groupId = ev.source?.groupId;
+    if (groupId && FIREBASE_DB_SECRET) {
+      await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/config/line_group_id.json?auth=${FIREBASE_DB_SECRET}`, {
+        method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(groupId)
+      });
+    }
     if (!text.includes('📋 รายงานผลการปฏิบัติ')) continue;
     const parsed = parseReport(text);
     const errors = validateReport(parsed);
