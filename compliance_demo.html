@@ -554,6 +554,25 @@
     messagingSenderId:"885912094879",appId:"1:885912094879:web:812e36a0248d56907f3aaa"
   });
   const db=firebase.database();
+
+  function loadData(){
+    const statusEl=document.querySelector('.status-txt');
+    if(statusEl)statusEl.textContent='LOADING...';
+    db.ref('sn_pathumwan/patrols').once('value').then(snap=>{
+      const raw=snap.val()||{};
+      allPatrols=Object.values(raw).filter(p=>p&&p.ts).sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+      if(statusEl)statusEl.textContent='FIREBASE LIVE';
+      analyzePatrol();
+      analyzeDailyBrief();
+    }).catch(err=>{
+      if(statusEl)statusEl.textContent='FIREBASE ERROR';
+      console.error('Firebase load error:',err);
+    });
+  }
+
+  // auto-load เมื่อหน้าโหลด
+  window.addEventListener('load',()=>{ loadData(); setInterval(loadData,60000); });
+
   let allPatrols=[];
 
   // ── LINE Compliance Alert ──────────────────────────────────────────────
