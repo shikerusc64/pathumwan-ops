@@ -567,6 +567,7 @@
       if(syncEl){const b=new Date(new Date().getTime()+7*3600000);syncEl.textContent='SYNC '+b.toISOString().slice(11,16)+' BKK';}
       analyzePatrol();
       analyzeDailyBrief();
+      analyzeICP();
       analyzeWeeklyReport();
       analyzeSeasonTracker();
     }).catch(err=>{
