@@ -1229,10 +1229,10 @@
       const wStart=new Date(wMs+7*3600000).toISOString().slice(0,10); // +7h → BKK date
       const wEnd=new Date(wMs+6*86400000+7*3600000).toISOString().slice(0,10);
       const crew=getCrewForDate(wStart);
-      // ขยาย +8h เพื่อจับ Ph.5/Ph.6 เช้าวันสุดท้ายของสัปดาห์
-      const wR=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=wMs&&new Date(p.ts).getTime()<wMs+7*86400000+8*3600000);
+      // Filter ด้วย shiftDate (ไม่ใช่ timestamp) → ไม่รวม overnight ของ shift ก่อนหน้า
       const byDate={};
-      wR.forEach(p=>{const d=shiftDateOf(p.ts);(byDate[d]=byDate[d]||[]).push(p);});
+      allPatrols.filter(p=>p.ts).forEach(p=>{const d=shiftDateOf(p.ts);if(d>=wStart&&d<=wEnd)(byDate[d]=byDate[d]||[]).push(p);});
+      const wR=Object.values(byDate).flat();
       const phaseScores=PHASES.map(ph=>{
         const devs=Object.values(byDate).map(dr=>evalPhase(ph,dr,buildPhaseOfficerMap(dr))).filter(ev=>ev.n>0);
         return devs.length?Math.round(devs.reduce((a,ev)=>a+ev.pct,0)/devs.length):-1;
