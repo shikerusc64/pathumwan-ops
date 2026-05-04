@@ -646,6 +646,7 @@
                                            'วัดบรมนิวาส','บรมนิวาส','ถ.พญาไท','พญาไท']},
     {zone:'มทร.อุเทนถวาย',            kw:['อุเทน','อุเทนถวาย','uthen','มทร','ราชมงคล']},
     {zone:'PCT-01 สกายวอล์ค',         kw:['สกายวอล์ค','สกายวอร์ค','skywalk','skyway','bts siam','หน้า bts','แยกปทุมวัน']},
+    {zone:'สถาบันเทคโนโลยีปทุมวัน',   kw:['สถาบันเทคโนโลยีปทุมวัน','เทคโนโลยีปทุมวัน','สทป','itpc','pathumwan institute','pathumwan tech']},
   ];
 
   const PHASES=[
@@ -685,10 +686,10 @@
   ];
 
   const ICP_TASKS=[
-    {id:'freq', desc:'FREQ ≥1/HR (16–24)',             th:'รายงาน ≥1 ครั้ง/ชม. (16.00–24.00น.)',          w:3,type:'freq',startH:16,endH:24},
-    {id:'uthen',desc:'UTHEN CAMPUS CHECK (AFTER 21:00)',th:'ตรวจ มทร.อุเทนถวาย หลัง 21.00น.',             w:3,type:'pct',loc:'UTHEN',subStartH:21},
+    {id:'freq', desc:'FREQ ≥1/HR (16–24)',              th:'รายงาน ≥1 ครั้ง/ชม. (16.00–24.00น.)',          w:3,type:'freq',startH:16,endH:24},
+    {id:'uthen',desc:'UTHEN CAMPUS CHECK (AFTER 21:00)', th:'ตรวจ มทร.อุเทนถวาย หลัง 21.00น.',             w:3,type:'pct',loc:'UTHEN',subStartH:21},
+    {id:'itpc', desc:'PATHUMWAN INSTITUTE CHECK',        th:'ตรวจ สถาบันเทคโนโลยีปทุมวัน',                 w:2,type:'zone',zone:'สถาบันเทคโนโลยีปทุมวัน'},
     {id:'rong', desc:'RONG MUEANG SHOW OF FORCE (22+)', th:'Show of Force แขวงรองเมือง หลัง 22.00น.',     w:2,type:'zone',zone:'แขวงรองเมือง',subStartH:22},
-    {id:'man4', desc:'SQUAD ≥4 OFFICERS ON-SITE',       th:'กำลังพล ≥4 นาย ปฏิบัติในพื้นที่',             w:2,type:'manual'},
   ];
 
   // ── Officer reference table (ไม่ได้ใช้ใน logic — ดูเท่านั้น)
