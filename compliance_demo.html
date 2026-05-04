@@ -1058,10 +1058,7 @@
     const wStart=document.getElementById('w-start').value;
     if(!allPatrols.length)return;
     const days=[];
-    for(let i=0;i<7;i++){
-      const d=new Date(new Date(wStart+'T00:00:00+07:00').getTime()+i*86400000);
-      days.push(d.toISOString().slice(0,10));
-    }
+    for(let i=0;i<7;i++){days.push(addDays(wStart,i));}
     const matrix=[];
     const dayTotals=[];
     days.forEach(date=>{
