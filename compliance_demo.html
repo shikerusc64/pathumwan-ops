@@ -561,9 +561,11 @@
   const COMPLIANCE_ALERT_URL = 'https://pathumwan-ops.vercel.app/api/compliance-alert';
 
   // ── สรุปรายเฟส (trigger ทันทีที่เฟสจบ) ──
+  const _sentKeys=new Set();
   function maybeSendPhaseAlert(date, phId, phName, pct, passed, nRpts, tasks) {
     const key=`ptw_phase_${date}_${phId}`;
-    if(localStorage.getItem(key))return;
+    if(_sentKeys.has(key)||localStorage.getItem(key))return;
+    _sentKeys.add(key);
     localStorage.setItem(key,'1');
     fetch(COMPLIANCE_ALERT_URL,{
       method:'POST',
@@ -578,9 +580,9 @@
 
   // ── สรุปประจำวัน (trigger หลังเวรปิด 08:00 nextDay + ครบทุกเฟส) ──
   function maybeSendComplianceAlert(date, crew, overallPct, overallPass, totalPhases, phases=[]) {
-    if (overallPct < 80) return;
     const key = `ptw_daily_${date}_c${crew}`;
-    if (localStorage.getItem(key)) return;
+    if (_sentKeys.has(key)||localStorage.getItem(key)) return;
+    _sentKeys.add(key);
     localStorage.setItem(key, '1');
     fetch(COMPLIANCE_ALERT_URL, {
       method: 'POST',
@@ -962,19 +964,7 @@
     const overallPass=valid.filter(({ev})=>ev.passed).length;
     const overallPct=valid.length?Math.round(overallPass/valid.length*100):0;
 
-    // ── LINE: สรุปรายเฟส — ส่งเมื่อเฟสนั้นจบแล้วและมีข้อมูล ──
-    const nowTs=new Date().getTime();
-    phaseEvals.forEach(({ph,ev})=>{
-      if(ev.n===0)return; // ไม่มีข้อมูล ข้าม
-      // คำนวณเวลาที่เฟสนั้นสิ้นสุด
-      const endStr=ph.nextDay
-        ?`${nextDate}T${String(ph.endH).padStart(2,'0')}:00:00+07:00`
-        :ph.endH===24?`${nextDate}T00:00:00+07:00`
-        :`${date}T${String(ph.endH).padStart(2,'0')}:00:00+07:00`;
-      if(nowTs>=new Date(endStr).getTime()){
-        maybeSendPhaseAlert(date,ph.id,ph.name,ev.pct,ev.passed,ev.n,ev.results);
-      }
-    });
+    // ── LINE: per-phase alert ปิดแล้ว — ให้ GAS จัดการแทน ──
 
     // ── LINE: สรุปประจำวัน — หลังเวรปิด (nextDate 08:00) + ครบทุกเฟส ──
     const shiftCloseTs=new Date(nextDate+'T08:00:00+07:00').getTime();
@@ -1167,32 +1157,4 @@
       const avg=Math.round(vals.reduce((a,v)=>a+v,0)/vals.length);
       const col=avg>=80?'var(--green)':avg>=60?'var(--yellow)':'var(--red)';
       html+=`<div class="pw-row">
-        <div class="pw-phase" style="color:${col}">${ph.name.split('//')[0].trim()}</div>
-        <div class="pw-bar-outer"><div class="pw-bar-inner" style="width:${avg}%;background:${col};box-shadow:0 0 6px ${col}"></div></div>
-        <div class="pw-pct" style="color:${col}">${avg}%</div>
-      </div>`;
-    });
-    html+=`</div>`;
-    el.innerHTML=html;
-  }
-
-  function loadData(){
-    document.getElementById('last-sync').textContent='SYNCING...';
-    db.ref('sn_pathumwan/patrols').once('value',snap=>{
-      allPatrols=Object.values(snap.val()||{});
-      const now=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-      document.getElementById('last-sync').textContent='LAST SYNC '+now;
-      analyzePatrol();analyzeICP();
-      analyzeDailyBrief();analyzeWeeklyReport();analyzeSeasonTracker();
-    },err=>{
-      ['p-table-wrap','i-table-wrap','s-content'].forEach(id=>{
-        document.getElementById(id).innerHTML=`<div class="err-box">⚠ FIREBASE CONNECTION ERROR: ${err.message}</div>`;
-      });
-      document.getElementById('last-sync').textContent='CONNECTION FAILED';
-    });
-  }
-  loadData();
-  setInterval(loadData, 5*60*1000); // auto-refresh ทุก 5 นาที
-  </script>
-</body>
-</html>
+        <div class="pw-phase" style="color:${col}">${ph.name.split('//')[0]
