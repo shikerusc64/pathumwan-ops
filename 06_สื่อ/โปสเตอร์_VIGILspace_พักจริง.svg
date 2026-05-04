@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="420mm" viewBox="0 0 2976 4209">
+  <defs>
+    <!-- Radial glow behind circle -->
+    <radialGradient id="glowGrad" cx="50%" cy="36%" r="45%">
+      <stop offset="0%"  stop-color="#1a3660" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#0A1828" stop-opacity="1"/>
+    </radialGradient>
+    <!-- Circle fill: warm parchment with slight gradient -->
+    <radialGradient id="circleGrad" cx="42%" cy="38%" r="58%">
+      <stop offset="0%"  stop-color="#EDE6D6"/>
+      <stop offset="75%" stop-color="#DED5C3"/>
+      <stop offset="100%" stop-color="#CFC5B0"/>
+    </radialGradient>
+    <!-- Very subtle vignette overlay -->
+    <radialGradient id="vignetteGrad" cx="50%" cy="50%" r="70%">
+      <stop offset="60%" stop-color="transparent" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#040C18" stop-opacity="0.55"/>
+    </radialGradient>
+    <!-- Clip path for canvas -->
+    <clipPath id="pageClip">
+      <rect width="2976" height="4209"/>
+    </clipPath>
+    <!-- Dot-grid pattern -->
+    <pattern id="dotGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <circle cx="30" cy="30" r="1.2" fill="#121F35" opacity="0.9"/>
+    </pattern>
+  </defs>
+
+  <g clip-path="url(#pageClip)">
+
+    <!-- ── Background ──────────────────────────────────────────── -->
+    <rect width="2976" height="4209" fill="#0A1828"/>
+
+    <!-- Subtle dot grid -->
+    <rect width="2976" height="4209" fill="url(#dotGrid)" opacity="0.8"/>
+
+    <!-- Radial glow behind circle -->
+    <rect width="2976" height="4209" fill="url(#glowGrad)"/>
+
+    <!-- ── Circle — the dwelling moon ────────────────────────────── -->
+    <!-- Outer glow rings -->
+    <circle cx="1488" cy="1350" r="1060" fill="#101E38" opacity="0.6"/>
+    <circle cx="1488" cy="1350" r="1020" fill="#111E39" opacity="0.5"/>
+    <circle cx="1488" cy="1350" r="980"  fill="#121F3A" opacity="0.4"/>
+    <circle cx="1488" cy="1350" r="940"  fill="#13203B" opacity="0.3"/>
+    <circle cx="1488" cy="1350" r="900"  fill="#14213C" opacity="0.2"/>
+
+    <!-- Main circle body -->
+    <circle cx="1488" cy="1350" r="860" fill="url(#circleGrad)"/>
+
+    <!-- Inner shadow — slightly darker arc in lower-right quadrant -->
+    <circle cx="1538" cy="1400" r="810" fill="#D8CEB9" opacity="0.30"/>
+    <circle cx="1488" cy="1350" r="780" fill="#EDE6D6" opacity="0.15"/>
+
+    <!-- Thin rim -->
+    <circle cx="1488" cy="1350" r="860" fill="none" stroke="#C8BC9E" stroke-width="2.5" opacity="0.6"/>
+    <circle cx="1488" cy="1350" r="855" fill="none" stroke="#BEB095" stroke-width="1.2" opacity="0.4"/>
+
+    <!-- ── Annotation — top-right, quiet ─────────────────────────── -->
+    <text x="2736" y="415"
+          font-family="'IBM Plex Mono', 'Courier New', monospace"
+          font-size="38" fill="#1E3A5F" letter-spacing="6" text-anchor="end">
+      CYCLE  ·  REST  ·  READINESS
+    </text>
+    <!-- thin rule under annotation -->
+    <line x1="2400" y1="430" x2="2736" y2="430" stroke="#15304F" stroke-width="1.5"/>
+
+    <!-- ── Gold tick mark — left margin ──────────────────────────── -->
+    <rect x="240" y="2160" width="150" height="9" fill="#B89A46" rx="2"/>
+
+    <!-- ── Horizontal ground lines ────────────────────────────────── -->
+    <line x1="240" y1="2440" x2="2736" y2="2440" stroke="#5A7EA0" stroke-width="6" stroke-linecap="round"/>
+    <line x1="240" y1="2496" x2="2736" y2="2496" stroke="#2D5070" stroke-width="2"/>
+    <line x1="240" y1="2544" x2="2736" y2="2544" stroke="#1F3D5A" stroke-width="1.5"/>
+
+    <!-- ── Thin vertical reference line — right margin ───────────── -->
+    <line x1="2735" y1="1900" x2="2735" y2="3000" stroke="#162D48" stroke-width="2"/>
+
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <!-- ── TYPOGRAPHY ────────────────────────────────────────────── -->
+    <!-- ════════════════════════════════════════════════════════════ -->
+
+    <!-- PRIMARY — พักจริง -->
+    <text x="1488" y="2880"
+          font-family="'TH Sarabun New', 'Noto Sans Thai', 'TH Niramit AS', 'Leelawadee UI', Arial, sans-serif"
+          font-size="560"
+          font-weight="700"
+          fill="#F0EADE"
+          text-anchor="middle"
+          letter-spacing="-8">พักจริง</text>
+
+    <!-- SECONDARY — ไม่ต้องเป็นฮีโร่ -->
+    <text x="1488" y="3160"
+          font-family="'TH Sarabun New', 'Noto Sans Thai', 'TH Niramit AS', 'Leelawadee UI', Arial, sans-serif"
+          font-size="185"
+          font-weight="400"
+          fill="#6898B8"
+          text-anchor="middle"
+          letter-spacing="2">ไม่ต้องเป็นฮีโร่</text>
+
+    <!-- TERTIARY — permission statement -->
+    <text x="1488" y="3320"
+          font-family="'TH Sarabun New', 'Noto Sans Thai', 'TH Niramit AS', 'Leelawadee UI', Arial, sans-serif"
+          font-size="110"
+          font-weight="300"
+          fill="#2C4D6A"
+          text-anchor="middle"
+          letter-spacing="4">ระบบใหม่ให้คุณพักได้จริง</text>
+
+    <!-- ── Footer divider ────────────────────────────────────────── -->
+    <!-- Gold accent start of divider -->
+    <rect x="240" y="3700" width="280" height="3" fill="#B89A46" rx="1"/>
+    <!-- Full rule -->
+    <line x1="240" y1="3702" x2="2736" y2="3702" stroke="#182F4A" stroke-width="1.5"/>
+
+    <!-- Footer left: unit name -->
+    <text x="240" y="3790"
+          font-family="'TH Sarabun New', 'Noto Sans Thai', 'TH Niramit AS', 'Leelawadee UI', Arial, sans-serif"
+          font-size="80"
+          fill="#4A7099"
+          letter-spacing="2">สน.ปทุมวัน</text>
+
+    <!-- Footer right: document ref -->
+    <text x="2736" y="3800"
+          font-family="'IBM Plex Mono', 'Courier New', monospace"
+          font-size="62"
+          fill="#1E3A5A"
+          text-anchor="end"
+          letter-spacing="4">PHASE-BASED PATROL  ·  2569</text>
+
+    <!-- ── Vignette overlay ──────────────────────────────────────── -->
+    <rect width="2976" height="4209" fill="url(#vignetteGrad)"/>
+
+  </g>
+</svg>

@@ -883,8 +883,10 @@
     const todayStr=bkk.toISOString().slice(0,10);
     const yd=new Date(bkk.getTime()-86400000);
     const yestStr=yd.toISOString().slice(0,10);
-    document.getElementById('b-date').value=todayStr;
-    document.getElementById('p-shift-date').value=yestStr;
+    // shift date = วันนี้ถ้าหลัง 08:00, เมื่อวานถ้าก่อน 08:00 (ยังอยู่ในเวรวันก่อน)
+    const shiftDefault=bkk.getUTCHours()>=8?todayStr:yestStr;
+    document.getElementById('b-date').value=shiftDefault;
+    document.getElementById('p-shift-date').value=shiftDefault;
     document.getElementById('p-end').value=todayStr;
     // Monday of current week
     const dow=bkk.getUTCDay(); // 0=Sun

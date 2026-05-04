@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Sample · Photo Hero — สน.ปทุมวัน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#131A4D;--gold:#F5B800;--white:#fff}
+  body{font-family:'Sarabun','TH Sarabun IT๙','TH SarabunPSK',sans-serif;
+       background:#e5e5e5;display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .card{width:1080px;height:1080px;position:relative;overflow:hidden;background:var(--navy);
+        border:6px solid var(--gold)}
+
+  .photo-bg{position:absolute;inset:0;background:#0a0d2e;
+            display:flex;align-items:center;justify-content:center}
+  .photo-bg img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-placeholder{color:rgba(255,255,255,.25);font-size:28px;letter-spacing:3px;text-align:center;line-height:1.6}
+
+  .topbar{position:absolute;top:0;left:0;right:0;height:140px;
+          background:linear-gradient(180deg,rgba(19,26,77,.85) 0%,rgba(19,26,77,0) 100%);
+          display:flex;align-items:flex-start;padding:24px 28px;gap:16px;color:#fff;z-index:2}
+  .topbar-logo{width:60px;height:60px;background:url("logo/LOGO%20สน.png") center/contain no-repeat;flex-shrink:0}
+  .topbar-text{flex:1}
+  .topbar-name{color:var(--gold);font-weight:700;font-size:20px;letter-spacing:1px}
+  .topbar-sub{color:#fff;font-size:12px;opacity:.85;margin-top:2px}
+  .topbar-date{color:var(--gold);font-size:16px;font-weight:600;align-self:flex-start;text-align:right}
+
+  .bottombar{position:absolute;bottom:0;left:0;right:0;
+             background:linear-gradient(0deg,rgba(19,26,77,.96) 0%,rgba(19,26,77,.85) 60%,rgba(19,26,77,0) 100%);
+             padding:120px 44px 40px;color:#fff;z-index:2}
+  .gold-line{width:80px;height:4px;background:var(--gold);margin-bottom:20px}
+  .title{font-size:54px;font-weight:700;line-height:1.15;margin-bottom:14px;
+         text-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .caption{font-size:20px;line-height:1.5;opacity:.95;margin-bottom:20px;max-width:90%}
+  .footer{display:flex;justify-content:space-between;align-items:center;
+          border-top:1px solid rgba(245,184,0,.3);padding-top:14px;font-size:14px}
+  .footer-left{opacity:.85}
+  .footer-left strong{color:var(--gold)}
+  .footer-right{color:var(--gold);font-weight:600}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="photo-bg">
+    <div class="photo-placeholder">[ ใส่รูปถ่ายจริงเต็มเฟรม ]<br>1080 × 1080 px</div>
+  </div>
+
+  <div class="topbar">
+    <div class="topbar-logo"></div>
+    <div class="topbar-text">
+      <div class="topbar-name">สถานีตำรวจนครบาลปทุมวัน</div>
+      <div class="topbar-sub">PATHUMWAN POLICE · METROPOLITAN POLICE DIVISION 6</div>
+    </div>
+    <div class="topbar-date">30 เม.ย. 2569</div>
+  </div>
+
+  <div class="bottombar">
+    <div class="gold-line"></div>
+    <div class="title">ปฏิบัติการจับกุมในพื้นที่</div>
+    <div class="caption">เจ้าหน้าที่ สน.ปทุมวัน ปิดเหตุพื้นที่อย่างเรียบร้อย ไม่กระทบประชาชน</div>
+    <div class="footer">
+      <div class="footer-left"><strong>สน.ปทุมวัน</strong> · บก.น.6 · บช.น.</div>
+      <div class="footer-right">facebook.com/pathumwanpolice</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
