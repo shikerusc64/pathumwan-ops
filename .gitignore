@@ -1,0 +1,12 @@
+# Sensitive credentials — ห้าม push ขึ้น GitHub
+firebase_key.json
+
+# Generated output files
+04_Dashboard/js_constants_output.txt
+
+# Test files
+compliance_test_*.html
+
+# OS files
+.DS_Store
+Thumbs.db
