@@ -1176,4 +1176,15 @@
       const avg=Math.round(vals.reduce((a,v)=>a+v,0)/vals.length);
       const col=avg>=80?'var(--green)':avg>=60?'var(--yellow)':'var(--red)';
       html+=`<div class="pw-row">
+        <div class="pw-phase" style="color:${col}">${ph.name.split('//')[0].trim()}</div>
+        <div class="pw-bar-wrap"><div class="pw-bar" style="width:${avg}%;background:${col}"></div></div>
+        <div style="font-size:.62rem;color:${col};min-width:32px;text-align:right">${avg}%</div>
+      </div>`;
+    });
+    html+=`</div>`;
+    el.innerHTML=html;
+  }
+  </script>
+</body>
+</html>
         <div class="pw-phase" style="color:${col}">${ph.name.split('//')[0]
