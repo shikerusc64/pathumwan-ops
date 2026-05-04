@@ -633,6 +633,7 @@
     'PCT-02':{lat:13.7508,lng:100.5216,r:400},
     'PCT-00':{lat:13.74801781508335,lng:100.53127197638834,r:200},
     'UTHEN': {lat:13.741943896048978,lng:100.53064983632568,r:300},
+    'ITPC':  {lat:13.747492837303467,lng:100.52563955283729,r:300},
   };
 
   const ZONE_MAP=[
@@ -688,7 +689,7 @@
   const ICP_TASKS=[
     {id:'freq', desc:'FREQ ≥1/HR (16–24)',              th:'รายงาน ≥1 ครั้ง/ชม. (16.00–24.00น.)',          w:3,type:'freq',startH:16,endH:24},
     {id:'uthen',desc:'UTHEN CAMPUS CHECK (AFTER 21:00)', th:'ตรวจ มทร.อุเทนถวาย หลัง 21.00น.',             w:3,type:'pct',loc:'UTHEN',subStartH:21},
-    {id:'itpc', desc:'PATHUMWAN INSTITUTE CHECK',        th:'ตรวจ สถาบันเทคโนโลยีปทุมวัน',                 w:2,type:'zone',zone:'สถาบันเทคโนโลยีปทุมวัน'},
+    {id:'itpc', desc:'PATHUMWAN INSTITUTE CHECK',        th:'ตรวจ สถาบันเทคโนโลยีปทุมวัน',                 w:2,type:'pct',loc:'ITPC'},
     {id:'rong', desc:'RONG MUEANG SHOW OF FORCE (22+)', th:'Show of Force แขวงรองเมือง หลัง 22.00น.',     w:2,type:'zone',zone:'แขวงรองเมือง',subStartH:22},
   ];
 
