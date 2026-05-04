@@ -757,10 +757,12 @@
     if(ssH!==undefined&&h<ssH)return false;
     if(seH!==undefined&&h>=seH)return false;
     if(p.lat&&p.lng&&p.lat!==0&&p.lng!==0&&hav(p.lat,p.lng,loc.lat,loc.lng)<=loc.r)return true;
+    // PCT-02: GPS only — no zone fallback
+    if(locId==='PCT-02')return false;
     const nz=normZone(p.zone);
-    if(locId==='PCT-02')return nz==='แขวงรองเมือง'||nz==='มทร.อุเทนถวาย';
     if(locId==='PCT-01')return nz==='PCT-01 สกายวอล์ค';
     if(locId==='UTHEN') return nz==='มทร.อุเทนถวาย';
+    if(locId==='ITPC')  return nz==='สถาบันเทคโนโลยีปทุมวัน';
     return false;
   }
   function inZone(p,zone,ssH,seH){
