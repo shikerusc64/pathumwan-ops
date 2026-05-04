@@ -22,6 +22,13 @@ export default async function handler(req, res) {
   for (const ev of events) {
     if (ev.type !== 'message' || ev.message?.type !== 'text') continue;
     const text = ev.message.text.trim();
+    // Auto-capture group ID whenever any message arrives from a group
+    const groupId = ev.source?.groupId;
+    if (groupId && FIREBASE_DB_SECRET) {
+      await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/config/line_group_id.json?auth=${FIREBASE_DB_SECRET}`, {
+        method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(groupId)
+      });
+    }
     if (!text.includes('📋 รายงานผลการปฏิบัติ')) continue;
     const parsed = parseReport(text);
     const errors = validateReport(parsed);
@@ -51,9 +58,15 @@ function parseReport(text) {
   const partner = getField(text, '👥\\s*คู่ตรวจ', 'คู่ตรวจ');
   const zone = getField(text,'📍\\s*สถานที่','📍\\s*จุดตรวจ','สถานที่','จุดตรวจ');
   const detail = getField(text, '📝\\s*รายละเอียด', 'รายละเอียด');
-  const codeMatch = detail.match(/เหตุ\s*(\d{3})/);
-  const code = codeMatch ? codeMatch[1] : getField(text, '🚨\\s*รหัสเหตุ', 'รหัสเหตุ');
   const mission = getField(text,'-\\s*ภารกิจ','ภารกิจ','📝\\s*ประเภทภารกิจ','ประเภทภารกิจ');
+  // ตรวจจับรหัสเหตุ 3 หลัก เฉพาะภารกิจ "ปิดเหตุ" เท่านั้น
+  let code = '';
+  if (mission === 'ปิดเหตุ') {
+    const codeMatch = detail.match(/เหตุ\s*(\d{3})/)
+      || text.match(/รหัส(?:เหตุ)?\s*[:\s]\s*(\d{3})/)
+      || text.match(/(?<![.\d])(\d{3})(?![.\d])/);
+    code = codeMatch ? codeMatch[1] : getField(text, '🚨\\s*รหัสเหตุ', 'รหัสเหตุ');
+  }
   const datetime = getField(text, '⏱️\\s*เวลา', '⏰\\s*เวลา', 'เวลา');
   const coordMatch = text.match(/[?&]q=([-\d.]+),([-\d.]+)/);
   const lat = coordMatch ? parseFloat(coordMatch[1]) : 0;
@@ -69,10 +82,9 @@ function parseReport(text) {
 
 function validateReport(p) {
   const e = [];
-  const isGeneralMission = NO_CODE_MISSIONS.includes(p.mission);
   if (!p.officer) e.push('ไม่พบ ผู้ปฏิบัติ');
-  if (!p.zone && !isGeneralMission) e.push('ไม่พบ จุดตรวจ/สถานที่');
-  if (!p.code && !isGeneralMission) e.push('ไม่พบ รหัสเหตุ (เช่น เหตุ910)');
+  if (!p.zone) e.push('ไม่พบ จุดตรวจ/สถานที่');
+  if (!p.code && p.mission === 'ปิดเหตุ') e.push('ไม่พบ รหัสเหตุ (เช่น เหตุ910)');
   if (!p.mission) e.push('ไม่พบ ภารกิจ');
   if (p.mission && !MISSION_TYPES.includes(p.mission)) e.push(`ภารกิจ "${p.mission}" ไม่ถูกต้อง`);
   return e;
