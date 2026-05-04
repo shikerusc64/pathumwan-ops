@@ -638,7 +638,7 @@
   const ZONE_MAP=[
     {zone:'ร้านค้าทอง MBK',          kw:['mbk','เอ็มบีเค','เอมบีเค','ทองมบก','ทอง mbk','mbk gold']},
     {zone:'ร้านค้าทอง โลตัส พระราม 1',kw:['โลตัส','lotus','โลตัสพระราม','ทองโลตัส']},
-    {zone:'โซนห้างสรรพสินค้า',        kw:['สยาม','siam','พารากอน','paragon','เซ็นทรัลเวิลด์','central world','cwt','สยามเซ็นเตอร์','สยามพารากอน','สยามสแควร์']},
+    {zone:'โซนห้างสรรพสินค้า',        kw:['สยาม','siam','พารากอน','paragon','เซ็นทรัลเวิลด์','central world','cwt','สยามเซ็นเตอร์','สยามพารากอน','สยามสแควร์','mbk','เอ็มบีเค','เอมบีเค']},
     {zone:'ถนนบรรทัดทอง',             kw:['บรรทัดทอง','banthat','บรรทัด ทอง','ถ.บรรทัด']},
     {zone:'แขวงรองเมือง',             kw:['รองเมือง','ร้องเมือง','รองเมื่อง','ถ.รองเมือง','ถนนรองเมือง',
                                            'รองเมือง ซ','รองเมืองซ','ซ.รองเมือง','ร.6 ซ.15','ร6 ซ15',
@@ -676,7 +676,7 @@
       {id:'p02', desc:'PCT-02 ZONE CHECK',   th:'ตรวจพื้นที่ PCT-02 (ร.6 ซ.15)',   w:3,type:'pct',loc:'PCT-02'},
       {id:'rong',desc:'RONG MUEANG SWEEP',   th:'ตรวจแขวงรองเมือง',                w:2,type:'zone',zone:'แขวงรองเมือง'},
     ]},
-    {id:'ph6',name:'PH.6 // STABILIZE',    cls:'pb-ph6',startH:2, endH:8, nextDay:true, tasks:[
+    {id:'ph6',name:'PH.6 // STABILIZE',    cls:'pb-ph6',startH:2, endH:8, nextDay:true,tasks:[
       {id:'freq',desc:'REPORT FREQ ≥1/HR',     th:'รายงาน ≥1 ครั้ง/ชั่วโมง',      w:3,type:'freq'},
       {id:'p02', desc:'PCT-02 ±400M (02–05)',  th:'ตรวจ PCT-02 ช่วง 02.00–05.00น.',w:2,type:'pct',loc:'PCT-02',subEndH:5},
       {id:'rong',desc:'RONG MUEANG SWEEP',     th:'ตรวจแขวงรองเมือง',              w:2,type:'zone',zone:'แขวงรองเมือง'},
@@ -690,6 +690,36 @@
     {id:'rong', desc:'RONG MUEANG SHOW OF FORCE (22+)', th:'Show of Force แขวงรองเมือง หลัง 22.00น.',     w:2,type:'zone',zone:'แขวงรองเมือง',subStartH:22},
     {id:'man4', desc:'SQUAD ≥4 OFFICERS ON-SITE',       th:'กำลังพล ≥4 นาย ปฏิบัติในพื้นที่',             w:2,type:'manual'},
   ];
+
+  // ── Officer reference table (ไม่ได้ใช้ใน logic — ดูเท่านั้น)
+  // ระบบใช้ buildPhaseOfficerMap() auto-detect จาก report แรกแทน
+  // รองรับการสลับเวร/ทดแทนโดยอัตโนมัติ ไม่ต้องแก้ที่นี่
+  const CREW_PHASE_OFFICERS={
+    1:{
+      ph1:['ณัฐวุฒิ เชื้อ','ชนม์ชนันทร์'],  // ณัฐวุฒิ เชื้อทอง, ชนม์ชนันทร์ จงรักษ์
+      ph2:['ศุภชัย','ชาติสิริ'],             // ศุภชัย น้อมเพชร, ชาติสิริ แสนกลาง
+      ph3:['พงศ์ภัค','พานุ'],                // พงศ์ภัค ช่อเกตุ, พานุ ผิวทน
+      ph4:['รหัท','จุลจักร'],               // รหัท ตู้ทอง, จุลจักร มูลเพชร
+      ph5:['อัชรอฟ'],                       // Flex
+      ph6:['สมัคร'],                        // 2-0: สมัคร พลอยงาม
+    },
+    2:{
+      ph1:['ศิวะกร จงกล','นที'],             // ศิวะกร จงกลศรี, นที รัตนสมบูรณ์
+      ph2:['ธวานนท์','ภูริณัฐ'],              // ธวานนท์ เจริญยศ, ภูริณัฐ ศรีศักดา
+      ph3:['ธนวัฒน์','จักรินทร์'],            // ธนวัฒน์ ประวิชัย, จักรินทร์ บุญสูง
+      ph4:['ปิยณัฐ','ชคัทพล'],               // ปิยณัฐ ชาญชำนิ, ชคัทพล โชคบัณฑิต
+      ph5:['อนันดา'],                        // Flex: อนันดา เพ็ชร์อินทร์
+      ph6:['สมชาย ผม'],                     // 2-0: สมชาย ผมงาม
+    },
+    3:{
+      ph1:['เฉลิมพร ฤทธิ์','ศิวะกร เหมรัษ'], // เฉลิมพร ฤทธิ์บัว, ศิวะกร เหมรัษดานนท์
+      ph2:['สุทัศน์','อภิสิทธิ์'],             // สุทัศน์ เครือแก้ว, อภิสิทธิ์ เทพสกุล
+      ph3:['ฐิติพงศ์','ยุทธพงษ์'],             // ฐิติพงศ์ นาเมืองรักษ์, ยุทธพงษ์ พิมพ์ชัยศรี
+      ph4:['ธีรพล นาราช','ณัฐวุฒิ แก้วอิน'],  // ธีรพล นาราช, ณัฐวุฒิ แก้วอินทร์
+      ph5:['อาทิตย์'],                       // สแปร์: อาทิตย์ จิตรดำหริ
+      // ph6: ว่าง — 2-0=เฉลิมพรซ้ำกับ ph1 → fallback time window
+    },
+  };
 
   function hav(a,b,c,d){
     const R=6371000,r=x=>x*Math.PI/180,
@@ -724,9 +754,43 @@
     return normZone(p.zone)===zone;
   }
 
-  function evalPhase(phase,reports){
+  // Auto-detect: สแกน report แรกในแต่ละเฟส → ระบุเจ้าหน้าที่เจ้าของเฟสนั้น
+  // วิธีนี้รองรับการสลับเวร/ทดแทนโดยอัตโนมัติ ไม่ต้องพึ่ง hardcoded map
+  function buildPhaseOfficerMap(reports){
+    const sorted=[...reports].sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+    const claimed=new Set();
+    const map={};
+    for(const ph of PHASES){
+      const{startH,endH}=ph;
+      const inWin=sorted.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
+      map[ph.id]=new Set();
+      for(const p of inWin){
+        const main=(p.officer_main||'').trim();
+        const partner=(p.officer_partner||'').trim();
+        if(main&&!claimed.has(main)){
+          map[ph.id].add(main);claimed.add(main);
+          if(partner&&!claimed.has(partner)){map[ph.id].add(partner);claimed.add(partner);}
+          break; // หยุดที่คู่แรกที่ยังไม่ถูก claim
+        }
+      }
+    }
+    return map;
+  }
+
+  function evalPhase(phase,reports,phaseOfficerMap){
     const{startH,endH}=phase;
-    const phR=reports.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
+    const officers=phaseOfficerMap?[...(phaseOfficerMap[phase.id]||[])]:[];
+    let phR;
+    if(officers.length){
+      // Officer-based: report ของใคร → ของเฟสนั้น (ไม่ขึ้นกับเวลา)
+      phR=reports.filter(p=>{
+        const n=((p.officer_main||'')+' '+(p.officer_partner||'')).toLowerCase();
+        return officers.some(k=>k&&n.toLowerCase().includes(k.toLowerCase()));
+      });
+    }else{
+      // Fallback: time window (เฟสที่ยังไม่มีรายงาน หรือ auto-detect ยังหาไม่เจอ)
+      phR=reports.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
+    }
     const results=[];
     for(const t of phase.tasks){
       let pass=false,detail='';
@@ -854,17 +918,19 @@
       // Single shift: แสดง Ph.1–6 ตามลำดับ — Ph.5/6 ใช้วันที่จริง (calendar date ถัดไป)
       const shiftReports=byDate[shiftDate]||[];
       const nextDateStr=addDays(shiftDate,1);
+      const oMap=buildPhaseOfficerMap(shiftReports);
       phases.forEach(ph=>{
         const dateLbl=ph.nextDay?nextDateStr:shiftDate;
-        rows.push({date:dateLbl,ph,ev:evalPhase(ph,shiftReports)});
+        rows.push({date:dateLbl,ph,ev:evalPhase(ph,shiftReports,oMap)});
       });
     } else {
       // Range mode: วันละ 6 เฟส — Ph.5/6 แสดงวันถัดไป
       Object.keys(byDate).sort().forEach(date=>{
         const nextDateStr=addDays(date,1);
+        const oMap=buildPhaseOfficerMap(byDate[date]);
         phases.forEach(ph=>{
           const dateLbl=ph.nextDay?nextDateStr:date;
-          rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date])});
+          rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date],oMap)});
         });
       });
     }
@@ -988,7 +1054,8 @@
       </div>`;
 
     // Phase cards
-    const phaseEvals=PHASES.map(ph=>({ph,ev:evalPhase(ph,dayR)}));
+    const oMap=buildPhaseOfficerMap(dayR);
+    const phaseEvals=PHASES.map(ph=>({ph,ev:evalPhase(ph,dayR,oMap)}));
     const todayBKK=new Date(new Date().getTime()+7*3600000);
     const isToday=date===todayBKK.toISOString().slice(0,10);
     const curH=todayBKK.getUTCHours();
@@ -1098,7 +1165,8 @@
       const sTs=new Date(date+'T08:00:00+07:00').getTime();
       const eTs=new Date(addDays(date,1)+'T07:59:59+07:00').getTime();
       const dayR=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=sTs&&new Date(p.ts).getTime()<=eTs);
-      const phRow=PHASES.map(ph=>evalPhase(ph,dayR));
+      const oMap=buildPhaseOfficerMap(dayR);
+      const phRow=PHASES.map(ph=>evalPhase(ph,dayR,oMap));
       matrix.push(phRow);
       const vld=phRow.filter(ev=>ev.n>0);
       dayTotals.push(vld.length?Math.round(vld.reduce((a,ev)=>a+ev.pct,0)/vld.length):-1);
@@ -1162,7 +1230,7 @@
       const byDate={};
       wR.forEach(p=>{const d=shiftDateOf(p.ts);(byDate[d]=byDate[d]||[]).push(p);});
       const phaseScores=PHASES.map(ph=>{
-        const devs=Object.values(byDate).map(dr=>evalPhase(ph,dr)).filter(ev=>ev.n>0);
+        const devs=Object.values(byDate).map(dr=>evalPhase(ph,dr,buildPhaseOfficerMap(dr))).filter(ev=>ev.n>0);
         return devs.length?Math.round(devs.reduce((a,ev)=>a+ev.pct,0)/devs.length):-1;
       });
       const vPh=phaseScores.filter(v=>v>=0);
