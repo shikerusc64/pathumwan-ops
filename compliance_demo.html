@@ -765,8 +765,8 @@
       const inWin=sorted.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
       map[ph.id]=new Set();
       for(const p of inWin){
-        const main=(p.officer_main||'').trim();
-        const partner=(p.officer_partner||'').trim();
+        const main=(p.officer||'').trim();
+        const partner=(p.partner||'').trim();
         if(main&&!claimed.has(main)){
           map[ph.id].add(main);claimed.add(main);
           if(partner&&!claimed.has(partner)){map[ph.id].add(partner);claimed.add(partner);}
@@ -784,7 +784,7 @@
     if(officers.length){
       // Officer-based: report ของใคร → ของเฟสนั้น (ไม่ขึ้นกับเวลา)
       phR=reports.filter(p=>{
-        const n=((p.officer_main||'')+' '+(p.officer_partner||'')).toLowerCase();
+        const n=((p.officer||'')+' '+(p.partner||'')).toLowerCase();
         return officers.some(k=>k&&n.toLowerCase().includes(k.toLowerCase()));
       });
     }else{
