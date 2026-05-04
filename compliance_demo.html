@@ -875,7 +875,7 @@
     const byDate={};
     filtered.forEach(p=>{const d=bkkH(p.ts).date;(byDate[d]=byDate[d]||[]).push(p);});
     const rows=[];
-    Object.keys(byDate).sort().forEach(date=>{rows.push({date,ev:evalICP(byDate[date])});});
+    Object.keys(byDate).sort().reverse().forEach(date=>{rows.push({date,ev:evalICP(byDate[date])});});
     const pass=rows.filter(r=>r.ev.passed).length;
     const rate=rows.length?Math.round(pass/rows.length*100):0;
     const totalR=rows.reduce((a,r)=>a+r.ev.n,0);
@@ -909,6 +909,8 @@
     document.getElementById('b-date').value=shiftDefault;
     document.getElementById('p-shift-date').value=shiftDefault;
     document.getElementById('p-end').value=todayStr;
+    document.getElementById('i-start').value=todayStr;
+    document.getElementById('i-end').value=todayStr;
     // Monday of current week
     const dow=bkk.getUTCDay(); // 0=Sun
     const daysToMon=dow===0?6:dow-1;
