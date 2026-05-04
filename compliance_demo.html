@@ -645,7 +645,7 @@
                                            'พระราม 6 ซ','ถ.พระราม 6','อังรีดูนังค์','angri',
                                            'วัดบรมนิวาส','บรมนิวาส','ถ.พญาไท','พญาไท']},
     {zone:'มทร.อุเทนถวาย',            kw:['อุเทน','อุเทนถวาย','uthen','มทร','ราชมงคล']},
-    {zone:'PCT-01 สกายวอล์ค',         kw:['สกายวอล์ค','skywalk','skyway','bts siam','หน้า bts']},
+    {zone:'PCT-01 สกายวอล์ค',         kw:['สกายวอล์ค','สกายวอร์ค','skywalk','skyway','bts siam','หน้า bts','แยกปทุมวัน']},
   ];
 
   const PHASES=[
@@ -751,6 +751,10 @@
     const{h}=bkkH(p.ts);
     if(ssH!==undefined&&h<ssH)return false;
     if(seH!==undefined&&h>=seH)return false;
+    // Direct keyword match ต่อ target zone — รองรับ multi-zone (เช่น MBK ตรง mall+ทอง)
+    const s=(p.zone||'').toLowerCase();
+    const entry=ZONE_MAP.find(e=>e.zone===zone);
+    if(entry)return entry.kw.some(k=>s.includes(k));
     return normZone(p.zone)===zone;
   }
 
