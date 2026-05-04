@@ -428,7 +428,8 @@
     <div class="hdr-status">
       <span class="status-dot"></span>
       <span class="status-txt">FIREBASE LIVE</span>
-      <div style="font-size:.6rem;color:var(--sub);margin-top:3px;letter-spacing:.06em" id="last-sync">SYNCING...</div>
+      <div style="font-size:.7rem;color:var(--cyan);letter-spacing:.08em;font-family:'Orbitron',sans-serif;margin-top:2px" id="hdr-clock">--:--:--</div>
+      <div style="font-size:.6rem;color:var(--sub);letter-spacing:.06em" id="last-sync">SYNCING...</div>
     </div>
     <button onclick="loadData()" title="Refresh now" style="background:transparent;border:1px solid var(--border);color:var(--sub);padding:6px 10px;font-size:.75rem;cursor:pointer;border-radius:3px;letter-spacing:.05em;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--sub)'">🔄</button>
   </div>
@@ -562,8 +563,12 @@
       const raw=snap.val()||{};
       allPatrols=Object.values(raw).filter(p=>p&&p.ts).sort((a,b)=>new Date(a.ts)-new Date(b.ts));
       if(statusEl)statusEl.textContent='FIREBASE LIVE';
+      const syncEl=document.getElementById('last-sync');
+      if(syncEl){const b=new Date(new Date().getTime()+7*3600000);syncEl.textContent='SYNC '+b.toISOString().slice(11,16)+' BKK';}
       analyzePatrol();
       analyzeDailyBrief();
+      analyzeWeeklyReport();
+      analyzeSeasonTracker();
     }).catch(err=>{
       if(statusEl)statusEl.textContent='FIREBASE ERROR';
       console.error('Firebase load error:',err);
@@ -571,7 +576,18 @@
   }
 
   // auto-load เมื่อหน้าโหลด
-  window.addEventListener('load',()=>{ loadData(); setInterval(loadData,60000); });
+  window.addEventListener('load',()=>{
+    loadData();
+    setInterval(loadData,60000);
+    // BKK clock
+    function tickClock(){
+      const b=new Date(new Date().getTime()+7*3600000);
+      const el=document.getElementById('hdr-clock');
+      if(el)el.textContent=b.toISOString().slice(11,19)+' BKK';
+    }
+    tickClock();
+    setInterval(tickClock,1000);
+  });
 
   let allPatrols=[];
 
