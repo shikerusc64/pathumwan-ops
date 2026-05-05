@@ -1144,13 +1144,22 @@
     const overallPass=valid.filter(({ev})=>ev.passed).length;
     const overallPct=valid.length?Math.round(overallPass/valid.length*100):0;
 
-    // ── LINE: per-phase alert ปิดแล้ว — ให้ GAS จัดการแทน ──
-
-    // ── LINE: สรุปประจำวัน — หลังเวรปิด (nextDate 08:00) + ครบทุกเฟส ──
+    // ── LINE: per-phase alert — trigger เมื่อ time window ของเฟสนั้นปิดแล้ว ──
     const nowTs=new Date().getTime();
     const shiftCloseTs=new Date(nextDate+'T08:00:00+07:00').getTime();
-    const allPhasesHaveData=valid.length===PHASES.length;
-    if(nowTs>=shiftCloseTs&&allPhasesHaveData){
+    const nowBKKH=new Date(nowTs+7*3600000).getUTCHours();
+    const shiftElapsedH=nowBKKH<8?nowBKKH+24:nowBKKH; // ชั่วโมงใน shift (8=เริ่ม, 32=ปิด)
+    phaseEvals.forEach(({ph,ev})=>{
+      if(ev.n===0)return; // ไม่มี report → ข้าม
+      const phEndEff=ph.nextDay?ph.endH+24:ph.endH; // ph.5=27, ph.6=32
+      const phaseWindowClosed=nowTs>=shiftCloseTs||shiftElapsedH>=phEndEff;
+      if(phaseWindowClosed){
+        maybeSendPhaseAlert(date,ph.id,ph.name,ev.pct,ev.passed,ev.n,ev.results);
+      }
+    });
+
+    // ── LINE: สรุปประจำวัน — หลังเวรปิด (nextDate 08:00) มีข้อมูลอย่างน้อย 1 เฟส ──
+    if(nowTs>=shiftCloseTs&&valid.length>0){
       const phaseDetails=phaseEvals.map(({ph,ev})=>({id:ph.id,name:ph.name,pct:ev.pct,passed:ev.passed,n:ev.n}));
       maybeSendComplianceAlert(date,crew?.patrolCrew||'?',overallPct,overallPass,valid.length,phaseDetails);
     }
