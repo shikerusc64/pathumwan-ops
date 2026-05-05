@@ -334,13 +334,13 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
     </div>
   </div>
 
-  <div class="sh"><h2>ภาพรวม ม.ค.–เม.ย. 2569</h2><div class="line"></div></div>
+  <div class="sh"><h2>ภาพรวม ม.ค.–พ.ค. 2569</h2><div class="line"></div></div>
   <div class="g5">
     <div class="kpi a"><div class="lbl">เหตุทั้งหมด</div><div class="val" style="color:#388bfd">256</div><div class="sub">ม.ค.–พ.ค. 2569*</div></div>
     <div class="kpi r"><div class="lbl">กลุ่ม 1 ชีวิตร่างกาย</div><div class="val" style="color:var(--gr1)">142</div><div class="sub">60.7%</div></div>
     <div class="kpi y"><div class="lbl">กลุ่ม 2 ทรัพย์</div><div class="val" style="color:var(--gr2)">92</div><div class="sub">39.3%</div></div>
     <div class="kpi g"><div class="lbl">เฉลี่ย/เดือน</div><div class="val" style="color:var(--green)">63</div><div class="sub">เหตุ / เดือน</div></div>
-    <div class="kpi p"><div class="lbl">Peak Hour</div><div class="val" style="color:var(--purple);font-size:18px">20:00–21:00</div><div class="sub">21 เหตุ (รวม 4 เดือน)</div></div>
+    <div class="kpi p"><div class="lbl">Peak Hour</div><div class="val" style="color:var(--purple);font-size:18px">20:00–21:00</div><div class="sub">21 เหตุ (รวม 5 เดือน)</div></div>
   </div>
 
   <div class="sh"><h2>วิเคราะห์อาชญากรรม</h2><div class="line"></div></div>
@@ -351,6 +351,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
       <button class="mf-btn" onclick="setCaText('feb',this)">ก.พ.</button>
       <button class="mf-btn" onclick="setCaText('mar',this)">มี.ค.</button>
       <button class="mf-btn" onclick="setCaText('apr',this)">เม.ย.</button>
+      <button class="mf-btn" onclick="setCaText('may',this)" style="color:#e05252;border-color:rgba(224,82,82,.5)">⚡พ.ค.*</button>
     </div>
     <div id="ca-text-all" class="ca-text-block">
       <div style="font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:8px">ภาพรวม ม.ค.–พ.ค. 2569 (256 เหตุ*)</div>
@@ -374,13 +375,17 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
       <div style="font-size:13px;font-weight:600;color:var(--gr1);margin-bottom:8px">เม.ย. 2569 — 71 เหตุ (+26.8%) ⚠ เพิ่มขึ้น</div>
       <p style="font-size:13px;line-height:1.8;color:var(--text)">เดือนเมษายนเป็นสัญญาณเตือนที่ต้องจับตา เหตุรวมพุ่งขึ้น 26.8% จาก 56 เป็น 71 ครั้ง โดย <strong style="color:var(--gr1)">G1 กระโดดจาก 35 เป็น 46 ครั้ง</strong> (+31%) ขับเคลื่อนหลักโดยเหตุ 200 ทะเลาะวิวาท (22 ครั้ง) และ 221 ทำร้ายบาดเจ็บ (13 ครั้ง) สอดคล้องกับช่วงสงกรานต์ที่มีการรวมตัวของกลุ่มวัยรุ่นในพื้นที่ PCT-01 มากขึ้น G2 เพิ่มขึ้นเป็น 24 ครั้ง (+60% จากมี.ค.) และ G0 Rate ลดลงเหลือ 21.4% — สะท้อนว่าเหตุที่เกิดขึ้นจริงมีปริมาณสูงขึ้น ไม่ใช่ False Alarm เพิ่ม แนวโน้มนี้จำเป็นต้องติดตามในเดือนพฤษภาคม โดยเฉพาะการ Pre-position กำลังที่ PCT-01 ช่วง 16:00–21:00 น. ก่อนเปิดระบบสายตรวจ Phase-Based อย่างเต็มรูปแบบ 4 พ.ค. 2569</p>
     </div>
+    <div id="ca-text-may" class="ca-text-block" style="display:none">
+      <div style="font-size:13px;font-weight:600;color:var(--cyan);margin-bottom:8px">⚡ พ.ค. 2569 — 5 เหตุ (1–4 พ.ค. เท่านั้น*) ข้อมูลยังไม่สมบูรณ์</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--text)">ข้อมูลเบื้องต้น 1–4 พ.ค. 2569: รับแจ้งเหตุ 5 ครั้ง แบ่งเป็น <strong style="color:var(--gr1)">G1 รวม 4 ครั้ง</strong> (พบเหตุ 3 + G0/G1 1) <strong style="color:var(--gr2)">G2 รวม 1 ครั้ง</strong> (พบเหตุ 1) ยกเลิก/ซ้ำ 0 ครั้ง — ระบบสายตรวจ Phase-Based เริ่มใช้งานอย่างเป็นทางการ 4 พ.ค. 2569 ข้อมูลจะอัพเดทเมื่อได้รับ XLS รายเดือนสมบูรณ์</p>
+    </div>
   </div>
 
   <div class="sh"><h2>แนวโน้มรายเดือน</h2><div class="line"></div></div>
   <div class="g35">
     <div class="card">
       <div class="ct">เหตุรายเดือน แยกกลุ่ม</div>
-      <div class="cs">กลุ่ม 1 (ชีวิตร่างกาย) vs กลุ่ม 2 (ทรัพย์) — ม.ค.–เม.ย. 2569</div>
+      <div class="cs">กลุ่ม 1 (ชีวิตร่างกาย) vs กลุ่ม 2 (ทรัพย์) — ม.ค.–พ.ค. 2569</div>
       <div class="mf-row" id="monthly-mf"><button class="mf-btn active" onclick="setMonthlyFilter(null,this)">ทั้งหมด</button><button class="mf-btn" onclick="setMonthlyFilter(0,this)">ม.ค.</button><button class="mf-btn" onclick="setMonthlyFilter(1,this)">ก.พ.</button><button class="mf-btn" onclick="setMonthlyFilter(2,this)">มี.ค.</button><button class="mf-btn" onclick="setMonthlyFilter(3,this)">เม.ย.</button><button class="mf-btn" onclick="setMonthlyFilter(4,this)" style="color:#e05252;border-color:rgba(224,82,82,.5)">⚡พ.ค.*</button></div>
       <canvas id="monthlyChart" height="110"></canvas>
       <div id="monthly-detail" style="display:none;margin-top:10px">
@@ -408,7 +413,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <div class="sh"><h2>การกระจายตามเวลา</h2><div class="line"></div></div>
   <div class="g2">
     <div class="card">
-      <div class="ct">เหตุตามชั่วโมง</div><div class="cs" id="hourly-cs">สีแดง = 18:00–06:00 | สีเหลือง = 10:00–14:00 — รวม 4 เดือน</div>
+      <div class="ct">เหตุตามชั่วโมง</div><div class="cs" id="hourly-cs">สีแดง = 18:00–06:00 | สีเหลือง = 10:00–14:00 — รวม 5 เดือน</div>
       <div class="mf-row" id="hourly-mf"><button class="mf-btn active" onclick="setHourlyFilter(null,this)">รวม 5 เดือน</button><button class="mf-btn" onclick="setHourlyFilter(0,this)">ม.ค. (65)</button><button class="mf-btn" onclick="setHourlyFilter(1,this)">ก.พ. (59)</button><button class="mf-btn" onclick="setHourlyFilter(2,this)">มี.ค. (56)</button><button class="mf-btn" onclick="setHourlyFilter(3,this)">เม.ย. (71)</button><button class="mf-btn" onclick="setHourlyFilter(4,this)" style="color:#e05252;border-color:rgba(224,82,82,.5)">⚡พ.ค. (5)*</button></div>
       <canvas id="hourlyChart" height="120"></canvas>
       <div class="insight" id="hourly-insight"><strong>Peak 20:00</strong>: 21 เหตุ | 18:00–24:00 = <strong>109 เหตุ (44.7%)</strong> | กลางคืน 18:00–06:00 รวม <strong>157 เหตุ (64.3%)</strong></div>
@@ -424,12 +429,12 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <div class="sh"><h2>ประเภทเหตุ</h2><div class="line"></div></div>
   <div class="g2">
     <div class="card">
-      <div class="ct" style="color:var(--gr1)">กลุ่ม 1 — ชีวิตร่างกาย (142 เหตุ)</div>
+      <div class="ct" style="color:var(--gr1)">กลุ่ม 1 — ชีวิตร่างกาย (146 เหตุ)</div>
       <div class="cs">ทะเลาะวิวาท (200) = 63% ของกลุ่ม 1</div>
       <canvas id="g1Chart" height="140"></canvas>
     </div>
     <div class="card">
-      <div class="ct" style="color:var(--gr2)">กลุ่ม 2 — ทรัพย์ (92 เหตุ)</div>
+      <div class="ct" style="color:var(--gr2)">กลุ่ม 2 — ทรัพย์ (93 เหตุ)</div>
       <div class="cs">ลักทรัพย์ (111) = 72% ของกลุ่ม 2</div>
       <canvas id="g2Chart" height="140"></canvas>
     </div>
@@ -439,7 +444,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <div class="g2">
     <div class="card">
       <div class="ct" style="color:var(--gr1)">กลุ่ม 1 — แยกรายเดือน</div>
-      <div class="cs">เปรียบเทียบแนวโน้มประเภทเหตุ 4 เดือน</div>
+      <div class="cs">เปรียบเทียบแนวโน้มประเภทเหตุ 5 เดือน</div>
       <div class="form-row" style="margin-bottom:8px">
         <select id="g1-type-sel" onchange="filterTypeChart('g1')"><option value="">— ทุกประเภท (stacked) —</option></select>
       </div>
@@ -447,7 +452,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
     </div>
     <div class="card">
       <div class="ct" style="color:var(--gr2)">กลุ่ม 2 — แยกรายเดือน</div>
-      <div class="cs">เปรียบเทียบแนวโน้มประเภทเหตุ 4 เดือน</div>
+      <div class="cs">เปรียบเทียบแนวโน้มประเภทเหตุ 5 เดือน</div>
       <div class="form-row" style="margin-bottom:8px">
         <select id="g2-type-sel" onchange="filterTypeChart('g2')"><option value="">— ทุกประเภท (stacked) —</option></select>
       </div>
@@ -480,13 +485,13 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   </div>
   <div class="g2">
     <div class="card">
-      <div class="ct" style="color:var(--cyan)" id="g0-sub-title">G0 — แยกประเภท รวม 4 เดือน</div>
+      <div class="ct" style="color:var(--cyan)" id="g0-sub-title">G0 — แยกประเภท รวม 5 เดือน</div>
       <div class="cs" id="g0-sub-desc">ไม่พบเหตุจริง 57 ครั้ง จาก 226 ครั้งที่ออกตรวจ (25.2%)</div>
       <canvas id="g0SubChart" height="160"></canvas>
-      <div class="insight" style="margin-top:8px" id="g0-sub-insight"><strong style="color:rgba(224,82,82,.9)">G0/G1 รวม 46</strong> (ไม่มีเหตุ 45 + ยุติก่อนถึง 1) &nbsp;|&nbsp; <strong style="color:var(--gr2)">G0/G2 รวม 11</strong> (ไม่มีเหตุ 11) &nbsp;|&nbsp; <strong style="color:#2ea043">ยุติก่อนถึง</strong> = มีหลักฐาน "แยกย้าย" ในรายงาน</div>
+      <div class="insight" style="margin-top:8px" id="g0-sub-insight"><strong style="color:rgba(224,82,82,.9)">G0/G1 รวม 48</strong> (ไม่มีเหตุ 47 + ยุติก่อนถึง 1) &nbsp;|&nbsp; <strong style="color:var(--gr2)">G0/G2 รวม 13</strong> (ไม่มีเหตุ 13) &nbsp;|&nbsp; <strong style="color:#2ea043">ยุติก่อนถึง</strong> = มีหลักฐาน "แยกย้าย" ในรายงาน</div>
     </div>
     <div class="card">
-      <div class="ct" style="color:var(--cyan)" id="g0-disp-title">ประสิทธิภาพการส่งกำลัง รวม 4 เดือน</div>
+      <div class="ct" style="color:var(--cyan)" id="g0-disp-title">ประสิทธิภาพการส่งกำลัง รวม 5 เดือน</div>
       <div class="cs">เหตุจริงที่สายตรวจดำเนินการได้ vs ออกตรวจแต่ไม่พบ</div>
       <canvas id="g0DispatchChart" height="160"></canvas>
       <div class="insight" style="margin-top:8px" id="g0-disp-insight">เหตุดำเนินการได้ <strong style="color:var(--green)">169 ราย (69.3%)</strong> | G0 ออกเปล่า <strong style="color:var(--cyan)">57 ราย (23.4%)</strong> | ยกเลิก/ซ้ำ 18 ราย</div>
@@ -562,7 +567,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
   <div class="g2" style="align-items:start">
     <div class="card" style="padding:12px">
       <div class="ct">PCT Hot Spot Map</div>
-      <div class="cs" id="map-subtitle">ความหนาแน่นของเหตุ ม.ค.–เม.ย. 2569 — XLS + Patrol รวมกัน</div>
+      <div class="cs" id="map-subtitle">ความหนาแน่นของเหตุ ม.ค.–พ.ค. 2569 — XLS + Patrol รวมกัน</div>
       <!-- XLS month selector -->
       <div id="xls-row" style="display:flex;gap:4px;margin-bottom:5px;flex-wrap:wrap;align-items:center;">
         <span style="font-size:10px;font-weight:600;color:#3b82f6;min-width:30px;letter-spacing:.04em;">XLS</span>
@@ -600,7 +605,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
         </div>
       </div>
       <div class="card">
-        <div class="ct">Hot Spot Ranking</div><div class="cs" id="hotspot-ranking-sub">จุดเกิดเหตุสะสม ม.ค.–เม.ย. 2569</div>
+        <div class="ct">Hot Spot Ranking</div><div class="cs" id="hotspot-ranking-sub">จุดเกิดเหตุสะสม ม.ค.–พ.ค. 2569</div>
         <canvas id="hotspotChart" height="160"></canvas>
       </div>
       <div class="card">
@@ -812,9 +817,9 @@ function setMonthlyFilter(idx,btn){
   monthlyChartObj.update();
 
   // Update donut
-  const g1=idx===null?95:G1M[idx];
-  const g0_g1=idx===null?47:(G0_G1_MONTHLY[idx]||0);
-  const g2=idx===null?79:G2M[idx];
+  const g1=idx===null?98:G1M[idx];
+  const g0_g1=idx===null?48:(G0_G1_MONTHLY[idx]||0);
+  const g2=idx===null?80:G2M[idx];
   const g0_g2=idx===null?13:(G0_G2_MONTHLY[idx]||0);
   const cancel=idx===null?17:(CANCEL_MONTHLY[idx]||0);
   const tot=g1+g0_g1+g2+g0_g2+cancel;
@@ -1118,7 +1123,7 @@ function _activateMonthBtn(prefix, month, accentColor){
 
 function _updateSubtitle(){
   const sub=document.getElementById('map-subtitle'); if(!sub) return;
-  const xLabel=_xlsHidden?'XLS [ซ่อน]':(_xlsMonth?`XLS ${_xlsMonth}`:'XLS รวม ม.ค.–เม.ย.');
+  const xLabel=_xlsHidden?'XLS [ซ่อน]':(_xlsMonth?`XLS ${_xlsMonth}`:'XLS รวม ม.ค.–พ.ค.');
   const pLabel=_patrolHidden?'Patrol [ซ่อน]':(_patrolMonth?`Patrol ${_patrolMonth}`:'Patrol รวม');
   sub.textContent=`${xLabel} + ${pLabel} 2569 — วงกลม = ระดับความเสี่ยง`;
 }
@@ -1129,7 +1134,7 @@ function clearXlsLayer(){
   if(_xlsHeat){try{_map.removeLayer(_xlsHeat);}catch(e){} _xlsHeat=null;}
   _xlsCircles.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
   // deactivate all XLS buttons
-  ['all','jan','feb','mar','apr'].forEach(k=>{
+  ['all','jan','feb','mar','apr','may'].forEach(k=>{
     const b=document.getElementById('xls-m-'+k);if(!b)return;
     b.style.background='transparent';b.style.color='var(--text2)';b.style.borderColor='var(--border)';
   });
@@ -1159,7 +1164,7 @@ function setXlsMonth(month){
   _updateSubtitle();
   // อัพเดต hotspot ranking subtitle
   const rankSub=document.getElementById('hotspot-ranking-sub');
-  if(rankSub) rankSub.textContent=month?`จุดเกิดเหตุ เดือน${month} 2569`:'จุดเกิดเหตุสะสม ม.ค.–เม.ย. 2569';
+  if(rankSub) rankSub.textContent=month?`จุดเกิดเหตุ เดือน${month} 2569`:'จุดเกิดเหตุสะสม ม.ค.–พ.ค. 2569';
   // อัพเดต hotspot chart ตาม XLS month
   if(window._hotspotChart && typeof HOTSPOT_LOC_MONTHLY!=='undefined'){
     const key=month||'รวม';
@@ -1840,7 +1845,7 @@ let g0SubChartObj=null,g0DispatchChartObj=null;
       plugins:{legend:{position:'bottom',labels:{padding:12,font:{size:11}}},
         tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed} ครั้ง (${d.g0>0?Math.round(c.parsed/d.g0*100):0}%)`}}}}});
   g0DispatchChartObj=new Chart(dispCtx,{type:'bar',
-    data:{labels:['รวม 4 เดือน'],
+    data:{labels:['รวม 5 เดือน'],
       datasets:[
         {label:'G1 เหตุชีวิต',data:[d.g1],backgroundColor:'rgba(224,82,82,.75)',borderRadius:4,stack:'a'},
         {label:'G2 เหตุทรัพย์',data:[d.g2],backgroundColor:'rgba(240,169,74,.75)',borderRadius:4,stack:'a'},
@@ -1859,7 +1864,7 @@ function setG0Filter(idx,btn){
     btn.classList.add('active');
   }
   const d=idx===null?G0_ALL:G0_DATA[idx];
-  const lbl=idx===null?'รวม 4 เดือน':G0_LABELS[idx];
+  const lbl=idx===null?'รวม 5 เดือน':G0_LABELS[idx];
   const disp=d.g1+d.g2+d.g0;
   const far=disp>0?((d.g0/disp)*100).toFixed(1)+'%':'—';
   const none=d.g0s.g1_none+d.g0s.g2_none;
@@ -1899,8 +1904,8 @@ function setG0Filter(idx,btn){
     `เหตุดำเนินการได้ <strong style="color:var(--green)">${actioned} ราย (${pct}%)</strong> | G0 ออกเปล่า <strong style="color:var(--cyan)">${d.g0} ราย (${g0pct}%)</strong> | ยกเลิก/ซ้ำ ${d.cancel} ราย`;
 
   // ===== G0 Detail Breakdown =====
-  const mFullLabels=['ม.ค. 2569','ก.พ. 2569','มี.ค. 2569','เม.ย. 2569'];
-  const detLbl=idx===null?'รวม 4 เดือน':mFullLabels[idx];
+  const mFullLabels=['ม.ค. 2569','ก.พ. 2569','มี.ค. 2569','เม.ย. 2569','พ.ค. 2569'];
+  const detLbl=idx===null?'รวม 5 เดือน':mFullLabels[idx];
   document.getElementById('g0-det-title').textContent=
     `รายละเอียด G0/G1 — เหตุชีวิตที่ไม่พบเมื่อสายตรวจถึง (${d.g0_g1} ครั้ง)`;
   document.getElementById('g0-det-sub').textContent=
