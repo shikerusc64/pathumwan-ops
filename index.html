@@ -1705,13 +1705,16 @@ function isExpired(m){
   if(!m.missionDate) return false;
   const now=Date.now();
   const base=new Date(m.missionDate);
+  const cleanT=t=>t.replace(/^[^0-9]+/,'');
   if(m.timeEnd&&m.timeEnd.includes(':')){
-    const [eh,em]=m.timeEnd.split(':').map(Number);
+    const [eh,em]=cleanT(m.timeEnd).split(':').map(Number);
+    if(isNaN(eh)||isNaN(em)) return false;
     const end=new Date(base); end.setHours(eh,em,0,0);
     return now>end.getTime();
   }
   if(m.timeStart&&m.timeStart.includes(':')){
-    const [sh,sm]=m.timeStart.split(':').map(Number);
+    const [sh,sm]=cleanT(m.timeStart).split(':').map(Number);
+    if(isNaN(sh)||isNaN(sm)) return false;
     const start=new Date(base); start.setHours(sh,sm,0,0);
     return now>start.getTime()+60*60*1000;
   }
@@ -1754,11 +1757,19 @@ function renderAllBoards(missions){
 }
 
 
-// Realtime countdown — re-render home mission board ทุก 30 วินาที
+// Realtime countdown — re-render ทั้ง mission-board และ home-mission-board ทุก 30 วินาที
 function refreshHomeWarnings(){
   if(!window._currentMissions) return;
   const active=(window._currentMissions).filter(m=>!isExpired(m));
   const sorted=sortMissions(active);
+  // Mission tab board
+  const board=document.getElementById('mission-board');
+  if(board){
+    board.innerHTML=(!sorted.length)
+      ?'<div style="color:var(--text2);font-size:13px;padding:12px">ยังไม่มีภารกิจ</div>'
+      :sorted.map(missionCardHTML).join('');
+  }
+  // Analytics tab home board
   const homeBoard=document.getElementById('home-mission-board');
   const homeWrap=document.getElementById('home-mission-wrap');
   if(!homeBoard||!homeWrap) return;

@@ -746,6 +746,8 @@
   // shiftDate: report ก่อน 08:00 นับเป็นเวรวันก่อนหน้า (FIXED: UTC arithmetic ป้องกัน timezone bug)
   function shiftDateOf(ts){const{h,date}=bkkH(ts);if(h<8){const p=date.split('-');const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}return date;}
   function addDays(dateStr,n){const p=dateStr.split('-');const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+  // ตัด suffix "ผบ.หมู่ (ป.)สน.ปทุมวัน" ที่ Firebase บางครั้งเพิ่มมา → ชื่อสั้น consistent
+  function normalizeOfficerName(n){return(n||'').replace(/\s*ผบ\.หมู่.*$/,'').trim();}
   function normZone(raw){
     if(!raw)return'';const s=raw.toLowerCase();
     for(const{zone,kw}of ZONE_MAP)if(kw.some(k=>s.includes(k)))return zone;
@@ -777,8 +779,16 @@
   }
 
   // Auto-detect: สแกน report แรกในแต่ละเฟส → ระบุเจ้าหน้าที่เจ้าของเฟสนั้น
-  // วิธีนี้รองรับการสลับเวร/ทดแทนโดยอัตโนมัติ ไม่ต้องพึ่ง hardcoded map
-  function buildPhaseOfficerMap(reports){
+  // แบบ B: กรอง off-duty unit ออก โดยใช้ CREW_PHASE_OFFICERS[patrolUnit] + normalizeOfficerName
+  function buildPhaseOfficerMap(reports, shiftDate){
+    const patrolUnit=shiftDate?getCrewForDate(shiftDate).patrolCrew:null;
+    const unitKW=patrolUnit&&CREW_PHASE_OFFICERS[patrolUnit]
+      ?Object.values(CREW_PHASE_OFFICERS[patrolUnit]).flat():null;
+    const isAllowed=n=>{
+      if(!unitKW)return true; // ไม่มีข้อมูลวงรอบ → ไม่กรอง
+      const norm=normalizeOfficerName(n).toLowerCase();
+      return unitKW.some(k=>norm.includes(k.toLowerCase()));
+    };
     const sorted=[...reports].sort((a,b)=>new Date(a.ts)-new Date(b.ts));
     const claimed=new Set();
     const map={};
@@ -787,12 +797,12 @@
       const inWin=sorted.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
       map[ph.id]=new Set();
       for(const p of inWin){
-        const main=(p.officer||'').trim();
-        const partner=(p.partner||'').trim();
-        if(main&&!claimed.has(main)){
+        const main=normalizeOfficerName(p.officer);
+        const partner=normalizeOfficerName(p.partner);
+        if(main&&!claimed.has(main)&&isAllowed(main)){
           map[ph.id].add(main);claimed.add(main);
-          if(partner&&!claimed.has(partner)){map[ph.id].add(partner);claimed.add(partner);}
-          break; // หยุดที่คู่แรกที่ยังไม่ถูก claim
+          if(partner&&partner!=='ไม่ระบุ'&&!claimed.has(partner)){map[ph.id].add(partner);claimed.add(partner);}
+          break; // หยุดที่คู่แรกของ unit ที่ยังไม่ถูก claim
         }
       }
     }
@@ -940,7 +950,7 @@
       // Single shift: แสดง Ph.1–6 ตามลำดับ — Ph.5/6 ใช้วันที่จริง (calendar date ถัดไป)
       const shiftReports=byDate[shiftDate]||[];
       const nextDateStr=addDays(shiftDate,1);
-      const oMap=buildPhaseOfficerMap(shiftReports);
+      const oMap=buildPhaseOfficerMap(shiftReports,shiftDate);
       phases.forEach(ph=>{
         const dateLbl=ph.nextDay?nextDateStr:shiftDate;
         rows.push({date:dateLbl,ph,ev:evalPhase(ph,shiftReports,oMap)});
@@ -949,7 +959,7 @@
       // Range mode: วันละ 6 เฟส — Ph.5/6 แสดงวันถัดไป
       Object.keys(byDate).sort().forEach(date=>{
         const nextDateStr=addDays(date,1);
-        const oMap=buildPhaseOfficerMap(byDate[date]);
+        const oMap=buildPhaseOfficerMap(byDate[date],date);
         phases.forEach(ph=>{
           const dateLbl=ph.nextDay?nextDateStr:date;
           rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date],oMap)});
@@ -967,7 +977,36 @@
     re.textContent=rate+'%';re.style.color=rate>=80?'var(--green)':rate>=60?'var(--yellow)':'var(--red)';
     document.getElementById('p-reports').textContent=totalR;
     if(!rows.length){document.getElementById('p-table-wrap').innerHTML='<div class="sys-msg">NO MISSION DATA IN SELECTED RANGE</div>';return;}
-    document.getElementById('p-table-wrap').innerHTML=rows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+
+    // Today single-mode: ซ่อน phase ที่ PASS แล้วและ time window ปิดแล้ว
+    const todayBKKx=new Date(new Date().getTime()+7*3600000);
+    const isTodaySingle=mode==='single'&&shiftDate===todayBKKx.toISOString().slice(0,10);
+    const curHx=todayBKKx.getUTCHours();
+    const phaseEnded=r=>{
+      if(r.ph.nextDay)return false; // Ph.5/6 อยู่ตอนดึกของวันถัดไป — ยังไม่นับ
+      return curHx>=r.ph.endH;
+    };
+    let tableHtml;
+    if(isTodaySingle){
+      const doneRows=rows.filter(r=>r.ev.passed&&phaseEnded(r));
+      const activeRows=rows.filter(r=>!(r.ev.passed&&phaseEnded(r)));
+      const activeHtml=activeRows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+      if(doneRows.length){
+        const doneHtml=doneRows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+        tableHtml=activeHtml+
+          `<div style="margin-top:10px;">
+            <button id="p-done-toggle" onclick="(function(){var e=document.getElementById('p-done-wrap'),b=document.getElementById('p-done-toggle');if(e.style.display==='none'){e.style.display='block';b.textContent='▲ HIDE COMPLETED [${doneRows.length}]';}else{e.style.display='none';b.textContent='▼ SHOW COMPLETED [${doneRows.length}]';}})()" style="background:none;border:1px solid rgba(57,255,20,.3);color:var(--green);padding:6px 16px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:.1em;border-radius:2px;">
+              ▼ SHOW COMPLETED [${doneRows.length}]
+            </button>
+            <div id="p-done-wrap" style="display:none;margin-top:8px;">${doneHtml}</div>
+          </div>`;
+      }else{
+        tableHtml=activeHtml||'<div class="sys-msg">ALL ACTIVE MISSIONS DISPLAYED</div>';
+      }
+    }else{
+      tableHtml=rows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+    }
+    document.getElementById('p-table-wrap').innerHTML=tableHtml;
   }
 
   function analyzeICP(){
@@ -1076,7 +1115,7 @@
       </div>`;
 
     // Phase cards
-    const oMap=buildPhaseOfficerMap(dayR);
+    const oMap=buildPhaseOfficerMap(dayR,date);
     const phaseEvals=PHASES.map(ph=>({ph,ev:evalPhase(ph,dayR,oMap)}));
     const todayBKK=new Date(new Date().getTime()+7*3600000);
     const isToday=date===todayBKK.toISOString().slice(0,10);
@@ -1187,7 +1226,7 @@
       const sTs=new Date(date+'T08:00:00+07:00').getTime();
       const eTs=new Date(addDays(date,1)+'T07:59:59+07:00').getTime();
       const dayR=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=sTs&&new Date(p.ts).getTime()<=eTs);
-      const oMap=buildPhaseOfficerMap(dayR);
+      const oMap=buildPhaseOfficerMap(dayR,date);
       const phRow=PHASES.map(ph=>evalPhase(ph,dayR,oMap));
       matrix.push(phRow);
       const vld=phRow.filter(ev=>ev.n>0);
@@ -1252,7 +1291,7 @@
       allPatrols.filter(p=>p.ts).forEach(p=>{const d=shiftDateOf(p.ts);if(d>=wStart&&d<=wEnd)(byDate[d]=byDate[d]||[]).push(p);});
       const wR=Object.values(byDate).flat();
       const phaseScores=PHASES.map(ph=>{
-        const devs=Object.values(byDate).map(dr=>evalPhase(ph,dr,buildPhaseOfficerMap(dr))).filter(ev=>ev.n>0);
+        const devs=Object.entries(byDate).map(([d,dr])=>evalPhase(ph,dr,buildPhaseOfficerMap(dr,d))).filter(ev=>ev.n>0);
         return devs.length?Math.round(devs.reduce((a,ev)=>a+ev.pct,0)/devs.length):-1;
       });
       const vPh=phaseScores.filter(v=>v>=0);
