@@ -55,7 +55,9 @@ export default async function handler(req, res) {
       continue;
     }
     await saveFirebase(parsed);
-    await reply(ev.replyToken, `✅ บันทึกแล้ว | ${parsed.officer} | ${parsed.mission} | ${parsed.v15?'ว.15':'ไม่ ว.15'}`);
+    const imgCount = await linkPendingImages(parsed);
+    const imgNote  = imgCount > 0 ? ` | 📷 ${imgCount} ภาพ` : '';
+    await reply(ev.replyToken, `✅ บันทึกแล้ว | ${parsed.officer} | ${parsed.mission} | ${parsed.v15?'ว.15':'ไม่ ว.15'}${imgNote}`);
   }
   res.status(200).send('OK');
 }
@@ -130,24 +132,62 @@ async function saveFirebase(p) {
 async function handleImage(ev, userId) {
   const rec = await findRecentRecord(userId);
   if (!rec) {
-    await reply(ev.replyToken, '⚠️ ไม่พบรายงานล่าสุด — กรุณาส่งข้อความรายงานก่อนส่งภาพครับ');
+    // ภาพมาก่อน text (forward) — เก็บ messageId รอจับคู่ เงียบๆ ไม่ reply
+    await savePendingImage(userId, ev.message.id);
     return;
   }
-  const imgBuf = await downloadLineImage(ev.message.id);
-  if (!imgBuf) {
-    await reply(ev.replyToken, '⚠️ ดาวน์โหลดภาพจาก LINE ไม่สำเร็จ');
-    return;
-  }
+  // ภาพมาหลัง text — process ทันที
+  await processAndSaveImage(ev.message.id, rec.id, rec);
+}
 
-  const processed = await processImage(imgBuf, rec);
-  const imageUrl  = await uploadCloudinary(processed, `patrol_${rec.id}`);
-  if (!imageUrl) {
-    await reply(ev.replyToken, '⚠️ อัพโหลด Cloudinary ไม่สำเร็จ');
-    return;
-  }
+async function savePendingImage(userId, messageId) {
+  if (!FIREBASE_DB_SECRET || !userId) return;
+  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${userId}/${messageId}.json?auth=${FIREBASE_DB_SECRET}`, {
+    method: 'PUT', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ ts: new Date().toISOString() })
+  });
+}
 
-  await updatePatrolImage(rec.id, imageUrl);
-  await reply(ev.replyToken, `📷 บันทึกภาพแล้ว | ${rec.officer || ''} | ${rec.zone || ''}`);
+async function linkPendingImages(record) {
+  if (!FIREBASE_DB_SECRET || !record.userId) return 0;
+  try {
+    const r = await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${record.userId}.json?auth=${FIREBASE_DB_SECRET}`);
+    const pending = await r.json();
+    if (!pending || typeof pending !== 'object') return 0;
+    const cutoff = Date.now() - 120000; // ภายใน 2 นาที
+    const msgIds = Object.entries(pending)
+      .filter(([, v]) => new Date(v.ts).getTime() > cutoff)
+      .map(([id]) => id);
+    if (!msgIds.length) return 0;
+    // process ทุกภาพ
+    let count = 0;
+    for (const msgId of msgIds) {
+      await processAndSaveImage(msgId, record.id, record, count);
+      count++;
+    }
+    // ลบ pending ทั้งหมดของ userId นี้
+    await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${record.userId}.json?auth=${FIREBASE_DB_SECRET}`, {
+      method: 'DELETE'
+    });
+    return count;
+  } catch { return 0; }
+}
+
+async function processAndSaveImage(messageId, recordId, info, idx = 0) {
+  const imgBuf = await downloadLineImage(messageId);
+  if (!imgBuf) return;
+  const processed = await processImage(imgBuf, info);
+  const suffix    = idx > 0 ? `_${idx}` : '';
+  const imageUrl  = await uploadCloudinary(processed, `patrol_${recordId}${suffix}`);
+  if (!imageUrl) return;
+  // เก็บเป็น imageUrl (ภาพแรก) หรือ imageUrls array
+  if (idx === 0) {
+    await updatePatrolImage(recordId, imageUrl);
+  } else {
+    await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${recordId}/imageUrls/${idx}.json?auth=${FIREBASE_DB_SECRET}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(imageUrl)
+    });
+  }
 }
 
 async function findRecentRecord(userId) {
