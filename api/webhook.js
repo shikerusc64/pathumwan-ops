@@ -158,6 +158,7 @@ async function linkPendingImages(record) {
     const msgIds = Object.entries(pending)
       .filter(([, v]) => new Date(v.ts).getTime() > cutoff)
       .map(([id]) => id);
+    console.log('linkPendingImages:', msgIds.length, 'pending for', record.userId);
     if (!msgIds.length) return 0;
     // process ทุกภาพ
     let count = 0;
@@ -239,7 +240,10 @@ function escXml(s) {
 }
 
 async function uploadCloudinary(buf, publicId) {
-  if (!CLD_CLOUD || !CLD_KEY || !CLD_SECRET) return null;
+  if (!CLD_CLOUD || !CLD_KEY || !CLD_SECRET) {
+    console.error('CLD env missing:', { cloud: !!CLD_CLOUD, key: !!CLD_KEY, secret: !!CLD_SECRET });
+    return null;
+  }
   try {
     const ts     = Math.round(Date.now() / 1000);
     const folder = 'sn_pathumwan';
