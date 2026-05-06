@@ -134,11 +134,17 @@ async function handleImage(ev, userId) {
     return;
   }
   const imgBuf = await downloadLineImage(ev.message.id);
-  if (!imgBuf) return;
+  if (!imgBuf) {
+    await reply(ev.replyToken, '⚠️ ดาวน์โหลดภาพจาก LINE ไม่สำเร็จ');
+    return;
+  }
 
   const processed = await processImage(imgBuf, rec);
   const imageUrl  = await uploadCloudinary(processed, `patrol_${rec.id}`);
-  if (!imageUrl) return;
+  if (!imageUrl) {
+    await reply(ev.replyToken, '⚠️ อัพโหลด Cloudinary ไม่สำเร็จ');
+    return;
+  }
 
   await updatePatrolImage(rec.id, imageUrl);
   await reply(ev.replyToken, `📷 บันทึกภาพแล้ว | ${rec.officer || ''} | ${rec.zone || ''}`);
@@ -199,19 +205,25 @@ async function uploadCloudinary(buf, publicId) {
     const folder = 'sn_pathumwan';
     const sigStr = `folder=${folder}&public_id=${publicId}&timestamp=${ts}${CLD_SECRET}`;
     const sig    = crypto.createHash('sha1').update(sigStr).digest('hex');
-    const form   = new FormData();
-    form.append('file',      new Blob([buf], { type: 'image/jpeg' }));
-    form.append('public_id', publicId);
-    form.append('folder',    folder);
-    form.append('timestamp', String(ts));
-    form.append('api_key',   CLD_KEY);
-    form.append('signature', sig);
+    // ใช้ base64 data URI — เสถียรกว่า FormData ใน Node.js serverless
+    const b64  = Buffer.isBuffer(buf) ? buf.toString('base64') : Buffer.from(buf).toString('base64');
+    const body = new URLSearchParams({
+      file:       `data:image/jpeg;base64,${b64}`,
+      public_id:  publicId,
+      folder,
+      timestamp:  String(ts),
+      api_key:    CLD_KEY,
+      signature:  sig,
+    });
     const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, {
-      method: 'POST', body: form
+      method:  'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body:    body.toString(),
     });
     const d = await r.json();
+    if (d.error) { console.error('Cloudinary error:', d.error.message); return null; }
     return d.secure_url || null;
-  } catch { return null; }
+  } catch(e) { console.error('uploadCloudinary exception:', e); return null; }
 }
 
 async function updatePatrolImage(recordId, imageUrl) {
