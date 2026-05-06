@@ -1,9 +1,12 @@
 import crypto from 'crypto';
 
-const LINE_CHANNEL_TOKEN = process.env.LINE_CHANNEL_TOKEN || '';
+const LINE_CHANNEL_TOKEN  = process.env.LINE_CHANNEL_TOKEN  || '';
 const LINE_CHANNEL_SECRET = process.env.LINE_CHANNEL_SECRET || '';
-const FIREBASE_DB_URL = 'https://pathumwan-ops-default-rtdb.asia-southeast1.firebasedatabase.app';
-const FIREBASE_DB_SECRET = process.env.FIREBASE_DB_SECRET || '';
+const FIREBASE_DB_URL     = 'https://pathumwan-ops-default-rtdb.asia-southeast1.firebasedatabase.app';
+const FIREBASE_DB_SECRET  = process.env.FIREBASE_DB_SECRET  || '';
+const CLD_CLOUD           = process.env.CLOUDINARY_CLOUD_NAME  || '';
+const CLD_KEY             = process.env.CLOUDINARY_API_KEY     || '';
+const CLD_SECRET          = process.env.CLOUDINARY_API_SECRET  || '';
 
 const EVENT_CODES = {
   '200':'ทะเลาะวิวาท','111':'ลักทรัพย์','221':'ทำร้ายบาดเจ็บ',
@@ -13,24 +16,39 @@ const EVENT_CODES = {
   '151':'ฉ้อโกงทรัพย์','251':'หน่วงเหนี่ยวกักขัง','231':'ทำร้ายบาดเจ็บสาหัส',
   '910':'ก่อความเดือดร้อนรำคาญ'
 };
-const MISSION_TYPES = ['ปิดเหตุ','ป้องกันเหตุทั่วไป','จับกุม','ทำประวัติ','Stop Walk & Talk','อื่นๆ'];
+const MISSION_TYPES    = ['ปิดเหตุ','ป้องกันเหตุทั่วไป','จับกุม','ทำประวัติ','Stop Walk & Talk','อื่นๆ'];
 const NO_CODE_MISSIONS = ['ป้องกันเหตุทั่วไป', 'Stop Walk & Talk'];
 
 export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method !== 'POST') return res.status(200).send('Webhook OK');
+
   const events = req.body?.events || [];
   for (const ev of events) {
-    if (ev.type !== 'message' || ev.message?.type !== 'text') continue;
-    const text = ev.message.text.trim();
-    // Auto-capture group ID whenever any message arrives from a group
+    if (ev.type !== 'message') continue;
+
     const groupId = ev.source?.groupId;
+    const userId  = ev.source?.userId || '';
+
+    // Auto-capture group ID
     if (groupId && FIREBASE_DB_SECRET) {
       await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/config/line_group_id.json?auth=${FIREBASE_DB_SECRET}`, {
         method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(groupId)
       });
     }
+
+    // ── IMAGE: บันทึกภาพและผูกกับ record ล่าสุดของ userId เดียวกัน ─────────
+    if (ev.message?.type === 'image') {
+      await handleImage(ev, userId);
+      continue;
+    }
+
+    // ── TEXT: รายงานผลการปฏิบัติ ─────────────────────────────────────────
+    if (ev.message?.type !== 'text') continue;
+    const text = ev.message.text.trim();
     if (!text.includes('📋 รายงานผลการปฏิบัติ')) continue;
-    const parsed = parseReport(text);
+
+    const parsed = parseReport(text, userId);
     const errors = validateReport(parsed);
     if (errors.length > 0) {
       await reply(ev.replyToken, '⚠️ รายงานไม่สมบูรณ์:\n' + errors.map(e=>`• ${e}`).join('\n'));
@@ -42,6 +60,7 @@ export default async function handler(req, res) {
   res.status(200).send('OK');
 }
 
+// ── Field parser ─────────────────────────────────────────────────────────────
 function getField(text, ...keys) {
   for (const k of keys) {
     const m = text.match(new RegExp(k + '[:\\s]+([^\\n]+)'));
@@ -50,16 +69,15 @@ function getField(text, ...keys) {
   return '';
 }
 
-function parseReport(text) {
-  const now = new Date();
-  const officer = getField(text,'👮‍♂️\\s*ผู้ปฏิบัติ','👮\\s*ผู้ปฏิบัติ','👮\\s*ชุดสายตรวจ','ผู้ปฏิบัติ','ชุดสายตรวจ');
-  const unit = getField(text, '🚓\\s*ประเภทสายตรวจ', 'ประเภทสายตรวจ');
+function parseReport(text, userId = '') {
+  const now       = new Date();
+  const officer   = getField(text,'👮‍♂️\\s*ผู้ปฏิบัติ','👮\\s*ผู้ปฏิบัติ','👮\\s*ชุดสายตรวจ','ผู้ปฏิบัติ','ชุดสายตรวจ');
+  const unit      = getField(text, '🚓\\s*ประเภทสายตรวจ', 'ประเภทสายตรวจ');
   const unit_name = getField(text, '🏢\\s*หน่วยงาน', 'หน่วยงาน');
-  const partner = getField(text, '👥\\s*คู่ตรวจ', 'คู่ตรวจ');
-  const zone = getField(text,'📍\\s*สถานที่','📍\\s*จุดตรวจ','สถานที่','จุดตรวจ');
-  const detail = getField(text, '📝\\s*รายละเอียด', 'รายละเอียด');
-  const mission = getField(text,'-\\s*ภารกิจ','ภารกิจ','📝\\s*ประเภทภารกิจ','ประเภทภารกิจ');
-  // ตรวจจับรหัสเหตุ 3 หลัก เฉพาะภารกิจ "ปิดเหตุ" เท่านั้น
+  const partner   = getField(text, '👥\\s*คู่ตรวจ', 'คู่ตรวจ');
+  const zone      = getField(text,'📍\\s*สถานที่','📍\\s*จุดตรวจ','สถานที่','จุดตรวจ');
+  const detail    = getField(text, '📝\\s*รายละเอียด', 'รายละเอียด');
+  const mission   = getField(text,'-\\s*ภารกิจ','ภารกิจ','📝\\s*ประเภทภารกิจ','ประเภทภารกิจ');
   let code = '';
   if (mission === 'ปิดเหตุ') {
     const codeMatch = detail.match(/เหตุ\s*(\d{3})/)
@@ -67,41 +85,147 @@ function parseReport(text) {
       || text.match(/(?<![.\d])(\d{3})(?![.\d])/);
     code = codeMatch ? codeMatch[1] : getField(text, '🚨\\s*รหัสเหตุ', 'รหัสเหตุ');
   }
-  const datetime = getField(text, '⏱️\\s*เวลา', '⏰\\s*เวลา', 'เวลา');
+  const datetime   = getField(text, '⏱️\\s*เวลา', '⏰\\s*เวลา', 'เวลา');
   const coordMatch = text.match(/[?&]q=([-\d.]+),([-\d.]+)/);
   const lat = coordMatch ? parseFloat(coordMatch[1]) : 0;
   const lng = coordMatch ? parseFloat(coordMatch[2]) : 0;
-  const v15Keywords = ['ว.15','ว15','ว. 15','วัด.15','ว.l5','ว.๑๕'];
+  const v15Keywords   = ['ว.15','ว15','ว. 15','วัด.15','ว.l5','ว.๑๕'];
   const noV15Keywords = ['ไม่ ว.15','ไม่ว.15','ไม่พบ','ไม่ วัด.15','ไม่วัด.15'];
-  const hasNo = noV15Keywords.some(k => text.includes(k));
+  const hasNo  = noV15Keywords.some(k => text.includes(k));
   const hasYes = v15Keywords.some(k => text.includes(k));
   const v15 = hasYes && !hasNo;
-  const id = `PTW_${now.toISOString().replace(/[-:T.Z]/g,'').slice(0,14)}_${Math.floor(Math.random()*1000)}`;
-  return { id, ts: now.toISOString(), datetime, officer, unit, unit_name, partner, zone, code, event_name: EVENT_CODES[code]||code, mission, detail, v15, lat, lng, raw: text };
+  const id  = `PTW_${now.toISOString().replace(/[-:T.Z]/g,'').slice(0,14)}_${Math.floor(Math.random()*1000)}`;
+  return { id, ts: now.toISOString(), datetime, officer, unit, unit_name, partner, zone,
+           code, event_name: EVENT_CODES[code]||code, mission, detail, v15, lat, lng,
+           userId, raw: text };
 }
 
 function validateReport(p) {
   const e = [];
-  if (!p.officer) e.push('ไม่พบ ผู้ปฏิบัติ');
-  if (!p.zone) e.push('ไม่พบ จุดตรวจ/สถานที่');
+  if (!p.officer)  e.push('ไม่พบ ผู้ปฏิบัติ');
+  if (!p.zone)     e.push('ไม่พบ จุดตรวจ/สถานที่');
   if (!p.code && p.mission === 'ปิดเหตุ') e.push('ไม่พบ รหัสเหตุ (เช่น เหตุ910)');
-  if (!p.mission) e.push('ไม่พบ ภารกิจ');
+  if (!p.mission)  e.push('ไม่พบ ภารกิจ');
   if (p.mission && !MISSION_TYPES.includes(p.mission)) e.push(`ภารกิจ "${p.mission}" ไม่ถูกต้อง`);
   return e;
 }
 
 async function saveFirebase(p) {
   if (!FIREBASE_DB_SECRET) return;
-  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${p.id}.json?auth=${FIREBASE_DB_SECRET}`,{
-    method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(p)
+  // บันทึก patrol record
+  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${p.id}.json?auth=${FIREBASE_DB_SECRET}`, {
+    method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(p)
+  });
+  // บันทึก index สำหรับ match ภาพ (หมดอายุเองเมื่อ record ใหม่มาทับ)
+  if (p.userId) {
+    await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/user_last_patrol/${p.userId}.json?auth=${FIREBASE_DB_SECRET}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ id: p.id, ts: p.ts, officer: p.officer, zone: p.zone,
+                             mission: p.mission, code: p.code, datetime: p.datetime })
+    });
+  }
+}
+
+// ── Image pipeline ───────────────────────────────────────────────────────────
+async function handleImage(ev, userId) {
+  const rec = await findRecentRecord(userId);
+  if (!rec) {
+    await reply(ev.replyToken, '⚠️ ไม่พบรายงานล่าสุด — กรุณาส่งข้อความรายงานก่อนส่งภาพครับ');
+    return;
+  }
+  const imgBuf = await downloadLineImage(ev.message.id);
+  if (!imgBuf) return;
+
+  const processed = await processImage(imgBuf, rec);
+  const imageUrl  = await uploadCloudinary(processed, `patrol_${rec.id}`);
+  if (!imageUrl) return;
+
+  await updatePatrolImage(rec.id, imageUrl);
+  await reply(ev.replyToken, `📷 บันทึกภาพแล้ว | ${rec.officer || ''} | ${rec.zone || ''}`);
+}
+
+async function findRecentRecord(userId) {
+  if (!userId || !FIREBASE_DB_SECRET) return null;
+  try {
+    const r = await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/user_last_patrol/${userId}.json?auth=${FIREBASE_DB_SECRET}`);
+    const d = await r.json();
+    if (!d || !d.ts) return null;
+    const age = Date.now() - new Date(d.ts).getTime();
+    return age <= 60000 ? d : null; // match ภายใน 60 วินาที
+  } catch { return null; }
+}
+
+async function downloadLineImage(messageId) {
+  try {
+    const r = await fetch(`https://api-data.line.me/v2/bot/message/${messageId}/content`, {
+      headers: { 'Authorization': `Bearer ${LINE_CHANNEL_TOKEN}` }
+    });
+    if (!r.ok) return null;
+    return Buffer.from(await r.arrayBuffer());
+  } catch { return null; }
+}
+
+async function processImage(buf, info) {
+  try {
+    const { default: sharp } = await import('sharp');
+    const meta = await sharp(buf).metadata();
+    const w    = Math.min(meta.width || 1200, 1200);
+    const ts   = (info.ts || '').slice(0, 16).replace('T', ' ');
+    const l1   = escXml(`${info.officer || ''}  ${info.zone || ''}`);
+    const l2   = escXml(`${info.datetime || ts}  ${info.mission || ''}${info.code ? ' '+info.code : ''}  sn.pathumwan`);
+    const svg  = `<svg width="${w}" height="64">
+      <rect width="${w}" height="64" fill="rgba(0,0,0,0.72)"/>
+      <text x="12" y="26" font-size="19" fill="#FFD700" font-family="sans-serif">${l1}</text>
+      <text x="12" y="54" font-size="16" fill="white"   font-family="sans-serif">${l2}</text>
+    </svg>`;
+    return sharp(buf)
+      .resize(w)
+      .composite([{ input: Buffer.from(svg), gravity: 'south' }])
+      .jpeg({ quality: 72 })
+      .toBuffer();
+  } catch {
+    return buf; // fallback: upload original ถ้า sharp ไม่พร้อม
+  }
+}
+
+function escXml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function uploadCloudinary(buf, publicId) {
+  if (!CLD_CLOUD || !CLD_KEY || !CLD_SECRET) return null;
+  try {
+    const ts     = Math.round(Date.now() / 1000);
+    const folder = 'sn_pathumwan';
+    const sigStr = `folder=${folder}&public_id=${publicId}&timestamp=${ts}${CLD_SECRET}`;
+    const sig    = crypto.createHash('sha1').update(sigStr).digest('hex');
+    const form   = new FormData();
+    form.append('file',      new Blob([buf], { type: 'image/jpeg' }));
+    form.append('public_id', publicId);
+    form.append('folder',    folder);
+    form.append('timestamp', String(ts));
+    form.append('api_key',   CLD_KEY);
+    form.append('signature', sig);
+    const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, {
+      method: 'POST', body: form
+    });
+    const d = await r.json();
+    return d.secure_url || null;
+  } catch { return null; }
+}
+
+async function updatePatrolImage(recordId, imageUrl) {
+  if (!FIREBASE_DB_SECRET) return;
+  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${recordId}/imageUrl.json?auth=${FIREBASE_DB_SECRET}`, {
+    method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(imageUrl)
   });
 }
 
 async function reply(token, text) {
   if (!LINE_CHANNEL_TOKEN || !token) return;
-  await fetch('https://api.line.me/v2/bot/message/reply',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':`Bearer ${LINE_CHANNEL_TOKEN}`},
-    body:JSON.stringify({replyToken:token, messages:[{type:'text',text}]})
+  await fetch('https://api.line.me/v2/bot/message/reply', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'Authorization': `Bearer ${LINE_CHANNEL_TOKEN}`},
+    body: JSON.stringify({ replyToken: token, messages: [{ type: 'text', text }] })
   });
 }
