@@ -33,6 +33,23 @@ export default async function handler(req, res) {
   );
   result.steps.push({ step: 'create_test_image', status: 'OK', size: tinyJpeg.length });
 
+  // Step 2.5: ตรวจ credentials ด้วย Cloudinary ping (GET /resources)
+  try {
+    const creds = Buffer.from(`${CLD_KEY}:${CLD_SECRET}`).toString('base64');
+    const ping = await fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/resources/image?max_results=1`, {
+      headers: { 'Authorization': `Basic ${creds}` }
+    });
+    const pingData = await ping.json();
+    if (ping.status === 401 || pingData.error) {
+      result.steps.push({ step: 'credentials_check', status: 'FAIL', httpStatus: ping.status, error: pingData.error?.message || 'Unauthorized' });
+      return res.status(200).json(result);
+    }
+    result.steps.push({ step: 'credentials_check', status: 'OK', httpStatus: ping.status });
+  } catch(e) {
+    result.steps.push({ step: 'credentials_check', status: 'EXCEPTION', error: String(e) });
+    return res.status(200).json(result);
+  }
+
   // Step 3: สร้าง signature
   const ts      = Math.round(Date.now() / 1000);
   const folder  = 'sn_pathumwan_test';
