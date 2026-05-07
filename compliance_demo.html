@@ -428,7 +428,8 @@
     <div class="hdr-status">
       <span class="status-dot"></span>
       <span class="status-txt">FIREBASE LIVE</span>
-      <div style="font-size:.6rem;color:var(--sub);margin-top:3px;letter-spacing:.06em" id="last-sync">SYNCING...</div>
+      <div style="font-size:.7rem;color:var(--cyan);letter-spacing:.08em;font-family:'Orbitron',sans-serif;margin-top:2px" id="hdr-clock">--:--:--</div>
+      <div style="font-size:.6rem;color:var(--sub);letter-spacing:.06em" id="last-sync">SYNCING...</div>
     </div>
     <button onclick="loadData()" title="Refresh now" style="background:transparent;border:1px solid var(--border);color:var(--sub);padding:6px 10px;font-size:.75rem;cursor:pointer;border-radius:3px;letter-spacing:.05em;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--sub)'">🔄</button>
   </div>
@@ -554,22 +555,76 @@
     messagingSenderId:"885912094879",appId:"1:885912094879:web:812e36a0248d56907f3aaa"
   });
   const db=firebase.database();
+
+  function loadData(){
+    const statusEl=document.querySelector('.status-txt');
+    if(statusEl)statusEl.textContent='LOADING...';
+    db.ref('sn_pathumwan/patrols').once('value').then(snap=>{
+      const raw=snap.val()||{};
+      allPatrols=Object.values(raw).filter(p=>p&&p.ts).sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+      if(statusEl)statusEl.textContent='FIREBASE LIVE';
+      const syncEl=document.getElementById('last-sync');
+      if(syncEl){const b=new Date(new Date().getTime()+7*3600000);syncEl.textContent='SYNC '+b.toISOString().slice(11,16)+' BKK';}
+      analyzePatrol();
+      analyzeDailyBrief();
+      analyzeICP();
+      analyzeWeeklyReport();
+      analyzeSeasonTracker();
+    }).catch(err=>{
+      if(statusEl)statusEl.textContent='FIREBASE ERROR';
+      console.error('Firebase load error:',err);
+    });
+  }
+
+  // auto-load เมื่อหน้าโหลด
+  window.addEventListener('load',()=>{
+    loadData();
+    setInterval(loadData,60000);
+    // BKK clock
+    function tickClock(){
+      const b=new Date(new Date().getTime()+7*3600000);
+      const el=document.getElementById('hdr-clock');
+      if(el)el.textContent=b.toISOString().slice(11,19)+' BKK';
+    }
+    tickClock();
+    setInterval(tickClock,1000);
+  });
+
   let allPatrols=[];
 
   // ── LINE Compliance Alert ──────────────────────────────────────────────
   // แก้ URL ให้ตรงกับ Vercel project ของคุณ (เช่น https://pathumwan-ops.vercel.app)
   const COMPLIANCE_ALERT_URL = 'https://pathumwan-ops.vercel.app/api/compliance-alert';
 
-  function maybeSendComplianceAlert(date, crew, overallPct, overallPass, totalPhases) {
-    if (overallPct < 80) return; // ส่งเฉพาะเมื่อผ่านเกณฑ์
-    const key = `ptw_alert_${date}_c${crew}`;
-    if (localStorage.getItem(key)) return; // ส่งแล้ววันนี้ ข้าม
+  // ── สรุปรายเฟส (trigger ทันทีที่เฟสจบ) ──
+  const _sentKeys=new Set();
+  function maybeSendPhaseAlert(date, phId, phName, pct, passed, nRpts, tasks) {
+    const key=`ptw_phase_${date}_${phId}`;
+    if(_sentKeys.has(key)||localStorage.getItem(key))return;
+    _sentKeys.add(key);
+    localStorage.setItem(key,'1');
+    fetch(COMPLIANCE_ALERT_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        type:'phase', date,
+        phase:{id:phId,name:phName,pct,passed,n:nRpts},
+        tasks:tasks.map(r=>({desc:r.task.desc,th:r.task.th||'',pass:r.pass,detail:r.detail,w:r.task.w}))
+      })
+    }).catch(()=>{localStorage.removeItem(key);});
+  }
+
+  // ── สรุปประจำวัน (trigger หลังเวรปิด 08:00 nextDay + ครบทุกเฟส) ──
+  function maybeSendComplianceAlert(date, crew, overallPct, overallPass, totalPhases, phases=[]) {
+    const key = `ptw_daily_${date}_c${crew}`;
+    if (_sentKeys.has(key)||localStorage.getItem(key)) return;
+    _sentKeys.add(key);
     localStorage.setItem(key, '1');
     fetch(COMPLIANCE_ALERT_URL, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ date, crew, overallPct, overallPass, totalPhases })
-    }).catch(() => { localStorage.removeItem(key); }); // ล้าง key ถ้า POST ล้มเหลว เพื่อให้ retry
+      body: JSON.stringify({ type:'daily', date, crew, overallPct, overallPass, totalPhases, phases })
+    }).catch(() => { localStorage.removeItem(key); });
   }
   // ─────────────────────────────────────────────────────────────────────
 
@@ -578,19 +633,35 @@
     'PCT-02':{lat:13.7508,lng:100.5216,r:400},
     'PCT-00':{lat:13.74801781508335,lng:100.53127197638834,r:200},
     'UTHEN': {lat:13.741943896048978,lng:100.53064983632568,r:300},
+    'ITPC':  {lat:13.747492837303467,lng:100.52563955283729,r:300},
   };
 
   const ZONE_MAP=[
     {zone:'ร้านค้าทอง MBK',          kw:['mbk','เอ็มบีเค','เอมบีเค','ทองมบก','ทอง mbk','mbk gold']},
     {zone:'ร้านค้าทอง โลตัส พระราม 1',kw:['โลตัส','lotus','โลตัสพระราม','ทองโลตัส']},
-    {zone:'โซนห้างสรรพสินค้า',        kw:['สยาม','siam','พารากอน','paragon','เซ็นทรัลเวิลด์','central world','cwt','สยามเซ็นเตอร์','สยามพารากอน','สยามสแควร์']},
+    {zone:'โซนห้างสรรพสินค้า',        kw:['สยาม','siam','พารากอน','paragon','เซ็นทรัลเวิลด์','เซนทรัลเวิล','central world','cwt','ctw',
+                                           'สยามเซ็นเตอร์','สยามพารากอน','สยามสแควร์',
+                                           'สยามดิส','สยามดีส','สยามดิด','discovery',
+                                           'mbk','เอ็มบีเค','เอมบีเค',
+                                           'โลตัส','lotus','โลตัด','loctus',
+                                           'สามย่านมิตรทาวน์','สามยานมิตรทาวน์','สามย่านมิทาวน์','samyan mitrtown','samyan','สามยาน']},
     {zone:'ถนนบรรทัดทอง',             kw:['บรรทัดทอง','banthat','บรรทัด ทอง','ถ.บรรทัด']},
     {zone:'แขวงรองเมือง',             kw:['รองเมือง','ร้องเมือง','รองเมื่อง','ถ.รองเมือง','ถนนรองเมือง',
                                            'รองเมือง ซ','รองเมืองซ','ซ.รองเมือง','ร.6 ซ.15','ร6 ซ15',
-                                           'พระราม 6 ซ','ถ.พระราม 6','อังรีดูนังค์','angri',
-                                           'วัดบรมนิวาส','บรมนิวาส','ถ.พญาไท','พญาไท']},
+                                           'พระราม 6 ซ','ถ.พระราม 6',
+                                           'วัดบรมนิวาส','บรมนิวาส',
+                                           'จรัสเมือง','จรัดเมือง','จรัสเมอง',
+                                           'ตรอกสลักหิน','ตรอกสลัดหิน','สลักหิน',
+                                           'ส.สง่า','ซ.สง่า','สง่า',
+                                           'เจริญเมือง','เจรืญเมือง','เจรียเมือง',
+                                           'บรรทัดทอง','บรรทัด ทอง','banthat',
+                                           'หัวลำโพง','หัวลำโพ','รางรถไฟ','ราางรถไฟ']},
     {zone:'มทร.อุเทนถวาย',            kw:['อุเทน','อุเทนถวาย','uthen','มทร','ราชมงคล']},
-    {zone:'PCT-01 สกายวอล์ค',         kw:['สกายวอล์ค','skywalk','skyway','bts siam','หน้า bts']},
+    {zone:'PCT-01 สกายวอล์ค',         kw:['สกายวอล์ค','สกายวอร์ค','skywalk','skyway','bts siam','หน้า bts','แยกปทุมวัน']},
+    {zone:'สถาบันเทคโนโลยีปทุมวัน',   kw:['สถาบันเทคโนโลยีปทุมวัน','เทคโนโลยีปทุมวัน','สทป','itpc',
+                                           'pathumwan institute','pathumwan tech',
+                                           'เทคโนปทุม','เทคโนปทุน','เทคโน','เทกโน',
+                                           'ปทุมวันเทค','ปทุมวันเทก']},
   ];
 
   const PHASES=[
@@ -621,7 +692,7 @@
       {id:'p02', desc:'PCT-02 ZONE CHECK',   th:'ตรวจพื้นที่ PCT-02 (ร.6 ซ.15)',   w:3,type:'pct',loc:'PCT-02'},
       {id:'rong',desc:'RONG MUEANG SWEEP',   th:'ตรวจแขวงรองเมือง',                w:2,type:'zone',zone:'แขวงรองเมือง'},
     ]},
-    {id:'ph6',name:'PH.6 // STABILIZE',    cls:'pb-ph6',startH:2, endH:8, nextDay:true, tasks:[
+    {id:'ph6',name:'PH.6 // STABILIZE',    cls:'pb-ph6',startH:2, endH:8, nextDay:true,tasks:[
       {id:'freq',desc:'REPORT FREQ ≥1/HR',     th:'รายงาน ≥1 ครั้ง/ชั่วโมง',      w:3,type:'freq'},
       {id:'p02', desc:'PCT-02 ±400M (02–05)',  th:'ตรวจ PCT-02 ช่วง 02.00–05.00น.',w:2,type:'pct',loc:'PCT-02',subEndH:5},
       {id:'rong',desc:'RONG MUEANG SWEEP',     th:'ตรวจแขวงรองเมือง',              w:2,type:'zone',zone:'แขวงรองเมือง'},
@@ -630,21 +701,53 @@
   ];
 
   const ICP_TASKS=[
-    {id:'freq', desc:'FREQ ≥1/HR (16–24)',             th:'รายงาน ≥1 ครั้ง/ชม. (16.00–24.00น.)',          w:3,type:'freq',startH:16,endH:24},
-    {id:'uthen',desc:'UTHEN CAMPUS CHECK (AFTER 21:00)',th:'ตรวจ มทร.อุเทนถวาย หลัง 21.00น.',             w:3,type:'pct',loc:'UTHEN',subStartH:21},
+    {id:'freq', desc:'FREQ ≥1/HR (16–24)',              th:'รายงาน ≥1 ครั้ง/ชม. (16.00–24.00น.)',          w:3,type:'freq',startH:16,endH:24},
+    {id:'uthen',desc:'UTHEN CAMPUS CHECK (AFTER 21:00)', th:'ตรวจ มทร.อุเทนถวาย หลัง 21.00น.',             w:3,type:'pct',loc:'UTHEN',subStartH:21},
+    {id:'itpc', desc:'PATHUMWAN INSTITUTE CHECK',        th:'ตรวจ สถาบันเทคโนโลยีปทุมวัน',                 w:2,type:'pct',loc:'ITPC'},
     {id:'rong', desc:'RONG MUEANG SHOW OF FORCE (22+)', th:'Show of Force แขวงรองเมือง หลัง 22.00น.',     w:2,type:'zone',zone:'แขวงรองเมือง',subStartH:22},
-    {id:'man4', desc:'SQUAD ≥4 OFFICERS ON-SITE',       th:'กำลังพล ≥4 นาย ปฏิบัติในพื้นที่',             w:2,type:'manual'},
   ];
+
+  // ── Officer reference table (ไม่ได้ใช้ใน logic — ดูเท่านั้น)
+  // ระบบใช้ buildPhaseOfficerMap() auto-detect จาก report แรกแทน
+  // รองรับการสลับเวร/ทดแทนโดยอัตโนมัติ ไม่ต้องแก้ที่นี่
+  const CREW_PHASE_OFFICERS={
+    1:{
+      ph1:['ณัฐวุฒิ เชื้อ','ชนม์ชนันทร์'],  // ณัฐวุฒิ เชื้อทอง, ชนม์ชนันทร์ จงรักษ์
+      ph2:['ศุภชัย','ชาติสิริ'],             // ศุภชัย น้อมเพชร, ชาติสิริ แสนกลาง
+      ph3:['พงศ์ภัค','พานุ'],                // พงศ์ภัค ช่อเกตุ, พานุ ผิวทน
+      ph4:['รหัท','จุลจักร'],               // รหัท ตู้ทอง, จุลจักร มูลเพชร
+      ph5:['อัชรอฟ'],                       // Flex
+      ph6:['สมัคร'],                        // 2-0: สมัคร พลอยงาม
+    },
+    2:{
+      ph1:['ศิวะกร จงกล','นที'],             // ศิวะกร จงกลศรี, นที รัตนสมบูรณ์
+      ph2:['ธวานนท์','ภูริณัฐ'],              // ธวานนท์ เจริญยศ, ภูริณัฐ ศรีศักดา
+      ph3:['ธนวัฒน์','จักรินทร์'],            // ธนวัฒน์ ประวิชัย, จักรินทร์ บุญสูง
+      ph4:['ปิยณัฐ','ชคัทพล'],               // ปิยณัฐ ชาญชำนิ, ชคัทพล โชคบัณฑิต
+      ph5:['อนันดา'],                        // Flex: อนันดา เพ็ชร์อินทร์
+      ph6:['สมชาย ผม'],                     // 2-0: สมชาย ผมงาม
+    },
+    3:{
+      ph1:['เฉลิมพร ฤทธิ์','ศิวะกร เหมรัษ'], // เฉลิมพร ฤทธิ์บัว, ศิวะกร เหมรัษดานนท์
+      ph2:['สุทัศน์','อภิสิทธิ์'],             // สุทัศน์ เครือแก้ว, อภิสิทธิ์ เทพสกุล
+      ph3:['ฐิติพงศ์','ยุทธพงษ์'],             // ฐิติพงศ์ นาเมืองรักษ์, ยุทธพงษ์ พิมพ์ชัยศรี
+      ph4:['ธีรพล นาราช','ณัฐวุฒิ แก้วอิน'],  // ธีรพล นาราช, ณัฐวุฒิ แก้วอินทร์
+      ph5:['อาทิตย์'],                       // สแปร์: อาทิตย์ จิตรดำหริ
+      // ph6: ว่าง — 2-0=เฉลิมพรซ้ำกับ ph1 → fallback time window
+    },
+  };
 
   function hav(a,b,c,d){
     const R=6371000,r=x=>x*Math.PI/180,
       dA=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;
     return R*2*Math.atan2(Math.sqrt(dA),Math.sqrt(1-dA));
   }
-  function bkkH(ts){const d=new Date(new Date(ts).getTime()+7*3600000);return{h:d.getHours(),date:d.toISOString().slice(0,10)};}
-  // shiftDate: report ก่อน 08:00 นับเป็นเวรวันก่อนหน้า
-  function shiftDateOf(ts){const{h,date}=bkkH(ts);if(h<8){const d=new Date(date+'T00:00:00+07:00');d.setDate(d.getDate()-1);return d.toISOString().slice(0,10);}return date;}
-  function addDays(dateStr,n){const d=new Date(dateStr+'T00:00:00+07:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+  function bkkH(ts){const d=new Date(new Date(ts).getTime()+7*3600000);return{h:d.getUTCHours(),date:d.toISOString().slice(0,10)};}
+  // shiftDate: report ก่อน 08:00 นับเป็นเวรวันก่อนหน้า (FIXED: UTC arithmetic ป้องกัน timezone bug)
+  function shiftDateOf(ts){const{h,date}=bkkH(ts);if(h<8){const p=date.split('-');const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}return date;}
+  function addDays(dateStr,n){const p=dateStr.split('-');const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+  // ตัด suffix "ผบ.หมู่ (ป.)สน.ปทุมวัน" ที่ Firebase บางครั้งเพิ่มมา → ชื่อสั้น consistent
+  function normalizeOfficerName(n){return(n||'').replace(/\s*ผบ\.หมู่.*$/,'').trim();}
   function normZone(raw){
     if(!raw)return'';const s=raw.toLowerCase();
     for(const{zone,kw}of ZONE_MAP)if(kw.some(k=>s.includes(k)))return zone;
@@ -656,22 +759,70 @@
     if(ssH!==undefined&&h<ssH)return false;
     if(seH!==undefined&&h>=seH)return false;
     if(p.lat&&p.lng&&p.lat!==0&&p.lng!==0&&hav(p.lat,p.lng,loc.lat,loc.lng)<=loc.r)return true;
+    // PCT-02: GPS only — no zone fallback
+    if(locId==='PCT-02')return false;
     const nz=normZone(p.zone);
-    if(locId==='PCT-02')return nz==='แขวงรองเมือง'||nz==='มทร.อุเทนถวาย';
     if(locId==='PCT-01')return nz==='PCT-01 สกายวอล์ค';
     if(locId==='UTHEN') return nz==='มทร.อุเทนถวาย';
+    if(locId==='ITPC')  return nz==='สถาบันเทคโนโลยีปทุมวัน';
     return false;
   }
   function inZone(p,zone,ssH,seH){
     const{h}=bkkH(p.ts);
     if(ssH!==undefined&&h<ssH)return false;
     if(seH!==undefined&&h>=seH)return false;
+    // Direct keyword match ต่อ target zone — รองรับ multi-zone (เช่น MBK ตรง mall+ทอง)
+    const s=(p.zone||'').toLowerCase();
+    const entry=ZONE_MAP.find(e=>e.zone===zone);
+    if(entry)return entry.kw.some(k=>s.includes(k));
     return normZone(p.zone)===zone;
   }
 
-  function evalPhase(phase,reports){
+  // Auto-detect: สแกน report แรกในแต่ละเฟส → ระบุเจ้าหน้าที่เจ้าของเฟสนั้น
+  // แบบ B: กรอง off-duty unit ออก โดยใช้ CREW_PHASE_OFFICERS[patrolUnit] + normalizeOfficerName
+  function buildPhaseOfficerMap(reports, shiftDate){
+    const patrolUnit=shiftDate?getCrewForDate(shiftDate).patrolCrew:null;
+    const unitKW=patrolUnit&&CREW_PHASE_OFFICERS[patrolUnit]
+      ?Object.values(CREW_PHASE_OFFICERS[patrolUnit]).flat():null;
+    const isAllowed=n=>{
+      if(!unitKW)return true; // ไม่มีข้อมูลวงรอบ → ไม่กรอง
+      const norm=normalizeOfficerName(n).toLowerCase();
+      return unitKW.some(k=>norm.includes(k.toLowerCase()));
+    };
+    const sorted=[...reports].sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+    const claimed=new Set();
+    const map={};
+    for(const ph of PHASES){
+      const{startH,endH}=ph;
+      const inWin=sorted.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
+      map[ph.id]=new Set();
+      for(const p of inWin){
+        const main=normalizeOfficerName(p.officer);
+        const partner=normalizeOfficerName(p.partner);
+        if(main&&!claimed.has(main)&&isAllowed(main)){
+          map[ph.id].add(main);claimed.add(main);
+          if(partner&&partner!=='ไม่ระบุ'&&!claimed.has(partner)){map[ph.id].add(partner);claimed.add(partner);}
+          break; // หยุดที่คู่แรกของ unit ที่ยังไม่ถูก claim
+        }
+      }
+    }
+    return map;
+  }
+
+  function evalPhase(phase,reports,phaseOfficerMap){
     const{startH,endH}=phase;
-    const phR=reports.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
+    const officers=phaseOfficerMap?[...(phaseOfficerMap[phase.id]||[])]:[];
+    let phR;
+    if(officers.length){
+      // Officer-based: report ของใคร → ของเฟสนั้น (ไม่ขึ้นกับเวลา)
+      phR=reports.filter(p=>{
+        const n=((p.officer||'')+' '+(p.partner||'')).toLowerCase();
+        return officers.some(k=>k&&n.toLowerCase().includes(k.toLowerCase()));
+      });
+    }else{
+      // Fallback: time window (เฟสที่ยังไม่มีรายงาน หรือ auto-detect ยังหาไม่เจอ)
+      phR=reports.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
+    }
     const results=[];
     for(const t of phase.tasks){
       let pass=false,detail='';
@@ -799,17 +950,19 @@
       // Single shift: แสดง Ph.1–6 ตามลำดับ — Ph.5/6 ใช้วันที่จริง (calendar date ถัดไป)
       const shiftReports=byDate[shiftDate]||[];
       const nextDateStr=addDays(shiftDate,1);
+      const oMap=buildPhaseOfficerMap(shiftReports,shiftDate);
       phases.forEach(ph=>{
         const dateLbl=ph.nextDay?nextDateStr:shiftDate;
-        rows.push({date:dateLbl,ph,ev:evalPhase(ph,shiftReports)});
+        rows.push({date:dateLbl,ph,ev:evalPhase(ph,shiftReports,oMap)});
       });
     } else {
       // Range mode: วันละ 6 เฟส — Ph.5/6 แสดงวันถัดไป
       Object.keys(byDate).sort().forEach(date=>{
         const nextDateStr=addDays(date,1);
+        const oMap=buildPhaseOfficerMap(byDate[date],date);
         phases.forEach(ph=>{
           const dateLbl=ph.nextDay?nextDateStr:date;
-          rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date])});
+          rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date],oMap)});
         });
       });
     }
@@ -824,7 +977,36 @@
     re.textContent=rate+'%';re.style.color=rate>=80?'var(--green)':rate>=60?'var(--yellow)':'var(--red)';
     document.getElementById('p-reports').textContent=totalR;
     if(!rows.length){document.getElementById('p-table-wrap').innerHTML='<div class="sys-msg">NO MISSION DATA IN SELECTED RANGE</div>';return;}
-    document.getElementById('p-table-wrap').innerHTML=rows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+
+    // Today single-mode: ซ่อน phase ที่ PASS แล้วและ time window ปิดแล้ว
+    const todayBKKx=new Date(new Date().getTime()+7*3600000);
+    const isTodaySingle=mode==='single'&&shiftDate===todayBKKx.toISOString().slice(0,10);
+    const curHx=todayBKKx.getUTCHours();
+    const phaseEnded=r=>{
+      if(r.ph.nextDay)return false; // Ph.5/6 อยู่ตอนดึกของวันถัดไป — ยังไม่นับ
+      return curHx>=r.ph.endH;
+    };
+    let tableHtml;
+    if(isTodaySingle){
+      const doneRows=rows.filter(r=>r.ev.passed&&phaseEnded(r));
+      const activeRows=rows.filter(r=>!(r.ev.passed&&phaseEnded(r)));
+      const activeHtml=activeRows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+      if(doneRows.length){
+        const doneHtml=doneRows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+        tableHtml=activeHtml+
+          `<div style="margin-top:10px;">
+            <button id="p-done-toggle" onclick="(function(){var e=document.getElementById('p-done-wrap'),b=document.getElementById('p-done-toggle');if(e.style.display==='none'){e.style.display='block';b.textContent='▲ HIDE COMPLETED [${doneRows.length}]';}else{e.style.display='none';b.textContent='▼ SHOW COMPLETED [${doneRows.length}]';}})()" style="background:none;border:1px solid rgba(57,255,20,.3);color:var(--green);padding:6px 16px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:.1em;border-radius:2px;">
+              ▼ SHOW COMPLETED [${doneRows.length}]
+            </button>
+            <div id="p-done-wrap" style="display:none;margin-top:8px;">${doneHtml}</div>
+          </div>`;
+      }else{
+        tableHtml=activeHtml||'<div class="sys-msg">ALL ACTIVE MISSIONS DISPLAYED</div>';
+      }
+    }else{
+      tableHtml=rows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+    }
+    document.getElementById('p-table-wrap').innerHTML=tableHtml;
   }
 
   function analyzeICP(){
@@ -837,7 +1019,7 @@
     const byDate={};
     filtered.forEach(p=>{const d=bkkH(p.ts).date;(byDate[d]=byDate[d]||[]).push(p);});
     const rows=[];
-    Object.keys(byDate).sort().forEach(date=>{rows.push({date,ev:evalICP(byDate[date])});});
+    Object.keys(byDate).sort().reverse().forEach(date=>{rows.push({date,ev:evalICP(byDate[date])});});
     const pass=rows.filter(r=>r.ev.passed).length;
     const rate=rows.length?Math.round(pass/rows.length*100):0;
     const totalR=rows.reduce((a,r)=>a+r.ev.n,0);
@@ -856,7 +1038,21 @@
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
     document.getElementById('tab-'+t).classList.add('active');
     btn.classList.add('active');
+    localStorage.setItem('ptw_active_tab',t);
   }
+  // restore active tab หลัง reload
+  (function restoreTab(){
+    const t=localStorage.getItem('ptw_active_tab');
+    if(!t)return;
+    const pane=document.getElementById('tab-'+t);
+    const btn=document.querySelector(`.tab-btn[onclick*="'${t}'"]`);
+    if(pane&&btn){
+      document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      pane.classList.add('active');
+      btn.classList.add('active');
+    }
+  })();
 
   // ── CREW ROTATION ──
   const SEASON_START=new Date('2026-05-04T00:00:00+07:00'); // 4 May 2026 BKK explicit
@@ -864,9 +1060,15 @@
   (function initDates(){
     const bkk=new Date(new Date().getTime()+7*3600000);
     const todayStr=bkk.toISOString().slice(0,10);
-    document.getElementById('b-date').value=todayStr;
-    document.getElementById('p-shift-date').value=todayStr;
+    const yd=new Date(bkk.getTime()-86400000);
+    const yestStr=yd.toISOString().slice(0,10);
+    // shift date = วันนี้ถ้าหลัง 08:00, เมื่อวานถ้าก่อน 08:00 (ยังอยู่ในเวรวันก่อน)
+    const shiftDefault=bkk.getUTCHours()>=8?todayStr:yestStr;
+    document.getElementById('b-date').value=shiftDefault;
+    document.getElementById('p-shift-date').value=shiftDefault;
     document.getElementById('p-end').value=todayStr;
+    document.getElementById('i-start').value=todayStr;
+    document.getElementById('i-end').value=todayStr;
     // Monday of current week
     const dow=bkk.getUTCDay(); // 0=Sun
     const daysToMon=dow===0?6:dow-1;
@@ -913,7 +1115,8 @@
       </div>`;
 
     // Phase cards
-    const phaseEvals=PHASES.map(ph=>({ph,ev:evalPhase(ph,dayR)}));
+    const oMap=buildPhaseOfficerMap(dayR,date);
+    const phaseEvals=PHASES.map(ph=>({ph,ev:evalPhase(ph,dayR,oMap)}));
     const todayBKK=new Date(new Date().getTime()+7*3600000);
     const isToday=date===todayBKK.toISOString().slice(0,10);
     const curH=todayBKK.getUTCHours();
@@ -936,13 +1139,20 @@
     }).join('');
     document.getElementById('b-phase-grid').innerHTML=cards;
 
-    // Daily score
+    // Daily score — binary count (เหมือน Patrol tab): phase ผ่าน/ทั้งหมดที่มีข้อมูล
     const valid=phaseEvals.filter(({ev})=>ev.n>0);
-    const overallPct=valid.length?Math.round(valid.reduce((a,{ev})=>a+ev.pct,0)/valid.length):0;
     const overallPass=valid.filter(({ev})=>ev.passed).length;
+    const overallPct=valid.length?Math.round(overallPass/valid.length*100):0;
 
-    // LINE notification — trigger เมื่อผ่านเกณฑ์ 80%
-    maybeSendComplianceAlert(date, crew?.patrolCrew||'?', overallPct, overallPass, valid.length);
+    // ── LINE: per-phase alert — ปิดแล้ว ให้ GAS จัดการแทน ──
+
+    // ── LINE: สรุปประจำวัน (6 เฟส) — หลังเวรปิด (nextDate 08:00) มีข้อมูลอย่างน้อย 1 เฟส ──
+    const nowTs=new Date().getTime();
+    const shiftCloseTs=new Date(nextDate+'T08:00:00+07:00').getTime();
+    if(nowTs>=shiftCloseTs&&valid.length>0){
+      const phaseDetails=phaseEvals.map(({ph,ev})=>({id:ph.id,name:ph.name,pct:ev.pct,passed:ev.passed,n:ev.n}));
+      maybeSendComplianceAlert(date,crew?.patrolCrew||'?',overallPct,overallPass,valid.length,phaseDetails);
+    }
 
     const sc=overallPct>=80?'var(--green)':overallPct>=60?'var(--yellow)':'var(--red)';
     const dsEl=document.getElementById('b-daily-score');
@@ -1007,10 +1217,7 @@
     const wStart=document.getElementById('w-start').value;
     if(!allPatrols.length)return;
     const days=[];
-    for(let i=0;i<7;i++){
-      const d=new Date(new Date(wStart+'T00:00:00+07:00').getTime()+i*86400000);
-      days.push(d.toISOString().slice(0,10));
-    }
+    for(let i=0;i<7;i++){days.push(addDays(wStart,i));}
     const matrix=[];
     const dayTotals=[];
     days.forEach(date=>{
@@ -1018,7 +1225,8 @@
       const sTs=new Date(date+'T08:00:00+07:00').getTime();
       const eTs=new Date(addDays(date,1)+'T07:59:59+07:00').getTime();
       const dayR=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=sTs&&new Date(p.ts).getTime()<=eTs);
-      const phRow=PHASES.map(ph=>evalPhase(ph,dayR));
+      const oMap=buildPhaseOfficerMap(dayR,date);
+      const phRow=PHASES.map(ph=>evalPhase(ph,dayR,oMap));
       matrix.push(phRow);
       const vld=phRow.filter(ev=>ev.n>0);
       dayTotals.push(vld.length?Math.round(vld.reduce((a,ev)=>a+ev.pct,0)/vld.length):-1);
@@ -1077,12 +1285,12 @@
       const wStart=new Date(wMs+7*3600000).toISOString().slice(0,10); // +7h → BKK date
       const wEnd=new Date(wMs+6*86400000+7*3600000).toISOString().slice(0,10);
       const crew=getCrewForDate(wStart);
-      // ขยาย +8h เพื่อจับ Ph.5/Ph.6 เช้าวันสุดท้ายของสัปดาห์
-      const wR=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=wMs&&new Date(p.ts).getTime()<wMs+7*86400000+8*3600000);
+      // Filter ด้วย shiftDate (ไม่ใช่ timestamp) → ไม่รวม overnight ของ shift ก่อนหน้า
       const byDate={};
-      wR.forEach(p=>{const d=shiftDateOf(p.ts);(byDate[d]=byDate[d]||[]).push(p);});
+      allPatrols.filter(p=>p.ts).forEach(p=>{const d=shiftDateOf(p.ts);if(d>=wStart&&d<=wEnd)(byDate[d]=byDate[d]||[]).push(p);});
+      const wR=Object.values(byDate).flat();
       const phaseScores=PHASES.map(ph=>{
-        const devs=Object.values(byDate).map(dr=>evalPhase(ph,dr)).filter(ev=>ev.n>0);
+        const devs=Object.entries(byDate).map(([d,dr])=>evalPhase(ph,dr,buildPhaseOfficerMap(dr,d))).filter(ev=>ev.n>0);
         return devs.length?Math.round(devs.reduce((a,ev)=>a+ev.pct,0)/devs.length):-1;
       });
       const vPh=phaseScores.filter(v=>v>=0);
@@ -1128,31 +1336,13 @@
       const col=avg>=80?'var(--green)':avg>=60?'var(--yellow)':'var(--red)';
       html+=`<div class="pw-row">
         <div class="pw-phase" style="color:${col}">${ph.name.split('//')[0].trim()}</div>
-        <div class="pw-bar-outer"><div class="pw-bar-inner" style="width:${avg}%;background:${col};box-shadow:0 0 6px ${col}"></div></div>
-        <div class="pw-pct" style="color:${col}">${avg}%</div>
+        <div class="pw-bar-wrap"><div class="pw-bar" style="width:${avg}%;background:${col}"></div></div>
+        <div style="font-size:.62rem;color:${col};min-width:32px;text-align:right">${avg}%</div>
       </div>`;
     });
     html+=`</div>`;
     el.innerHTML=html;
   }
-
-  function loadData(){
-    document.getElementById('last-sync').textContent='SYNCING...';
-    db.ref('sn_pathumwan/patrols').once('value',snap=>{
-      allPatrols=Object.values(snap.val()||{});
-      const now=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-      document.getElementById('last-sync').textContent='LAST SYNC '+now;
-      analyzePatrol();analyzeICP();
-      analyzeDailyBrief();analyzeWeeklyReport();analyzeSeasonTracker();
-    },err=>{
-      ['p-table-wrap','i-table-wrap','s-content'].forEach(id=>{
-        document.getElementById(id).innerHTML=`<div class="err-box">⚠ FIREBASE CONNECTION ERROR: ${err.message}</div>`;
-      });
-      document.getElementById('last-sync').textContent='CONNECTION FAILED';
-    });
-  }
-  loadData();
-  setInterval(loadData, 5*60*1000); // auto-refresh ทุก 5 นาที
   </script>
 </body>
 </html>
