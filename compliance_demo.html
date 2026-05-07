@@ -978,34 +978,8 @@
     document.getElementById('p-reports').textContent=totalR;
     if(!rows.length){document.getElementById('p-table-wrap').innerHTML='<div class="sys-msg">NO MISSION DATA IN SELECTED RANGE</div>';return;}
 
-    // Today single-mode: ซ่อน phase ที่ PASS แล้วและ time window ปิดแล้ว
-    const todayBKKx=new Date(new Date().getTime()+7*3600000);
-    const isTodaySingle=mode==='single'&&shiftDate===todayBKKx.toISOString().slice(0,10);
-    const curHx=todayBKKx.getUTCHours();
-    const phaseEnded=r=>{
-      if(r.ph.nextDay)return false; // Ph.5/6 อยู่ตอนดึกของวันถัดไป — ยังไม่นับ
-      return curHx>=r.ph.endH;
-    };
-    let tableHtml;
-    if(isTodaySingle){
-      const doneRows=rows.filter(r=>r.ev.passed&&phaseEnded(r));
-      const activeRows=rows.filter(r=>!(r.ev.passed&&phaseEnded(r)));
-      const activeHtml=activeRows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
-      if(doneRows.length){
-        const doneHtml=doneRows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
-        tableHtml=activeHtml+
-          `<div style="margin-top:10px;">
-            <button id="p-done-toggle" onclick="(function(){var e=document.getElementById('p-done-wrap'),b=document.getElementById('p-done-toggle');if(e.style.display==='none'){e.style.display='block';b.textContent='▲ HIDE COMPLETED [${doneRows.length}]';}else{e.style.display='none';b.textContent='▼ SHOW COMPLETED [${doneRows.length}]';}})()" style="background:none;border:1px solid rgba(57,255,20,.3);color:var(--green);padding:6px 16px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:.1em;border-radius:2px;">
-              ▼ SHOW COMPLETED [${doneRows.length}]
-            </button>
-            <div id="p-done-wrap" style="display:none;margin-top:8px;">${doneHtml}</div>
-          </div>`;
-      }else{
-        tableHtml=activeHtml||'<div class="sys-msg">ALL ACTIVE MISSIONS DISPLAYED</div>';
-      }
-    }else{
-      tableHtml=rows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
-    }
+    // แสดง Mission Log เรียงตามเฟสปกติ — ทุกวัน (รวมวันนี้)
+    const tableHtml=rows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
     document.getElementById('p-table-wrap').innerHTML=tableHtml;
   }
 
