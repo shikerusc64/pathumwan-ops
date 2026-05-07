@@ -58,21 +58,19 @@ export default async function handler(req, res) {
   const sig     = crypto.createHash('sha1').update(sigStr).digest('hex');
   result.steps.push({ step: 'signature', status: 'OK', sigStr: sigStr.replace(CLD_SECRET, '[SECRET]') });
 
-  // Step 4: Upload
+  // Step 4: Upload (multipart/form-data + Blob)
   try {
-    const b64  = tinyJpeg.toString('base64');
-    const body = new URLSearchParams({
-      file:       `data:image/jpeg;base64,${b64}`,
-      public_id:  pubId,
-      folder,
-      timestamp:  String(ts),
-      api_key:    CLD_KEY,
-      signature:  sig,
-    });
+    const form = new FormData();
+    form.append('file',       new Blob([tinyJpeg], { type: 'image/jpeg' }), 'test.jpg');
+    form.append('public_id',  pubId);
+    form.append('folder',     folder);
+    form.append('timestamp',  String(ts));
+    form.append('api_key',    CLD_KEY);
+    form.append('signature',  sig);
+
     const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body:    body.toString(),
+      method: 'POST',
+      body:   form,
     });
     const httpStatus = r.status;
     const rawText = await r.text();
