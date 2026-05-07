@@ -130,21 +130,35 @@ async function saveFirebase(p) {
 
 // ── Image pipeline ───────────────────────────────────────────────────────────
 async function handleImage(ev, userId) {
+  const messageId = ev.message?.id;
+  if (!messageId) return;
+
+  // ดาวน์โหลดทันที — LINE ลบ content หลัง event ผ่านไปไม่นาน
+  const imgBuf = await downloadLineImage(messageId);
+  if (!imgBuf) { console.error(`[IMG] immediate LINE download failed msgId=${messageId}`); return; }
+  console.log(`[IMG] immediate download OK msgId=${messageId} size=${imgBuf.length}`);
+
   const rec = await findRecentRecord(userId);
-  if (!rec) {
-    // ภาพมาก่อน text (forward) — เก็บ messageId รอจับคู่ เงียบๆ ไม่ reply
-    await savePendingImage(userId, ev.message.id);
-    return;
+  if (rec) {
+    // ภาพมาหลัง text — process + overlay ทันที
+    const processed = await processImage(imgBuf, rec);
+    const url = await uploadCloudinary(processed, `patrol_${rec.id}`);
+    if (url) await updatePatrolImage(rec.id, url);
+  } else {
+    // ภาพมาก่อน text — upload raw ไป Cloudinary pending แล้วเก็บ URL
+    const ts    = Date.now();
+    const penId = `pending_${userId.slice(-8)}_${ts}`;
+    const url   = await uploadCloudinary(imgBuf, penId, 'sn_pathumwan_pending');
+    if (url) await savePendingUrl(userId, url, ts);
+    console.log(`[IMG] saved pending CLD url=${url}`);
   }
-  // ภาพมาหลัง text — process ทันที
-  await processAndSaveImage(ev.message.id, rec.id, rec);
 }
 
-async function savePendingImage(userId, messageId) {
+async function savePendingUrl(userId, url, ts) {
   if (!FIREBASE_DB_SECRET || !userId) return;
-  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${userId}/${messageId}.json?auth=${FIREBASE_DB_SECRET}`, {
+  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${userId}/${ts}.json?auth=${FIREBASE_DB_SECRET}`, {
     method: 'PUT', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ ts: new Date().toISOString() })
+    body: JSON.stringify({ url, ts })
   });
 }
 
@@ -154,16 +168,27 @@ async function linkPendingImages(record) {
     const r = await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${record.userId}.json?auth=${FIREBASE_DB_SECRET}`);
     const pending = await r.json();
     if (!pending || typeof pending !== 'object') return 0;
-    const cutoff = Date.now() - 120000; // ภายใน 2 นาที
-    const msgIds = Object.entries(pending)
-      .filter(([, v]) => new Date(v.ts).getTime() > cutoff)
-      .map(([id]) => id);
-    console.log('linkPendingImages:', msgIds.length, 'pending for', record.userId);
-    if (!msgIds.length) return 0;
-    // process ทุกภาพ
+    const cutoff = Date.now() - 300000; // ภายใน 5 นาที
+    const items  = Object.values(pending)
+      .filter(v => v?.url && v.ts > cutoff)
+      .sort((a, b) => a.ts - b.ts);
+    console.log(`linkPendingImages: ${items.length} pending for ${record.userId}`);
+    if (!items.length) return 0;
     let count = 0;
-    for (const msgId of msgIds) {
-      await processAndSaveImage(msgId, record.id, record, count);
+    for (const item of items) {
+      // ดาวน์โหลดจาก Cloudinary pending URL แล้วใส่ overlay
+      const imgBuf   = await fetchImageFromUrl(item.url);
+      if (!imgBuf) { console.error(`[LINK] fetch failed url=${item.url}`); continue; }
+      const processed = await processImage(imgBuf, record);
+      const suffix    = count > 0 ? `_${count}` : '';
+      const url       = await uploadCloudinary(processed, `patrol_${record.id}${suffix}`);
+      if (!url) continue;
+      if (count === 0) await updatePatrolImage(record.id, url);
+      else {
+        await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${record.id}/imageUrls/${count}.json?auth=${FIREBASE_DB_SECRET}`, {
+          method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(url)
+        });
+      }
       count++;
     }
     // ลบ pending ทั้งหมดของ userId นี้
@@ -252,14 +277,21 @@ function escXml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-async function uploadCloudinary(buf, publicId) {
+async function fetchImageFromUrl(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) { console.error(`[fetchUrl] ${r.status} for ${url}`); return null; }
+    return Buffer.from(await r.arrayBuffer());
+  } catch(e) { console.error('[fetchUrl] exception:', String(e)); return null; }
+}
+
+async function uploadCloudinary(buf, publicId, folder = 'sn_pathumwan') {
   if (!CLD_CLOUD || !CLD_KEY || !CLD_SECRET) {
     console.error('CLD env missing:', { cloud: !!CLD_CLOUD, key: !!CLD_KEY, secret: !!CLD_SECRET });
     return null;
   }
   try {
     const ts     = Math.round(Date.now() / 1000);
-    const folder = 'sn_pathumwan';
     const sigStr = `folder=${folder}&public_id=${publicId}&timestamp=${ts}${CLD_SECRET}`;
     const sig    = crypto.createHash('sha1').update(sigStr).digest('hex');
     const b64    = Buffer.isBuffer(buf) ? buf.toString('base64') : Buffer.from(buf).toString('base64');
