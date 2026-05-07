@@ -57,9 +57,12 @@ export default async function handler(req, res) {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body:    body.toString(),
     });
-    const d = await r.json();
+    const httpStatus = r.status;
+    const rawText = await r.text();
+    let d;
+    try { d = JSON.parse(rawText); } catch(_) { d = { error: { message: rawText } }; }
     if (d.error) {
-      result.steps.push({ step: 'upload', status: 'FAIL', error: d.error.message });
+      result.steps.push({ step: 'upload', status: 'FAIL', httpStatus, error: d.error.message, raw: rawText.slice(0,500) });
     } else {
       result.steps.push({ step: 'upload', status: 'OK', url: d.secure_url, public_id: d.public_id });
       result.success = true;
