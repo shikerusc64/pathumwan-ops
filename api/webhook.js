@@ -249,20 +249,17 @@ async function uploadCloudinary(buf, publicId) {
     const folder = 'sn_pathumwan';
     const sigStr = `folder=${folder}&public_id=${publicId}&timestamp=${ts}${CLD_SECRET}`;
     const sig    = crypto.createHash('sha1').update(sigStr).digest('hex');
-    // ใช้ base64 data URI — เสถียรกว่า FormData ใน Node.js serverless
-    const b64  = Buffer.isBuffer(buf) ? buf.toString('base64') : Buffer.from(buf).toString('base64');
-    const body = new URLSearchParams({
-      file:       `data:image/jpeg;base64,${b64}`,
-      public_id:  publicId,
-      folder,
-      timestamp:  String(ts),
-      api_key:    CLD_KEY,
-      signature:  sig,
-    });
+    const b64    = Buffer.isBuffer(buf) ? buf.toString('base64') : Buffer.from(buf).toString('base64');
+    const form   = new FormData();
+    form.append('file',       `data:image/jpeg;base64,${b64}`);
+    form.append('public_id',  publicId);
+    form.append('folder',     folder);
+    form.append('timestamp',  String(ts));
+    form.append('api_key',    CLD_KEY);
+    form.append('signature',  sig);
     const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body:    body.toString(),
+      method: 'POST',
+      body:   form,
     });
     const d = await r.json();
     if (d.error) { console.error('Cloudinary error:', d.error.message); return null; }
