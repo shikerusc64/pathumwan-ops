@@ -1,12 +1,51 @@
-# Sensitive credentials — ห้าม push ขึ้น GitHub
+# ════════════════════════════════════════════════════════════════
+# .gitignore — Pathumwan Ops repo
+# ปรับล่าสุด: 7 พ.ค. 2569 (แยก public deploy vs ภายใน สน.)
+# ════════════════════════════════════════════════════════════════
+
+# ── 1. Sensitive credentials — ห้าม push ขึ้น GitHub ────────────
 firebase_key.json
+*.key
+*.pem
+*-credentials.json
 
-# Generated output files
+# ── 2. ภายใน สน. เท่านั้น (ห้าม push) ─────────────────────────────
+01_SOP/
+02_Presentation/
+03_ตารางเวร/
+05_ข้อมูล_C3I/
+06_สื่อ/
+09_Maintenance/
+Pathumwan Detention Pilot/
+
+# ── 3. ข้อมูล raw / ไฟล์ขนาดใหญ่ ───────────────────────────────
+*.xls
+*.xlsx
+*.kml
+*.pdf
+pathumwan-ops-default-rtdb-patrols-export.json
+C3I_รวม_*.xlsx
+
+# ── 4. Skill files (ภายใน Claude) ─────────────────────────────
+*.skill
+
+# ── 5. Generated output / build artifacts ─────────────────────
 04_Dashboard/js_constants_output.txt
+__pycache__/
+*.pyc
+*.pyo
 
-# Test files
+# ── 6. Test / temp files ──────────────────────────────────────
 compliance_test_*.html
+compliance_demo.html
+*.tmp
+*.bak
+*~
 
-# OS files
+# ── 7. OS / editor ────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
