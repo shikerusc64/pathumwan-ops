@@ -58,10 +58,10 @@ export default async function handler(req, res) {
   const sig     = crypto.createHash('sha1').update(sigStr).digest('hex');
   result.steps.push({ step: 'signature', status: 'OK', sigStr: sigStr.replace(CLD_SECRET, '[SECRET]') });
 
-  // Step 4: Upload (multipart/form-data + Blob)
+  // Step 4: Upload (URL-based — ตัดปัญหา file encoding)
   try {
     const form = new FormData();
-    form.append('file',       new Blob([tinyJpeg], { type: 'image/jpeg' }), 'test.jpg');
+    form.append('file',       'https://res.cloudinary.com/demo/image/upload/sample.jpg');
     form.append('public_id',  pubId);
     form.append('folder',     folder);
     form.append('timestamp',  String(ts));
