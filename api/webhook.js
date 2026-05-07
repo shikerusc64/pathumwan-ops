@@ -175,11 +175,15 @@ async function linkPendingImages(record) {
 }
 
 async function processAndSaveImage(messageId, recordId, info, idx = 0) {
+  console.log(`[IMG] start msgId=${messageId} recordId=${recordId} idx=${idx}`);
   const imgBuf = await downloadLineImage(messageId);
-  if (!imgBuf) return;
+  if (!imgBuf) { console.error(`[IMG] downloadLineImage returned null for ${messageId}`); return; }
+  console.log(`[IMG] downloaded ${imgBuf.length} bytes`);
   const processed = await processImage(imgBuf, info);
+  console.log(`[IMG] processed ${processed?.length} bytes`);
   const suffix    = idx > 0 ? `_${idx}` : '';
   const imageUrl  = await uploadCloudinary(processed, `patrol_${recordId}${suffix}`);
+  console.log(`[IMG] uploadCloudinary result: ${imageUrl}`);
   if (!imageUrl) return;
   // เก็บเป็น imageUrl (ภาพแรก) หรือ imageUrls array
   if (idx === 0) {
@@ -262,9 +266,10 @@ async function uploadCloudinary(buf, publicId) {
       body:   form,
     });
     const d = await r.json();
-    if (d.error) { console.error('Cloudinary error:', d.error.message); return null; }
+    if (d.error) { console.error(`[CLD] error http=${r.status}:`, d.error.message); return null; }
+    console.log(`[CLD] upload OK: ${d.secure_url}`);
     return d.secure_url || null;
-  } catch(e) { console.error('uploadCloudinary exception:', e); return null; }
+  } catch(e) { console.error('[CLD] exception:', String(e)); return null; }
 }
 
 async function updatePatrolImage(recordId, imageUrl) {
