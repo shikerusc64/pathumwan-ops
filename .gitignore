@@ -41,7 +41,6 @@ __pycache__/
 
 # ── 6. Test / temp files ──────────────────────────────────────
 compliance_test_*.html
-compliance_demo.html
 *.tmp
 *.bak
 *~
