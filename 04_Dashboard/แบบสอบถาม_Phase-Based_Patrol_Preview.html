@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบสอบถาม: ประเมิน Phase-Based Patrol — สน.ปทุมวัน</title>
+  <style>
+    :root {
+      --navy:   #021531;
+      --gold:   #EC971C;
+      --white:  #FFFFFF;
+      --light:  #EBF0F8;
+      --gray:   #F5F5F5;
+      --text:   #111111;
+      --border: #CCCCCC;
+      --green:  #E2F0D9;
+      --blue:   #D5E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;
+      font-size: 16px;
+      background: var(--light);
+      color: var(--text);
+    }
+    @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap');
+
+    /* Header */
+    .header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 32px 40px;
+      text-align: center;
+    }
+    .header h1 { font-size: 26px; font-weight: 700; line-height: 1.4; }
+    .header p  { font-size: 16px; color: #BDC3C7; margin-top: 8px; }
+    .header .badge {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--navy);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    /* Notice bar */
+    .notice {
+      background: #FFF8E1;
+      border-left: 5px solid var(--gold);
+      padding: 14px 24px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .notice strong { color: var(--navy); }
+
+    /* Setup guide */
+    .setup-guide {
+      background: var(--navy);
+      color: var(--white);
+      padding: 24px 32px;
+      margin: 0;
+    }
+    .setup-guide h2 { color: var(--gold); font-size: 20px; margin-bottom: 16px; }
+    .setup-guide ol { padding-left: 20px; line-height: 2; }
+    .setup-guide a  { color: var(--gold); }
+    .setup-guide .step-note {
+      background: rgba(236,151,28,0.15);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 10px 16px;
+      margin-top: 14px;
+      font-size: 14px;
+      color: #FEF3DC;
+    }
+
+    /* Main container */
+    .container { max-width: 820px; margin: 32px auto; padding: 0 20px 60px; }
+
+    /* Section card */
+    .section-card {
+      background: var(--white);
+      border-radius: 8px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .section-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 14px 24px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .section-header span { color: var(--gold); margin-right: 8px; }
+    .section-note {
+      background: var(--gray);
+      padding: 10px 24px;
+      font-size: 14px;
+      color: #555;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-body { padding: 20px 24px; }
+
+    /* Question */
+    .question { margin-bottom: 22px; }
+    .question:last-child { margin-bottom: 0; }
+    .q-label {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .q-num {
+      background: var(--navy);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .q-required { color: #CC0000; font-size: 12px; margin-left: 4px; }
+
+    /* Multiple choice options */
+    .options { display: flex; flex-direction: column; gap: 6px; padding-left: 4px; }
+    .option {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: default;
+      transition: background 0.15s;
+    }
+    .option:hover { background: var(--light); }
+    .radio {
+      width: 16px; height: 16px;
+      border: 2px solid var(--navy);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Scale */
+    .scale-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+    }
+    .scale-label { font-size: 13px; color: #666; min-width: 80px; }
+    .scale-label.right { text-align: right; }
+    .scale-buttons { display: flex; gap: 8px; flex: 1; justify-content: center; }
+    .scale-btn {
+      width: 44px; height: 44px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--navy);
+      cursor: default;
+    }
+    .scale-btn:hover { background: var(--light); border-color: var(--navy); }
+
+    /* Paragraph text */
+    .text-area {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      resize: vertical;
+      min-height: 80px;
+      color: #aaa;
+    }
+
+    /* Divider */
+    hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+    /* Submit button (decorative) */
+    .submit-btn {
+      display: block;
+      background: var(--navy);
+      color: var(--gold);
+      text-align: center;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: not-allowed;
+      opacity: 0.7;
+      margin-top: 8px;
+    }
+    .submit-note { text-align: center; font-size: 13px; color: #888; margin-top: 8px; }
+
+    /* Week timeline */
+    .timeline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .week-chip {
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .week-chip.baseline { background: #FFE0E0; color: #990000; }
+    .week-chip.normal   { background: var(--light); color: var(--navy); }
+    .week-chip.cycle    { background: var(--gold); color: var(--navy); }
+
+    /* Timing guide */
+    .timing-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+    .timing-table th { background: var(--navy); color: var(--white); padding: 8px 12px; text-align: left; }
+    .timing-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    .timing-table tr:nth-child(even) td { background: var(--gray); }
+    .timing-table .highlight td { background: #FFF8E1; font-weight: 600; }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <h1>แบบสอบถาม: ประเมิน Phase-Based Patrol System<br>สถานีตำรวจนครบาลปทุมวัน — ฝ่ายป้องกันปราบปราม</h1>
+  <p>โครงการทดลอง 12 สัปดาห์  |  เมษายน–กรกฎาคม พ.ศ. 2569</p>
+  <div class="badge">🔒 ไม่ระบุตัวตน — Anonymous Survey</div>
+</div>
+
+<!-- ===== NOTICE ===== -->
+<div class="notice">
+  ✅ <strong>การตอบแบบสอบถามนี้ไม่ระบุตัวตน</strong> — ไม่มีการบันทึกชื่อหรืออีเมลของผู้ตอบ<br>
+  📋 กรุณาตอบตามความเป็นจริง เพื่อประโยชน์ในการพัฒนาระบบให้ดียิ่งขึ้น &nbsp;|&nbsp; ⏱ ใช้เวลาประมาณ 5–8 นาที
+</div>
+
+<!-- ===== SETUP GUIDE ===== -->
+<div class="setup-guide">
+  <h2>📌 วิธีสร้าง Google Form จาก Script (สำหรับผู้ดูแลระบบ)</h2>
+  <ol>
+    <li>เปิด <a href="https://script.google.com/" target="_blank">https://script.google.com/</a> ด้วย Google Account ของท่าน</li>
+    <li>คลิก <strong>"+ New project"</strong> → ลบโค้ดเดิม → Paste โค้ดจากไฟล์ <code>patrol_survey_setup.js</code></li>
+    <li>คลิกปุ่ม <strong>▶ Run</strong> → อนุญาต Permission ที่ Google ขอ</li>
+    <li>คลิก <strong>"Execution log"</strong> ด้านล่าง → คัดลอก URL ของฟอร์ม</li>
+    <li>แชร์ URL ให้เจ้าหน้าที่ตอบแบบสอบถามได้เลย</li>
+  </ol>
+  <div class="step-note">
+    💡 ผลตอบกลับทุกครั้งจะบันทึกลง Google Sheets อัตโนมัติ พร้อมใช้วิเคราะห์ได้ทันที<br>
+    🔒 ตั้งค่า "ไม่เก็บอีเมล" ไว้แล้ว — ผู้ตอบไม่ต้องกังวลเรื่องตัวตน
+  </div>
+</div>
+
+<!-- ===== TIMING GUIDE ===== -->
+<div class="container">
+  <div class="section-card">
+    <div class="section-header"><span>📅</span>ตารางการประเมิน 12 สัปดาห์</div>
+    <div class="section-body">
+      <table class="timing-table">
+        <thead>
+          <tr><th>ช่วงเวลา</th><th>สัปดาห์ที่</th><th>ประเภทการประเมิน</th><th>หมายเหตุ</th></tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><td>ก่อนเริ่ม</td><td>Week 0</td><td>Baseline (ฐาน)</td><td>ให้ทุกคนตอบก่อนเริ่มระบบ</td></tr>
+          <tr><td>รายสัปดาห์</td><td>Week 1–12</td><td>ติดตามรายสัปดาห์</td><td>ส่วนที่ 2–4 (ข้ามส่วนที่ 5 ได้)</td></tr>
+          <tr class="highlight"><td>สิ้นรอบ 1</td><td>Week 3</td><td>รายรอบ + เปรียบเทียบ</td><td>ตอบส่วนที่ 5 ด้วย</td></tr>
+          <tr class="highlight"><td>สิ้นรอบ 2</td><td>Week 6</td><td>รายรอบ + เปรียบเทียบ</td><td>ตอบส่วนที่ 5 ด้วย</td></tr>
+          <tr class="highlight"><td>สิ้นรอบ 3</td><td>Week 9</td><td>รายรอบ + เปรียบเทียบ</td><td>ตอบส่วนที่ 5 ด้วย</td></tr>
+          <tr style="background:#FFF8E1; font-weight:bold;"><td>สรุปผลโครงการ</td><td>Week 12</td><td>ประเมินสุดท้าย (12 สัปดาห์)</td><td>ตอบครบทุกส่วน + ข้อเสนอแนะ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 1 ===== -->
+  <div class="section-card">
+    <div class="section-header"><span>1</span>ข้อมูลพื้นฐาน</div>
+    <div class="section-note">ข้อมูลนี้ใช้เพื่อจำแนกกลุ่มเท่านั้น ไม่สามารถระบุตัวตนผู้ตอบได้</div>
+    <div class="section-body">
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q1</span>ช่วงเวลาที่ประเมิน<span class="q-required">*</span></div>
+        <div class="timeline">
+          <span class="week-chip baseline">Week 0 — Baseline</span>
+          <span class="week-chip normal">Week 1</span>
+          <span class="week-chip normal">Week 2</span>
+          <span class="week-chip cycle">Week 3 — รอบที่ 1</span>
+          <span class="week-chip normal">Week 4</span>
+          <span class="week-chip normal">Week 5</span>
+          <span class="week-chip cycle">Week 6 — รอบที่ 2</span>
+          <span class="week-chip normal">Week 7</span>
+          <span class="week-chip normal">Week 8</span>
+          <span class="week-chip cycle">Week 9 — รอบที่ 3</span>
+          <span class="week-chip normal">Week 10</span>
+          <span class="week-chip normal">Week 11</span>
+          <span class="week-chip cycle">Week 12 — สรุปผล</span>
+        </div>
+      </div>
+      <hr>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q2</span>ชุดสายตรวจที่สังกัด<span class="q-required">*</span></div>
+        <div class="options">
+          <div class="option"><div class="radio"></div>ชุดที่ 1</div>
+          <div class="option"><div class="radio"></div>ชุดที่ 2</div>
+          <div class="option"><div class="radio"></div>ชุดที่ 3</div>
+          <div class="option"><div class="radio"></div>ICP Team</div>
+          <div class="option"><div class="radio"></div>สวป. / รสวป. / ธุรการ</div>
+        </div>
+      </div>
+      <hr>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q3</span>ตำแหน่งในทีม<span class="q-required">*</span></div>
+        <div class="options">
+          <div class="option"><div class="radio"></div>สารวัตร (สวป.)</div>
+          <div class="option"><div class="radio"></div>รองสารวัตร / เบอร์ 20</div>
+          <div class="option"><div class="radio"></div>Team Leader — P1 / TL</div>
+          <div class="option"><div class="radio"></div>P5  Mobile / Flex</div>
+          <div class="option"><div class="radio"></div>Senior — P2, P3 หรือ P4</div>
+          <div class="option"><div class="radio"></div>Junior — P6, P7, P8 หรือ P9</div>
+          <div class="option"><div class="radio"></div>ICP Team</div>
+          <div class="option"><div class="radio"></div>ธุรการ / สนับสนุน</div>
+        </div>
+      </div>
+      <hr>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q4</span>ประสบการณ์ทำงานในฝ่ายป้องกันปราบปราม<span class="q-required">*</span></div>
+        <div class="options">
+          <div class="option"><div class="radio"></div>น้อยกว่า 1 ปี</div>
+          <div class="option"><div class="radio"></div>1–3 ปี</div>
+          <div class="option"><div class="radio"></div>3–5 ปี</div>
+          <div class="option"><div class="radio"></div>มากกว่า 5 ปี</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2 ===== -->
+  <div class="section-card">
+    <div class="section-header"><span>2</span>ความพึงพอใจในการปฏิบัติงาน</div>
+    <div class="section-note">กรุณาให้คะแนน 1–5 &nbsp;|&nbsp; 1 = น้อยที่สุด / ไม่เห็นด้วยเลย &nbsp;|&nbsp; 5 = มากที่สุด / เห็นด้วยอย่างยิ่ง</div>
+    <div class="section-body">
+      <!-- Scale questions -->
+      <script>
+        const s2 = [
+          ['Q5', 'บทบาทและหน้าที่ของตนเองมีความชัดเจน ไม่คลุมเครือ'],
+          ['Q6', 'ภาระงานและชั่วโมงทำงานมีความเหมาะสม ไม่เครียดหรือเหนื่อยเกินไป'],
+          ['Q7', 'วงรอบ 3 สัปดาห์ (สายตรวจ → พัก/อบรม → ขบวนเสด็จ) มีความสมดุล'],
+          ['Q8', 'การทำงานร่วมกันระหว่าง Senior และ Junior ในทีมเป็นไปได้ดี'],
+          ['Q9', 'ระบบ Overlap Zone ในช่วงเปลี่ยนเวรช่วยลดช่องว่างได้จริง'],
+          ['Q10', 'ความพึงพอใจโดยรวมต่อระบบ Phase-Based Patrol'],
+        ];
+        document.write(s2.map(([n,q],i) => `
+          <div class="question">
+            <div class="q-label"><span class="q-num">${n}</span>${q}<span class="q-required">*</span></div>
+            <div class="scale-row">
+              <span class="scale-label">น้อยที่สุด</span>
+              <div class="scale-buttons">
+                ${[1,2,3,4,5].map(v=>`<div class="scale-btn">${v}</div>`).join('')}
+              </div>
+              <span class="scale-label right">มากที่สุด</span>
+            </div>
+          </div>
+          ${i < s2.length-1 ? '<hr>' : ''}
+        `).join(''));
+      </script>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 3 ===== -->
+  <div class="section-card">
+    <div class="section-header"><span>3</span>ประสิทธิภาพการปฏิบัติงาน</div>
+    <div class="section-note">กรุณาให้คะแนน 1–5 &nbsp;|&nbsp; 1 = ไม่มีประสิทธิภาพเลย &nbsp;|&nbsp; 5 = มีประสิทธิภาพมากที่สุด</div>
+    <div class="section-body">
+      <script>
+        const s3 = [
+          ['Q11', 'การส่งต่อข้อมูลในช่วงเปลี่ยนเวร (Handover) มีความครบถ้วนและรวดเร็ว'],
+          ['Q12', 'พื้นที่จุดเสี่ยง PCT Hot Spot ได้รับการดูแลอย่างครอบคลุมในแต่ละผลัด'],
+          ['Q13', 'การสื่อสารตามสายการบังคับบัญชา (TL → สวป.) ชัดเจนและรวดเร็ว'],
+          ['Q14', 'เวลาตอบสนองต่อเหตุอยู่ในระดับที่ยอมรับได้'],
+          ['Q15', 'คู่มือและ SOP ที่ได้รับสามารถนำไปใช้ปฏิบัติได้จริงในสนาม'],
+        ];
+        document.write(s3.map(([n,q],i) => `
+          <div class="question">
+            <div class="q-label"><span class="q-num">${n}</span>${q}<span class="q-required">*</span></div>
+            <div class="scale-row">
+              <span class="scale-label">ไม่มีประสิทธิภาพ</span>
+              <div class="scale-buttons">
+                ${[1,2,3,4,5].map(v=>`<div class="scale-btn">${v}</div>`).join('')}
+              </div>
+              <span class="scale-label right">มีประสิทธิภาพมาก</span>
+            </div>
+          </div>
+          ${i < s3.length-1 ? '<hr>' : ''}
+        `).join(''));
+      </script>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4 ===== -->
+  <div class="section-card">
+    <div class="section-header"><span>4</span>ผลลัพธ์ที่รับรู้ได้</div>
+    <div class="section-note">กรุณาให้คะแนนตามสิ่งที่คุณสังเกตหรือรู้สึกได้จริงในการปฏิบัติงาน &nbsp;|&nbsp; 1 = ไม่เห็นด้วยเลย &nbsp;|&nbsp; 5 = เห็นด้วยอย่างยิ่ง</div>
+    <div class="section-body">
+      <script>
+        const s4 = [
+          ['Q16', 'รู้สึกว่าพื้นที่ในความรับผิดชอบมีความปลอดภัยมากขึ้นเมื่อเทียบกับก่อน'],
+          ['Q17', 'รู้สึกว่าอาชญากรรมหรือเหตุร้ายในพื้นที่ PCT มีแนวโน้มลดลง'],
+          ['Q18', 'ขวัญและกำลังใจในการปฏิบัติงานของเจ้าหน้าที่โดยรวมดีขึ้น'],
+          ['Q19', 'ระบบ Phase-Based Patrol ควรนำมาใช้ต่อเนื่องในระยะยาว'],
+        ];
+        document.write(s4.map(([n,q],i) => `
+          <div class="question">
+            <div class="q-label"><span class="q-num">${n}</span>${q}<span class="q-required">*</span></div>
+            <div class="scale-row">
+              <span class="scale-label">ไม่เห็นด้วยเลย</span>
+              <div class="scale-buttons">
+                ${[1,2,3,4,5].map(v=>`<div class="scale-btn">${v}</div>`).join('')}
+              </div>
+              <span class="scale-label right">เห็นด้วยอย่างยิ่ง</span>
+            </div>
+          </div>
+          ${i < s4.length-1 ? '<hr>' : ''}
+        `).join(''));
+      </script>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 5 ===== -->
+  <div class="section-card">
+    <div class="section-header"><span>5</span>การเปรียบเทียบกับก่อนใช้ระบบ</div>
+    <div class="section-note">⚠ หากตอบ "Week 0 — ก่อนเริ่มระบบ" ข้ามส่วนนี้ได้เลย &nbsp;|&nbsp; แนะนำให้ตอบทุก Week 3, 6, 9, 12</div>
+    <div class="section-body">
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q20</span>เมื่อเทียบกับก่อนใช้ระบบ Phase-Based Patrol ภาพรวมการปฏิบัติงานเป็นอย่างไร?</div>
+        <div class="options">
+          <div class="option"><div class="radio"></div>ดีขึ้นมาก  (Much better)</div>
+          <div class="option"><div class="radio"></div>ดีขึ้น  (Better)</div>
+          <div class="option"><div class="radio"></div>เท่าเดิม  (Same)</div>
+          <div class="option"><div class="radio"></div>แย่ลง  (Worse)</div>
+          <div class="option"><div class="radio"></div>แย่ลงมาก  (Much worse)</div>
+          <div class="option"><div class="radio"></div>ยังไม่สามารถประเมินได้  (Too early to tell)</div>
+        </div>
+      </div>
+      <hr>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q21</span>คะแนนความพึงพอใจโดยรวมของคุณต่อระบบนี้</div>
+        <div class="scale-row">
+          <span class="scale-label">0 — แย่ที่สุด</span>
+          <div class="scale-buttons">
+            <script>
+              for(let i=0;i<=10;i++) document.write(`<div class="scale-btn" style="font-size:13px">${i}</div>`);
+            </script>
+          </div>
+          <span class="scale-label right">10 — ดีที่สุด</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== SECTION 6 ===== -->
+  <div class="section-card">
+    <div class="section-header"><span>6</span>ข้อเสนอแนะ  <small style="font-weight:300;font-size:14px">(ไม่บังคับ)</small></div>
+    <div class="section-note">ข้อเสนอแนะทุกข้อจะถูกรวบรวมและนำเสนอต่อทีมออกแบบระบบ</div>
+    <div class="section-body">
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q22</span>สิ่งที่ดีที่สุดของระบบ Phase-Based Patrol ที่คุณสังเกตได้คืออะไร?</div>
+        <textarea class="text-area" disabled placeholder="พิมพ์คำตอบของคุณที่นี่..."></textarea>
+      </div>
+      <hr>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q23</span>สิ่งที่ควรปรับปรุงหรือเปลี่ยนแปลงมากที่สุดคืออะไร?</div>
+        <textarea class="text-area" disabled placeholder="พิมพ์คำตอบของคุณที่นี่..."></textarea>
+      </div>
+      <hr>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q24</span>ข้อเสนอแนะเพิ่มเติมสำหรับทีมบริหารและผู้ออกแบบระบบ</div>
+        <textarea class="text-area" disabled placeholder="พิมพ์คำตอบของคุณที่นี่..."></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Submit (decorative) -->
+  <div class="section-card">
+    <div class="section-body">
+      <div class="submit-btn">ส่งแบบสอบถาม (Submit)</div>
+      <p class="submit-note">นี่คือ Preview — กดส่งได้ในฟอร์มออนไลน์จริงเท่านั้น</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Phase-Based Patrol Evaluation System — สน.ปทุมวัน ฝ่ายป้องกันปราบปราม &nbsp;|&nbsp; ฉบับ เมษายน 2569
+</footer>
+
+</body>
+</html>

@@ -28,6 +28,10 @@ C3I_รวม_*.xlsx
 
 # ── 4. Skill files (ภายใน Claude) ─────────────────────────────
 *.skill
+skills/
+
+# ── 4a. Pre-shift / รายวัน scripts (ภายใน สน.) ────────────────
+preshift_brief_script_*.md
 
 # ── 5. Generated output / build artifacts ─────────────────────
 04_Dashboard/js_constants_output.txt
