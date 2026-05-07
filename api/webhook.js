@@ -211,9 +211,18 @@ async function downloadLineImage(messageId) {
     const r = await fetch(`https://api-data.line.me/v2/bot/message/${messageId}/content`, {
       headers: { 'Authorization': `Bearer ${LINE_CHANNEL_TOKEN}` }
     });
-    if (!r.ok) return null;
-    return Buffer.from(await r.arrayBuffer());
-  } catch { return null; }
+    if (!r.ok) {
+      const body = await r.text().catch(() => '');
+      console.error(`[LINE] download failed msgId=${messageId} status=${r.status} body=${body.slice(0,200)}`);
+      return null;
+    }
+    const buf = Buffer.from(await r.arrayBuffer());
+    console.log(`[LINE] download OK msgId=${messageId} size=${buf.length}`);
+    return buf;
+  } catch(e) {
+    console.error(`[LINE] download exception msgId=${messageId}:`, String(e));
+    return null;
+  }
 }
 
 async function processImage(buf, info) {
