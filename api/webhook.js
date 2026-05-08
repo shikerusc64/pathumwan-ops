@@ -37,13 +37,13 @@ export default async function handler(req, res) {
       });
     }
 
-    // ── IMAGE: บันทึกภาพและผูกกับ record ล่าสุดของ userId เดียวกัน ─────────
+    // ── IMAGE ─────────────────────────────────────────────────────────────────
     if (ev.message?.type === 'image') {
       await handleImage(ev, userId);
       continue;
     }
 
-    // ── TEXT: รายงานผลการปฏิบัติ ─────────────────────────────────────────
+    // ── TEXT: รายงานผลการปฏิบัติ ─────────────────────────────────────────────
     if (ev.message?.type !== 'text') continue;
     const text = ev.message.text.trim();
     if (!text.includes('📋 รายงานผลการปฏิบัติ')) continue;
@@ -59,7 +59,6 @@ export default async function handler(req, res) {
     const imgNote  = imgCount > 0 ? ` | 📷 ${imgCount} ภาพ` : '';
     await reply(ev.replyToken, `✅ บันทึกแล้ว | ${parsed.officer} | ${parsed.mission} | ${parsed.v15?'ว.15':'ไม่ ว.15'}${imgNote}`);
   }
-  // ส่ง 200 หลัง process เสร็จ (ไม่มี delay แล้ว รันภายใน ~2s)
   res.status(200).send('OK');
 }
 
@@ -115,11 +114,9 @@ function validateReport(p) {
 
 async function saveFirebase(p) {
   if (!FIREBASE_DB_SECRET) return;
-  // บันทึก patrol record
   await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${p.id}.json?auth=${FIREBASE_DB_SECRET}`, {
     method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(p)
   });
-  // บันทึก index สำหรับ match ภาพ (หมดอายุเองเมื่อ record ใหม่มาทับ)
   if (p.userId) {
     await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/user_last_patrol/${p.userId}.json?auth=${FIREBASE_DB_SECRET}`, {
       method: 'PUT', headers: {'Content-Type':'application/json'},
@@ -134,20 +131,27 @@ async function handleImage(ev, userId) {
   const messageId = ev.message?.id;
   if (!messageId) return;
 
-  // ดาวน์โหลดทันที
-  const imgBuf = await downloadLineImage(messageId);
-  if (!imgBuf) { console.error(`[IMG] immediate LINE download failed msgId=${messageId}`); return; }
-  console.log(`[IMG] immediate download OK msgId=${messageId} size=${imgBuf.length}`);
+  // LINE ภาพมี 2 ประเภท:
+  // 1. contentProvider.type = "line"     → ดาวน์โหลดผ่าน content API
+  // 2. contentProvider.type = "external" → ใช้ originalContentUrl โดยตรง (camera roll / share)
+  const provider = ev.message?.contentProvider;
+  let imgBuf;
+  if (provider?.type === 'external' && provider?.originalContentUrl) {
+    console.log(`[IMG] external provider msgId=${messageId} url=${provider.originalContentUrl}`);
+    imgBuf = await fetchImageFromUrl(provider.originalContentUrl);
+  } else {
+    imgBuf = await downloadLineImage(messageId);
+  }
+
+  if (!imgBuf) { console.error(`[IMG] download failed msgId=${messageId} provider=${provider?.type}`); return; }
+  console.log(`[IMG] download OK msgId=${messageId} size=${imgBuf.length} provider=${provider?.type||'line'}`);
 
   const rec = await findRecentRecord(userId);
   if (rec) {
-    // ภาพมาหลัง text — process + overlay ทันที
     const processed = await processImage(imgBuf, rec);
     const url = await uploadCloudinary(processed, `patrol_${rec.id}`);
     if (url) await updatePatrolImage(rec.id, url);
   } else {
-    // ภาพมาก่อน text — upload raw ไป Cloudinary pending แล้วเก็บ URL
-    // ใช้ messageId เป็น key เพื่อ deduplicate กรณี LINE retry ซ้ำ
     const ts    = Date.now();
     const penId = `pending_${userId.slice(-8)}_${messageId}`;
     const url   = await uploadCloudinary(imgBuf, penId, 'sn_pathumwan_pending');
@@ -170,7 +174,7 @@ async function linkPendingImages(record) {
     const r = await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${record.userId}.json?auth=${FIREBASE_DB_SECRET}`);
     const pending = await r.json();
     if (!pending || typeof pending !== 'object') return 0;
-    const cutoff = Date.now() - 300000; // ภายใน 5 นาที
+    const cutoff = Date.now() - 300000; // 5 นาที
     const items  = Object.values(pending)
       .filter(v => v?.url && v.ts > cutoff)
       .sort((a, b) => a.ts - b.ts);
@@ -178,7 +182,6 @@ async function linkPendingImages(record) {
     if (!items.length) return 0;
     let count = 0;
     for (const item of items) {
-      // ดาวน์โหลดจาก Cloudinary pending URL แล้วใส่ overlay
       const imgBuf   = await fetchImageFromUrl(item.url);
       if (!imgBuf) { console.error(`[LINK] fetch failed url=${item.url}`); continue; }
       const processed = await processImage(imgBuf, record);
@@ -193,7 +196,6 @@ async function linkPendingImages(record) {
       }
       count++;
     }
-    // ลบ pending ทั้งหมดของ userId นี้
     await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${record.userId}.json?auth=${FIREBASE_DB_SECRET}`, {
       method: 'DELETE'
     });
@@ -208,7 +210,7 @@ async function findRecentRecord(userId) {
     const d = await r.json();
     if (!d || !d.ts) return null;
     const age = Date.now() - new Date(d.ts).getTime();
-    return age <= 300000 ? d : null; // match ภายใน 5 นาที
+    return age <= 300000 ? d : null;
   } catch { return null; }
 }
 
@@ -239,9 +241,8 @@ async function processImage(buf, info) {
     const { fileURLToPath }              = await import('url');
     const __dirname = dirname(fileURLToPath(import.meta.url));
 
-    // โหลด Sarabun (Thai+Latin) — bundle ไปกับ repo
     const fontPath = join(__dirname, 'fonts', 'Sarabun-Regular.ttf');
-    try { GlobalFonts.registerFromPath(fontPath, 'Sarabun'); } catch { /* ใช้ default ถ้าโหลดไม่ได้ */ }
+    try { GlobalFonts.registerFromPath(fontPath, 'Sarabun'); } catch { /* ใช้ default */ }
 
     const meta = await sharp(buf).metadata();
     const w    = Math.min(meta.width || 1200, 1200);
@@ -268,7 +269,7 @@ async function processImage(buf, info) {
       .jpeg({ quality: 72 })
       .toBuffer();
   } catch {
-    return buf; // fallback: upload original ถ้า canvas/sharp ไม่พร้อม
+    return buf;
   }
 }
 
@@ -298,8 +299,7 @@ async function uploadCloudinary(buf, publicId, folder = 'sn_pathumwan') {
     form.append('api_key',    CLD_KEY);
     form.append('signature',  sig);
     const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, {
-      method: 'POST',
-      body:   form,
+      method: 'POST', body: form,
     });
     const d = await r.json();
     if (d.error) { console.error(`[CLD] error http=${r.status}:`, d.error.message); return null; }
