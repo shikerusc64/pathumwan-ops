@@ -30,20 +30,17 @@ export default async function handler(req, res) {
     const groupId = ev.source?.groupId;
     const userId  = ev.source?.userId || '';
 
-    // Auto-capture group ID
     if (groupId && FIREBASE_DB_SECRET) {
       await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/config/line_group_id.json?auth=${FIREBASE_DB_SECRET}`, {
         method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(groupId)
       });
     }
 
-    // ── IMAGE ─────────────────────────────────────────────────────────────────
     if (ev.message?.type === 'image') {
       await handleImage(ev, userId);
       continue;
     }
 
-    // ── TEXT: รายงานผลการปฏิบัติ ─────────────────────────────────────────────
     if (ev.message?.type !== 'text') continue;
     const text = ev.message.text.trim();
     if (!text.includes('📋 รายงานผลการปฏิบัติ')) continue;
@@ -62,7 +59,6 @@ export default async function handler(req, res) {
   res.status(200).send('OK');
 }
 
-// ── Field parser ─────────────────────────────────────────────────────────────
 function getField(text, ...keys) {
   for (const k of keys) {
     const m = text.match(new RegExp(k + '[:\\s]+([^\\n]+)'));
@@ -132,12 +128,12 @@ async function handleImage(ev, userId) {
   if (!messageId) return;
 
   // LINE ภาพมี 2 ประเภท:
-  // 1. contentProvider.type = "line"     → ดาวน์โหลดผ่าน content API
-  // 2. contentProvider.type = "external" → ใช้ originalContentUrl โดยตรง (camera roll / share)
+  // "line"     → ดาวน์โหลดผ่าน content API
+  // "external" → ใช้ originalContentUrl โดยตรง (camera roll / share)
   const provider = ev.message?.contentProvider;
   let imgBuf;
   if (provider?.type === 'external' && provider?.originalContentUrl) {
-    console.log(`[IMG] external provider msgId=${messageId} url=${provider.originalContentUrl}`);
+    console.log(`[IMG] external provider msgId=${messageId}`);
     imgBuf = await fetchImageFromUrl(provider.originalContentUrl);
   } else {
     imgBuf = await downloadLineImage(messageId);
@@ -156,7 +152,7 @@ async function handleImage(ev, userId) {
     const penId = `pending_${userId.slice(-8)}_${messageId}`;
     const url   = await uploadCloudinary(imgBuf, penId, 'sn_pathumwan_pending');
     if (url) await savePendingUrl(userId, url, ts, messageId);
-    console.log(`[IMG] saved pending CLD msgId=${messageId} url=${url}`);
+    console.log(`[IMG] saved pending CLD msgId=${messageId}`);
   }
 }
 
@@ -171,15 +167,23 @@ async function savePendingUrl(userId, url, ts, key) {
 async function linkPendingImages(record) {
   if (!FIREBASE_DB_SECRET || !record.userId) return 0;
   try {
+    // อ่านก่อน แล้วลบทันที — ป้องกัน race condition กรณี LINE retry 2 ครั้งพร้อมกัน
     const r = await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${record.userId}.json?auth=${FIREBASE_DB_SECRET}`);
     const pending = await r.json();
     if (!pending || typeof pending !== 'object') return 0;
+
+    // ลบ pending ทันที ก่อน process — ถ้า 2 calls วิ่งพร้อมกัน อันที่สองจะเจอ null
+    await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${record.userId}.json?auth=${FIREBASE_DB_SECRET}`, {
+      method: 'DELETE'
+    });
+
     const cutoff = Date.now() - 300000; // 5 นาที
     const items  = Object.values(pending)
       .filter(v => v?.url && v.ts > cutoff)
       .sort((a, b) => a.ts - b.ts);
     console.log(`linkPendingImages: ${items.length} pending for ${record.userId}`);
     if (!items.length) return 0;
+
     let count = 0;
     for (const item of items) {
       const imgBuf   = await fetchImageFromUrl(item.url);
@@ -196,9 +200,6 @@ async function linkPendingImages(record) {
       }
       count++;
     }
-    await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${record.userId}.json?auth=${FIREBASE_DB_SECRET}`, {
-      method: 'DELETE'
-    });
     return count;
   } catch { return 0; }
 }
