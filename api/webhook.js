@@ -133,10 +133,15 @@ async function handleImage(ev, userId) {
   const messageId = ev.message?.id;
   if (!messageId) return;
 
-  // ดาวน์โหลดทันที — LINE ลบ content หลัง event ผ่านไปไม่นาน
-  const imgBuf = await downloadLineImage(messageId);
-  if (!imgBuf) { console.error(`[IMG] immediate LINE download failed msgId=${messageId}`); return; }
-  console.log(`[IMG] immediate download OK msgId=${messageId} size=${imgBuf.length}`);
+  // ดาวน์โหลดทันที — LINE content อาจยังไม่พร้อมตอน webhook fire
+  let imgBuf = await downloadLineImage(messageId);
+  if (!imgBuf) {
+    console.log(`[IMG] immediate failed, retry in 3s msgId=${messageId}`);
+    await new Promise(r => setTimeout(r, 3000));
+    imgBuf = await downloadLineImage(messageId);
+  }
+  if (!imgBuf) { console.error(`[IMG] retry also failed msgId=${messageId}`); return; }
+  console.log(`[IMG] download OK msgId=${messageId} size=${imgBuf.length}`);
 
   const rec = await findRecentRecord(userId);
   if (rec) {
