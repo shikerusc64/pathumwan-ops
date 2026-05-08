@@ -23,9 +23,6 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method !== 'POST') return res.status(200).send('Webhook OK');
 
-  // ส่ง 200 ให้ LINE ก่อนทันที เพื่อป้องกัน LINE retry loop
-  res.status(200).send('OK');
-
   const events = req.body?.events || [];
   for (const ev of events) {
     if (ev.type !== 'message') continue;
@@ -62,6 +59,8 @@ export default async function handler(req, res) {
     const imgNote  = imgCount > 0 ? ` | 📷 ${imgCount} ภาพ` : '';
     await reply(ev.replyToken, `✅ บันทึกแล้ว | ${parsed.officer} | ${parsed.mission} | ${parsed.v15?'ว.15':'ไม่ ว.15'}${imgNote}`);
   }
+  // ส่ง 200 หลัง process เสร็จ (ไม่มี delay แล้ว รันภายใน ~2s)
+  res.status(200).send('OK');
 }
 
 // ── Field parser ─────────────────────────────────────────────────────────────
@@ -328,5 +327,5 @@ async function reply(token, text) {
     method: 'POST',
     headers: {'Content-Type':'application/json', 'Authorization': `Bearer ${LINE_CHANNEL_TOKEN}`},
     body: JSON.stringify({ replyToken: token, messages: [{ type: 'text', text }] })
-  });
+    });
 }
