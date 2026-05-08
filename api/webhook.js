@@ -147,17 +147,18 @@ async function handleImage(ev, userId) {
     if (url) await updatePatrolImage(rec.id, url);
   } else {
     // ภาพมาก่อน text — upload raw ไป Cloudinary pending แล้วเก็บ URL
+    // ใช้ messageId เป็น key เพื่อ deduplicate กรณี LINE retry ซ้ำ
     const ts    = Date.now();
-    const penId = `pending_${userId.slice(-8)}_${ts}`;
+    const penId = `pending_${userId.slice(-8)}_${messageId}`;
     const url   = await uploadCloudinary(imgBuf, penId, 'sn_pathumwan_pending');
-    if (url) await savePendingUrl(userId, url, ts);
-    console.log(`[IMG] saved pending CLD url=${url}`);
+    if (url) await savePendingUrl(userId, url, ts, messageId);
+    console.log(`[IMG] saved pending CLD msgId=${messageId} url=${url}`);
   }
 }
 
-async function savePendingUrl(userId, url, ts) {
+async function savePendingUrl(userId, url, ts, key) {
   if (!FIREBASE_DB_SECRET || !userId) return;
-  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${userId}/${ts}.json?auth=${FIREBASE_DB_SECRET}`, {
+  await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/pending_images/${userId}/${key}.json?auth=${FIREBASE_DB_SECRET}`, {
     method: 'PUT', headers: {'Content-Type':'application/json'},
     body: JSON.stringify({ url, ts })
   });
