@@ -201,27 +201,6 @@ async function linkPendingImages(record) {
   } catch { return 0; }
 }
 
-async function processAndSaveImage(messageId, recordId, info, idx = 0) {
-  console.log(`[IMG] start msgId=${messageId} recordId=${recordId} idx=${idx}`);
-  const imgBuf = await downloadLineImage(messageId);
-  if (!imgBuf) { console.error(`[IMG] downloadLineImage returned null for ${messageId}`); return; }
-  console.log(`[IMG] downloaded ${imgBuf.length} bytes`);
-  const processed = await processImage(imgBuf, info);
-  console.log(`[IMG] processed ${processed?.length} bytes`);
-  const suffix    = idx > 0 ? `_${idx}` : '';
-  const imageUrl  = await uploadCloudinary(processed, `patrol_${recordId}${suffix}`);
-  console.log(`[IMG] uploadCloudinary result: ${imageUrl}`);
-  if (!imageUrl) return;
-  // เก็บเป็น imageUrl (ภาพแรก) หรือ imageUrls array
-  if (idx === 0) {
-    await updatePatrolImage(recordId, imageUrl);
-  } else {
-    await fetch(`${FIREBASE_DB_URL}/sn_pathumwan/patrols/${recordId}/imageUrls/${idx}.json?auth=${FIREBASE_DB_SECRET}`, {
-      method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(imageUrl)
-    });
-  }
-}
-
 async function findRecentRecord(userId) {
   if (!userId || !FIREBASE_DB_SECRET) return null;
   try {
@@ -254,40 +233,43 @@ async function downloadLineImage(messageId) {
 
 async function processImage(buf, info) {
   try {
-    const { default: sharp } = await import('sharp');
-    const { readFileSync } = await import('fs');
-    const { join, dirname } = await import('path');
-    const { fileURLToPath } = await import('url');
+    const { default: sharp }             = await import('sharp');
+    const { createCanvas, GlobalFonts }  = await import('@napi-rs/canvas');
+    const { join, dirname }              = await import('path');
+    const { fileURLToPath }              = await import('url');
     const __dirname = dirname(fileURLToPath(import.meta.url));
+
+    // โหลด Sarabun (Thai+Latin) — bundle ไปกับ repo
+    const fontPath = join(__dirname, 'fonts', 'Sarabun-Regular.ttf');
+    try { GlobalFonts.registerFromPath(fontPath, 'Sarabun'); } catch { /* ใช้ default ถ้าโหลดไม่ได้ */ }
+
     const meta = await sharp(buf).metadata();
     const w    = Math.min(meta.width || 1200, 1200);
+    const h    = 64;
     const ts   = (info.ts || '').slice(0, 16).replace('T', ' ');
-    const l1   = escXml(`${info.officer || ''}  ${info.zone || ''}`);
-    const l2   = escXml(`${info.datetime || ts}  ${info.mission || ''}${info.code ? ' '+info.code : ''}  sn.pathumwan`);
-    let fontFace = '';
-    try {
-      const fontB64 = readFileSync(join(__dirname, 'fonts', 'NotoSansThai-Regular.ttf')).toString('base64');
-      fontFace = `<defs><style>@font-face{font-family:'Thai';src:url('data:font/truetype;base64,${fontB64}');}</style></defs>`;
-    } catch { /* ใช้ font default ถ้าไม่เจอไฟล์ */ }
-    const fontFamily = fontFace ? 'Thai, sans-serif' : 'sans-serif';
-    const svg  = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="64">
-      ${fontFace}
-      <rect width="${w}" height="64" fill="rgba(0,0,0,0.72)"/>
-      <text x="12" y="26" font-size="19" fill="#FFD700" font-family="${fontFamily}">${l1}</text>
-      <text x="12" y="54" font-size="16" fill="white"   font-family="${fontFamily}">${l2}</text>
-    </svg>`;
+    const l1   = `${info.officer || ''}  ${info.zone || ''}`;
+    const l2   = `${info.datetime || ts}  ${info.mission || ''}${info.code ? ' '+info.code : ''}  sn.pathumwan`;
+
+    const canvas = createCanvas(w, h);
+    const ctx    = canvas.getContext('2d');
+    ctx.fillStyle = 'rgba(0,0,0,0.72)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.font      = '19px Sarabun, sans-serif';
+    ctx.fillStyle = '#FFD700';
+    ctx.fillText(l1, 12, 26);
+    ctx.font      = '16px Sarabun, sans-serif';
+    ctx.fillStyle = 'white';
+    ctx.fillText(l2, 12, 54);
+    const stripBuf = canvas.toBuffer('image/png');
+
     return sharp(buf)
       .resize(w)
-      .composite([{ input: Buffer.from(svg), gravity: 'south' }])
+      .composite([{ input: stripBuf, gravity: 'south' }])
       .jpeg({ quality: 72 })
       .toBuffer();
   } catch {
-    return buf; // fallback: upload original ถ้า sharp ไม่พร้อม
+    return buf; // fallback: upload original ถ้า canvas/sharp ไม่พร้อม
   }
-}
-
-function escXml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
 async function fetchImageFromUrl(url) {
