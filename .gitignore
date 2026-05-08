@@ -52,3 +52,5 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+.steve_credentials
+*.credentials

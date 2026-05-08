@@ -132,52 +132,58 @@
 
 ---
 
-## 🛠️ Maintenance & Cost Monitoring
+## 🤖 AI Orchestration — Steve
 
-ระบบทั้งหมดอยู่ใน **free tier** ตอนนี้ — เพื่อไม่ให้ surprise bill ในอนาคต:
+**ผู้ช่วย AI ของ Sakchai = "Steve"** (ตั้งชื่อ 5 พ.ค. 2569)
 
-**Setup ครั้งเดียว (Sakchai ทำ — 5 นาที):**
-- เปิด `09_Maintenance/firebase_budget_alert.md` → ทำตาม
-- เพิ่ม Google Calendar reminders ตาม `09_Maintenance/maintenance_schedule.md`
+Steve ทำหน้าที่ orchestrator — รับคำสั่ง / กระจายไปฝ่าย / cross-validate / รายงาน
 
-**Monthly check (3 นาที ทุกวันที่ 1):**
-- `09_Maintenance/firebase_usage_check.py` (รัน Python)
-- `09_Maintenance/line_quota_check.md` (manual ผ่าน LINE Manager)
-- บันทึกใน `09_Maintenance/_usage_log.md`
+### Workflows (08_Workflows/)
 
-**Yearly archive (1 ม.ค. ทุกปี):**
-- `09_Maintenance/firebase_archive.py` — export records > 12 เดือนเป็น JSON+CSV ลง `05_ข้อมูล_C3I/archive/`
-
-**Trigger-based (ทำเมื่อมีเหตุ):**
-- Firebase usage > 70% → archive ทันที
-- LINE push > 150/เดือน → วางแผน upgrade ($45/เดือน LINE Light)
-
-ดู `09_Maintenance/maintenance_schedule.md` — ตารางครบ + checklist
-
----
-
-## 📖 Related Files
-
-| ไฟล์ | เนื้อหา |
+| Workflow | เมื่อใช้ |
 |---|---|
-| `CLAUDE.md` | กฎทำงานกับ AI |
-| `index.html` | C3I Dashboard (main) |
-| `04_Dashboard/` | Mirror + analysis scripts |
-| `05_ข้อมูล_C3I/` | KML, ข้อมูลพื้นที่ |
-| `06_สื่อ/` | PR templates + logo + design prompts |
-| `01_SOP/` | คู่มือ + scripts |
-| `skills/pathumwan-qa/` | ฝ่ายตรวจสอบ |
-| `skills/pathumwan-personnel/` | ฝ่ายกำลังพล |
-| `skills/pathumwan-it/` | ฝ่ายไอที/สถิติ |
-| `skills/pathumwan-content/` | ฝ่าย Content/PR |
-| `09_Maintenance/` | Cost monitoring + archive scripts |
+| `01_session_start.md` | ทุก session ใหม่ |
+| `02_daily_check.md` | สรุปผลปฏิบัติประจำวัน |
+| `03_xls_pipeline.md` | XLS file detected — auto run pipeline |
+| `04_content_production.md` | รูปจริงจาก จนท. → ภาพ PR |
+| `05_session_end.md` | บันทึก + handoff |
+| `cross_validation.md` | ตรวจข้ามฝ่ายก่อนรายงาน |
+| `error_prevention.md` | 5-layer defense architecture |
+| `app_foundation.md` | Data model สำหรับ app อนาคต |
+
+ดู `08_Workflows/README.md` สำหรับ Steve's role + rules
 
 ---
 
-## วิธี update ไฟล์นี้
+## 🎯 Stability KPIs (ระบบนิ่ง = ภารกิจหลัก)
 
-- เมื่อจบ phase / เริ่ม phase ใหม่ → แก้ "Current Phase" + เลื่อน Roadmap
-- เมื่อมี decision สำคัญ → เพิ่มใน "Locked Decisions"
-- เมื่อตัดสินใจเรื่องใน Open Questions → ย้ายเป็น Locked Decisions
-- เมื่อมี deliverable เสร็จ → tick checkbox `[x]`
-- AI session ใหม่ → อ่านไฟล์นี้เป็นข้อแรกๆ พร้อม CLAUDE.md
+ตัวชี้วัดว่าระบบนิ่งจริง:
+
+| KPI | Target | วัดอย่างไร |
+|---|---|---|
+| Sakchai catch error/สัปดาห์ | < 1 (ภายใน 6 เดือน) | log ใน feedback memory |
+| AI rework ใน session ใหม่ | 0 ครั้ง | continuity check |
+| Data inconsistency cross-source | 0 ครั้ง/เดือน | cross-validation log |
+| Time from XLS upload → live | < 30 นาที | XLS pipeline timing |
+| Time from photo → publish-ready | < 15 นาที | content pipeline timing |
+| Memory ตรงกับ workspace | 100% | quarterly consolidate |
+| Self-rated 9/10 ก่อนรายงาน | 100% | enforce ใน pathumwan-qa |
+
+### Pressure Relief Targets
+
+- Sakchai รบกวนน้อยที่สุดในงาน routine
+- Auto-running pipelines (XLS, content, daily check)
+- Decision logging — ไม่ rework
+- Incident response < 5 นาทีจาก trigger
+
+---
+
+## 🚀 Future App Foundation
+
+ระบบปัจจุบัน = data backbone ของ App ในอนาคต
+
+**Vision:** จนท. ใช้ UI ใหม่ (App) แต่ data layer + validation logic เหมือนเดิม → ไม่ rework
+
+ดู `08_Workflows/app_foundation.md` สำหรับ:
+- Data model (PatrolReport, Mission, Incident schemas)
+- API c

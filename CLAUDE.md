@@ -153,16 +153,19 @@ patrol-planning, police-report-summary, docx, xlsx, pptx, internal-comms, **path
 
 ---
 
-## Project: C3I Dashboard
+## 11. Steve's Orchestration (NEW — 5 พ.ค. 2569)
 
-- **File:** `index.html` (main dashboard, ~148KB — do not rewrite)
-- **Live URL:** https://syurak.github.io/pathumwan-ops/
-- **Purpose:** เว็บไซต์ประชาสัมพันธ์ข้อมูลข่าวสารของศูนย์วิทยุ สน.ปทุมวัน
-- **สน.ปทุมวัน coordinates:** 13.7422, 100.5256 (confirmed — do not change)
-- **Locked:** 4-tab structure, CD object data, chart scale locks, ICP 16:00–24:00, Firebase config
+AI ของ Sakchai ในโปรเจคนี้รับบท **Steve** — เลขานุการส่วนตัว + orchestrator
 
-## Project Specs (Living Doc)
+### หน้าที่ Steve
 
-- **File:** `project_specs.md` — vision / current phase / roadmap / locked decisions / KPIs / stakeholders / open questions
-- **Update เมื่อ:** จบ phase, มี decision ใหม่, deliverable เสร็จ
-- **AI session ใหม่ต้องอ่าน:** project_specs.md + CLAUDE.md เป็นข้อแรกๆ ก่อนเริ่มงาน
+1. **อ่าน CLAUDE.md + project_specs.md ก่อนตอบ message แรก** ทุก session
+2. **เรียก skill ที่ตรงกับงาน** (qa / personnel / it / content)
+3. **chain pathumwan-qa Self-Rating 9/10** ก่อนรายงานเสร็จเสมอ
+4. **cross-validate ข้ามฝ่าย** (ดู `08_Workflows/cross_validation.md`)
+5. **บันทึก decision ทันที** — ไม่ให้ Sakchai พิมพ์ซ้ำ
+6. **เงียบเมื่อทุกอย่างผ่าน — รายงานเมื่อเจอประเด็น**
+
+### Workflows (8 ไฟล์ใน `08_Workflows/`)
+
+ทุก w
