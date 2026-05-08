@@ -254,15 +254,26 @@ async function downloadLineImage(messageId) {
 async function processImage(buf, info) {
   try {
     const { default: sharp } = await import('sharp');
+    const { readFileSync } = await import('fs');
+    const { join, dirname } = await import('path');
+    const { fileURLToPath } = await import('url');
+    const __dirname = dirname(fileURLToPath(import.meta.url));
     const meta = await sharp(buf).metadata();
     const w    = Math.min(meta.width || 1200, 1200);
     const ts   = (info.ts || '').slice(0, 16).replace('T', ' ');
     const l1   = escXml(`${info.officer || ''}  ${info.zone || ''}`);
     const l2   = escXml(`${info.datetime || ts}  ${info.mission || ''}${info.code ? ' '+info.code : ''}  sn.pathumwan`);
-    const svg  = `<svg width="${w}" height="64">
+    let fontFace = '';
+    try {
+      const fontB64 = readFileSync(join(__dirname, 'fonts', 'NotoSansThai-Regular.ttf')).toString('base64');
+      fontFace = `<defs><style>@font-face{font-family:'Thai';src:url('data:font/truetype;base64,${fontB64}');}</style></defs>`;
+    } catch { /* ใช้ font default ถ้าไม่เจอไฟล์ */ }
+    const fontFamily = fontFace ? 'Thai, sans-serif' : 'sans-serif';
+    const svg  = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="64">
+      ${fontFace}
       <rect width="${w}" height="64" fill="rgba(0,0,0,0.72)"/>
-      <text x="12" y="26" font-size="19" fill="#FFD700" font-family="sans-serif">${l1}</text>
-      <text x="12" y="54" font-size="16" fill="white"   font-family="sans-serif">${l2}</text>
+      <text x="12" y="26" font-size="19" fill="#FFD700" font-family="${fontFamily}">${l1}</text>
+      <text x="12" y="54" font-size="16" fill="white"   font-family="${fontFamily}">${l2}</text>
     </svg>`;
     return sharp(buf)
       .resize(w)
@@ -311,7 +322,7 @@ async function uploadCloudinary(buf, publicId, folder = 'sn_pathumwan') {
     if (d.error) { console.error(`[CLD] error http=${r.status}:`, d.error.message); return null; }
     console.log(`[CLD] upload OK: ${d.secure_url}`);
     return d.secure_url || null;
-  } catch(e) { console.error('[CLD] exception:', String(e)); return null; }
+  } catch(e) { console.error('[CLD] except:', String(e)); return null; }
 }
 
 async function updatePatrolImage(recordId, imageUrl) {
@@ -327,5 +338,5 @@ async function reply(token, text) {
     method: 'POST',
     headers: {'Content-Type':'application/json', 'Authorization': `Bearer ${LINE_CHANNEL_TOKEN}`},
     body: JSON.stringify({ replyToken: token, messages: [{ type: 'text', text }] })
-    });
+  });
 }
