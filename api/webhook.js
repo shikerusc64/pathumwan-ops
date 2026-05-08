@@ -23,6 +23,9 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method !== 'POST') return res.status(200).send('Webhook OK');
 
+  // ส่ง 200 ให้ LINE ก่อนทันที เพื่อป้องกัน LINE retry loop
+  res.status(200).send('OK');
+
   const events = req.body?.events || [];
   for (const ev of events) {
     if (ev.type !== 'message') continue;
@@ -59,7 +62,6 @@ export default async function handler(req, res) {
     const imgNote  = imgCount > 0 ? ` | 📷 ${imgCount} ภาพ` : '';
     await reply(ev.replyToken, `✅ บันทึกแล้ว | ${parsed.officer} | ${parsed.mission} | ${parsed.v15?'ว.15':'ไม่ ว.15'}${imgNote}`);
   }
-  res.status(200).send('OK');
 }
 
 // ── Field parser ─────────────────────────────────────────────────────────────
@@ -133,15 +135,10 @@ async function handleImage(ev, userId) {
   const messageId = ev.message?.id;
   if (!messageId) return;
 
-  // ดาวน์โหลดทันที — LINE content อาจยังไม่พร้อมตอน webhook fire
-  let imgBuf = await downloadLineImage(messageId);
-  if (!imgBuf) {
-    console.log(`[IMG] immediate failed, retry in 3s msgId=${messageId}`);
-    await new Promise(r => setTimeout(r, 3000));
-    imgBuf = await downloadLineImage(messageId);
-  }
-  if (!imgBuf) { console.error(`[IMG] retry also failed msgId=${messageId}`); return; }
-  console.log(`[IMG] download OK msgId=${messageId} size=${imgBuf.length}`);
+  // ดาวน์โหลดทันที
+  const imgBuf = await downloadLineImage(messageId);
+  if (!imgBuf) { console.error(`[IMG] immediate LINE download failed msgId=${messageId}`); return; }
+  console.log(`[IMG] immediate download OK msgId=${messageId} size=${imgBuf.length}`);
 
   const rec = await findRecentRecord(userId);
   if (rec) {
