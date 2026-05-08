@@ -227,7 +227,7 @@ async function findRecentRecord(userId) {
     const d = await r.json();
     if (!d || !d.ts) return null;
     const age = Date.now() - new Date(d.ts).getTime();
-    return age <= 60000 ? d : null; // match ภายใน 60 วินาที
+    return age <= 300000 ? d : null; // match ภายใน 5 นาที
   } catch { return null; }
 }
 
