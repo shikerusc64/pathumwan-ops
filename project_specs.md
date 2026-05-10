@@ -30,7 +30,7 @@
 - [x] LINE Patrol Report → Firebase pipeline
 - [x] ICP Team 8 นาย confirmed
 - [x] Photo PR template (3 รูปแบบ)
-- [ ] PCT-01, PCT-02 พิกัดทางการ — รอ Sakchai confirm
+- [x] PCT-01, PCT-02 พิกัดทางการ — confirmed 2 พ.ค. 2569 (PCT-01: 13.7463,100.5307 | PCT-02: 13.7508,100.5216)
 - [ ] 2-0 รายชื่อทุกชุดในรอบนี้
 - [ ] Frontend-design plugin สำหรับ template UI ที่สวยกว่านี้
 
@@ -137,6 +137,21 @@
 **ผู้ช่วย AI ของ Sakchai = "Steve"** (ตั้งชื่อ 5 พ.ค. 2569)
 
 Steve ทำหน้าที่ orchestrator — รับคำสั่ง / กระจายไปฝ่าย / cross-validate / รายงาน
+
+### Cowork Session Architecture (10 พ.ค. 2569)
+
+โปรเจคแบ่งเป็น 6 sessions — แต่ละ session = mental focus เดียว, Steve อยู่ทุกที่
+
+| Session | Focus | Charter |
+|---|---|---|
+| 🎯 Steve_Command | Strategy + decisions | `08_Workflows/sessions/01_steve_command.md` |
+| 💻 IT_Dashboard | Web + data infra | `08_Workflows/sessions/02_it_dashboard.md` |
+| 👥 Personnel | HR & roster | `08_Workflows/sessions/03_personnel.md` |
+| 📸 Content | PR & สื่อ | `08_Workflows/sessions/04_content.md` |
+| 🛡️ Operations | Daily ops + QA | `08_Workflows/sessions/05_operations.md` |
+| 📋 Reports | Official documents | `08_Workflows/sessions/06_reports.md` |
+
+ดู `08_Workflows/sessions/README.md` สำหรับ session map + boundary rules
 
 ### Workflows (08_Workflows/)
 

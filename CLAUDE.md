@@ -180,6 +180,21 @@ AI ของ Sakchai ในโปรเจคนี้รับบท **Steve** 
 
 **Steve อ่าน `08_Workflows/README.md` ก่อน — มีภาพรวมของระบบ**
 
+### Session Architecture (10 พ.ค. 2569)
+
+โปรเจคแบ่งเป็น 6 Cowork sessions — Steve อยู่ทุก session ผ่าน CLAUDE.md + memory:
+
+| Session | Focus | Charter |
+|---|---|---|
+| 🎯 **Steve_Command** | Strategy / decisions / approvals | `08_Workflows/sessions/01_steve_command.md` |
+| 💻 **IT_Dashboard** | Web + data infrastructure | `08_Workflows/sessions/02_it_dashboard.md` |
+| 👥 **Personnel** | HR & roster | `08_Workflows/sessions/03_personnel.md` |
+| 📸 **Content** | PR & สื่อ | `08_Workflows/sessions/04_content.md` |
+| 🛡️ **Operations** | Daily ops + QA + incident | `08_Workflows/sessions/05_operations.md` |
+| 📋 **Reports** | Official documents | `08_Workflows/sessions/06_reports.md` |
+
+ดู `08_Workflows/sessions/README.md` + charter แต่ละ session
+
 ### Mission Statement (Sakchai's vision)
 
 ระบบนี้ไม่ใช่งานเทคโนโลยี — เป็น**ภารกิจตำรวจ**:
