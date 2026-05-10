@@ -186,4 +186,69 @@ Steve ทำหน้าที่ orchestrator — รับคำสั่ง /
 
 ดู `08_Workflows/app_foundation.md` สำหรับ:
 - Data model (PatrolReport, Mission, Incident schemas)
-- API c
+- API contract (Firebase REST)
+- Migration path: LINE → App (Phase A → B → C)
+- Features roadmap (MVP → Phase 4 cross-station)
+- Technical debt ที่ต้องแก้ก่อน app
+
+### Phase สู่ App (เสนอ — รอ Sakchai approve)
+
+| Phase | เมื่อ | ทำอะไร |
+|---|---|---|
+| **A (ปัจจุบัน)** | พ.ค. 2569 — ก.ค. 2569 | Stabilize LINE + Firebase + Dashboard, fix technical debt |
+| **B** | ส.ค. — ต.ค. 2569 | Build MVP app (login, submit, view), parallel LINE |
+| **C** | พ.ย. 2569 — ก.พ. 2570 | App primary, LINE optional |
+| **D** | 2570+ | Cross-station expansion (บก.น.6 → บช.น. → สตช.) |
+
+---
+
+## 🛠️ Maintenance & Cost Monitoring
+
+ระบบทั้งหมดอยู่ใน **free tier** ตอนนี้ — เพื่อไม่ให้ surprise bill ในอนาคต:
+
+**Setup ครั้งเดียว (Sakchai ทำ — 5 นาที):**
+- เปิด `09_Maintenance/firebase_budget_alert.md` → ทำตาม
+- เพิ่ม Google Calendar reminders ตาม `09_Maintenance/maintenance_schedule.md`
+
+**Monthly check (3 นาที ทุกวันที่ 1):**
+- `09_Maintenance/firebase_usage_check.py` (รัน Python)
+- `09_Maintenance/line_quota_check.md` (manual ผ่าน LINE Manager)
+- บันทึกใน `09_Maintenance/_usage_log.md`
+
+**Yearly archive (1 ม.ค. ทุกปี):**
+- `09_Maintenance/firebase_archive.py` — export records > 12 เดือนเป็น JSON+CSV ลง `05_ข้อมูล_C3I/archive/`
+
+**Trigger-based (ทำเมื่อมีเหตุ):**
+- Firebase usage > 70% → archive ทันที
+- LINE push > 150/เดือน → วางแผน upgrade ($45/เดือน LINE Light)
+
+ดู `09_Maintenance/maintenance_schedule.md` — ตารางครบ + checklist
+
+---
+
+## 📖 Related Files
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| `CLAUDE.md` | กฎทำงานกับ AI |
+| `index.html` | C3I Dashboard (main) |
+| `04_Dashboard/` | Mirror + analysis scripts |
+| `05_ข้อมูล_C3I/` | KML, ข้อมูลพื้นที่ |
+| `06_สื่อ/` | PR templates + logo + design prompts |
+| `01_SOP/` | คู่มือ + scripts |
+| `skills/pathumwan-qa/` | ฝ่ายตรวจสอบ |
+| `skills/pathumwan-personnel/` | ฝ่ายกำลังพล |
+| `skills/pathumwan-it/` | ฝ่ายไอที/สถิติ |
+| `skills/pathumwan-content/` | ฝ่าย Content/PR |
+| `09_Maintenance/` | Cost monitoring + archive scripts |
+| `08_Workflows/` | Steve's orchestration workflows + error prevention |
+
+---
+
+## วิธี update ไฟล์นี้
+
+- เมื่อจบ phase / เริ่ม phase ใหม่ → แก้ "Current Phase" + เลื่อน Roadmap
+- เมื่อมี decision สำคัญ → เพิ่มใน "Locked Decisions"
+- เมื่อตัดสินใจเรื่องใน Open Questions → ย้ายเป็น Locked Decisions
+- เมื่อมี deliverable เสร็จ → tick checkbox `[x]`
+- AI session ใหม่ → อ่านไฟล์นี้เป็นข้อแรกๆ พร้อม CLAUDE.md

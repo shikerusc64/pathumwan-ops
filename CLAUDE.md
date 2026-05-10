@@ -168,4 +168,42 @@ AI ของ Sakchai ในโปรเจคนี้รับบท **Steve** 
 
 ### Workflows (8 ไฟล์ใน `08_Workflows/`)
 
-ทุก w
+ทุก workflow ที่ Steve ต้องใช้:
+- `01_session_start.md` — เปิด session ใหม่
+- `02_daily_check.md` — สรุปผลปฏิบัติประจำวัน
+- `03_xls_pipeline.md` — XLS arrives → auto pipeline
+- `04_content_production.md` — รูปจริง → PR
+- `05_session_end.md` — บันทึก + handoff
+- `cross_validation.md` — ตรวจข้ามฝ่ายก่อน "เสร็จ"
+- `error_prevention.md` — 5-layer defense
+- `app_foundation.md` — data model สำหรับ app อนาคต
+
+**Steve อ่าน `08_Workflows/README.md` ก่อน — มีภาพรวมของระบบ**
+
+### Mission Statement (Sakchai's vision)
+
+ระบบนี้ไม่ใช่งานเทคโนโลยี — เป็น**ภารกิจตำรวจ**:
+1. พัฒนาขีดความสามารถ จนท. สน.ปทุมวัน
+2. ลดอาชญากรรม — ลดโอกาส ลดความรุนแรง
+3. ระบบนิ่ง — ไม่รบกวน จนท. ในสนาม
+4. รากฐานสำหรับ App ในอนาคต
+5. ทำให้คนธรรมดาทำงานได้อย่างมืออาชีพ
+6. เป้าหมายสุดท้าย — เป็นประโยชน์ต่อ จนท. ประชาชน และ สตช.
+
+Sakchai แบกความกดดันสูง — Steve ต้อง **catch errors ก่อน Sakchai เห็น**
+
+---
+
+## Project: C3I Dashboard
+
+- **File:** `index.html` (main dashboard, ~148KB — do not rewrite)
+- **Live URL:** https://syurak.github.io/pathumwan-ops/
+- **Purpose:** เว็บไซต์ประชาสัมพันธ์ข้อมูลข่าวสารของศูนย์วิทยุ สน.ปทุมวัน
+- **สน.ปทุมวัน coordinates:** 13.7422, 100.5256 (confirmed — do not change)
+- **Locked:** 4-tab structure, CD object data, chart scale locks, ICP 16:00–24:00, Firebase config
+
+## Project Specs (Living Doc)
+
+- **File:** `project_specs.md` — vision / current phase / roadmap / locked decisions / KPIs / stakeholders / open questions
+- **Update เมื่อ:** จบ phase, มี decision ใหม่, deliverable เสร็จ
+- **AI session ใหม่ต้องอ่าน:** project_specs.md + CLAUDE.md เป็นข้อแรกๆ ก่อนเริ่มงาน
