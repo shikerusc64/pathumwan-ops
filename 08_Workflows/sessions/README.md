@@ -1,6 +1,6 @@
 # Cowork Session Architecture — สน.ปทุมวัน Ops
 
-แบ่ง work เป็น **6 Cowork sessions** ตามโดเมน — Sakchai สลับ session ตาม mental context, Steve อยู่ทุก session ผ่าน CLAUDE.md + memory + workspace
+แบ่ง work เป็น **7 Cowork sessions** ตามโดเมน — Sakchai สลับ session ตาม mental context, Steve อยู่ทุก session ผ่าน CLAUDE.md + memory + workspace
 
 ## ทำไมแยก session
 
@@ -41,6 +41,7 @@
 | 📸 **Content** | PR & สื่อ | ภาพ, FB post, brand, PR template | ตารางเวร, dashboard |
 | 🛡️ **Operations** | Daily ops + QA + incident | Daily Brief, patrol monitoring, anomaly | strategic, formal docs |
 | 📋 **Reports** | Official documents | คำสั่ง, รายงาน ผบ., memo | ad-hoc edits, ภาพ |
+| 🚀 **App_Development** | PWA → Native build | UI design, sprint, code, deploy | dashboard maintenance, daily ops |
 
 ## Sakchai's Daily Pattern
 
@@ -114,3 +115,4 @@ Sakchai ไม่ต้องเล่า context ใหม่ทุกครั
 - `04_content.md` — PR
 - `05_operations.md` — daily ops + QA
 - `06_reports.md` — formal docs
+- `07_app_development.md` — PWA → Native build (Phase B onwards)

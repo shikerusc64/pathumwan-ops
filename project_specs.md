@@ -141,16 +141,17 @@ Steve ทำหน้าที่ orchestrator — รับคำสั่ง /
 
 ### Cowork Session Architecture (10 พ.ค. 2569)
 
-โปรเจคแบ่งเป็น 6 sessions — แต่ละ session = mental focus เดียว, Steve อยู่ทุกที่
+โปรเจคแบ่งเป็น 7 sessions — แต่ละ session = mental focus เดียว, Steve อยู่ทุกที่
 
 | Session | Focus | Charter |
 |---|---|---|
 | 🎯 Steve_Command | Strategy + decisions | `08_Workflows/sessions/01_steve_command.md` |
-| 💻 IT_Dashboard | Web + data infra | `08_Workflows/sessions/02_it_dashboard.md` |
+| 💻 IT_Dashboard | Web + data (maintenance) | `08_Workflows/sessions/02_it_dashboard.md` |
 | 👥 Personnel | HR & roster | `08_Workflows/sessions/03_personnel.md` |
 | 📸 Content | PR & สื่อ | `08_Workflows/sessions/04_content.md` |
 | 🛡️ Operations | Daily ops + QA | `08_Workflows/sessions/05_operations.md` |
 | 📋 Reports | Official documents | `08_Workflows/sessions/06_reports.md` |
+| 🚀 App_Development | PWA → Native (Phase B+) | `08_Workflows/sessions/07_app_development.md` |
 
 ดู `08_Workflows/sessions/README.md` สำหรับ session map + boundary rules
 
@@ -265,4 +266,6 @@ Steve ทำหน้าที่ orchestrator — รับคำสั่ง /
 
 - เมื่อจบ phase / เริ่ม phase ใหม่ → แก้ "Current Phase" + เลื่อน Roadmap
 - เมื่อมี decision สำคัญ → เพิ่มใน "Locked Decisions"
-- เมื่อตัดสินใจเรื่องใน Open Questions → �
+- เมื่อตัดสินใจเรื่องใน Open Questions → ย้ายเป็น Locked Decisions
+- เมื่อมี deliverable เสร็จ → tick checkbox `[x]`
+- AI session ใหม่ → อ่านไฟล์นี้เป็นข้อแรกๆ พร้อม CLAUDE.md
