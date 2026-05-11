@@ -48,13 +48,12 @@ export default async function handler(req, res) {
     const parsed = parseReport(text, userId);
     const errors = validateReport(parsed);
     if (errors.length > 0) {
-      await reply(ev.replyToken, '⚠️ รายงานไม่สมบูรณ์:\n' + errors.map(e=>`• ${e}`).join('\n'));
+      console.log(`[REPORT] validation failed: ${errors.join(', ')}`);
       continue;
     }
     await saveFirebase(parsed);
     const imgCount = await linkPendingImages(parsed);
-    const imgNote  = imgCount > 0 ? ` | 📷 ${imgCount} ภาพ` : '';
-    await reply(ev.replyToken, `✅ บันทึกแล้ว | ${parsed.officer} | ${parsed.mission} | ${parsed.v15?'ว.15':'ไม่ ว.15'}${imgNote}`);
+    console.log(`[REPORT] saved: ${parsed.officer} | ${parsed.mission} | images=${imgCount}`);
   }
   res.status(200).send('OK');
 }
