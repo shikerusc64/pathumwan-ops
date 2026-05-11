@@ -1986,4 +1986,12 @@ initRoster();
   const d=document.getElementById('msg-date');
   if(d) d.value=new Date().toISOString().split('T')[0];
 })();
-// 
+// Force chart resize after full page load (fixes responsive:true sizing edge case)
+window.addEventListener('load',function(){
+  Object.values(Chart.instances).forEach(function(c){
+    if(c&&typeof c.resize==='function') c.resize();
+  });
+});
+</script>
+</body>
+</html>
