@@ -65,6 +65,11 @@
 
 | ตัดสินใจ | เมื่อ | เหตุผล |
 |---|---|---|
+| PCT-01 พิกัด: 13.7463,100.5307 | confirmed 2 พ.ค. 2569 | ทางการ — ห้ามเปลี่ยน |
+| PCT-02 พิกัด: 13.7508,100.5216 | confirmed 2 พ.ค. 2569 | ทางการ — ห้ามเปลี่ยน |
+| เฉลิมพร = 2-0 ชุด 3 (ทำ 2 หน้าที่) ไม่มี 2-0 เสริม | confirmed 11 พ.ค. 2569 | จับคู่กับ Junior รันตามตาราง |
+| FB Story format = 1080×1920 vertical | confirmed 11 พ.ค. 2569 | เริ่มใช้ทันที |
+| ICP 8 นาย ยศครบ | confirmed 11 พ.ค. 2569 | ดู personnel_roster.md |
 | 3 ชุด × 3 สัปดาห์ rotate | confirmed | จากการวิเคราะห์อัตรากำลัง |
 | ICP Team 8 นาย แยกจากชุดสายตรวจ | confirmed 2026-04-30 | เพื่อ flex-response เชิงรุก |
 | ICP duty 16:00–24:00 | confirmed | ช่วงเหตุพีค |
@@ -123,12 +128,8 @@
 
 ลิสต์เรื่องที่ยังไม่ตัดสินใจ — Sakchai add เมื่อมีเรื่องใหม่:
 
-1. **PCT-01, PCT-02** — ใช้พิกัด AI estimate ต่อ หรือสำรวจให้ทางการ?
-2. **2-0 ชุดที่ 3 (เฉลิมพร)** — ยังควบ "หัวคู่ 1 ของชุด 3" ต่อไหม หรือหา 2-0 dedicated?
-3. **FB Story format** — ทำไหม? (1080×1920 vertical)
-4. **Daily post frequency** — ทุกวันจริงไหม หรือเลือกวันที่มี content
-5. **ICP ranks** — 5 นายที่ TBD ตำแหน่งคืออะไร?
-6. **MCP GitHub** — สนใจติดตั้งไหม (เพื่อให้ AI push อัตโนมัติ)
+1. **Daily post frequency** — Sakchai หา format/ภาพที่ถูกใจก่อน ยังไม่จบ (ไม่ชอบ design ปัจจุบัน)
+2. **MCP GitHub** — ต้องการโดยด่วน (ย้ายไป IT_Dashboard)
 
 ---
 
@@ -264,6 +265,4 @@ Steve ทำหน้าที่ orchestrator — รับคำสั่ง /
 
 - เมื่อจบ phase / เริ่ม phase ใหม่ → แก้ "Current Phase" + เลื่อน Roadmap
 - เมื่อมี decision สำคัญ → เพิ่มใน "Locked Decisions"
-- เมื่อตัดสินใจเรื่องใน Open Questions → ย้ายเป็น Locked Decisions
-- เมื่อมี deliverable เสร็จ → tick checkbox `[x]`
-- AI session ใหม่ → อ่านไฟล์นี้เป็นข้อแรกๆ พร้อม CLAUDE.md
+- เมื่อตัดสินใจเรื่องใน Open Questions → �
