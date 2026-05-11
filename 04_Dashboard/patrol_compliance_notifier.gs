@@ -232,18 +232,38 @@ function fbWrite(path, data) {
 }
 
 function getPatrolsForDate(dateStr) {
-  var all = fbRead('sn_pathumwan/patrols');
-  if (!all || typeof all !== 'object') return [];
-  return Object.keys(all).map(function(k){ return all[k]; }).filter(function(p){
-    return p && p.ts && bkkH(p.ts).date === dateStr;
-  });
+  // Query by key range — PTW_YYYYMMDD prefix (ดึงเฉพาะวันนั้น ไม่โหลดทั้งหมด)
+  var keyPrefix = 'PTW_' + dateStr.replace(/-/g, '');
+  var sec = PropertiesService.getScriptProperties().getProperty('FIREBASE_SECRET');
+  try {
+    var url = FIREBASE_DB_URL + '/sn_pathumwan/patrols.json'
+      + '?auth=' + encodeURIComponent(sec)
+      + '&orderBy=%22%24key%22'
+      + '&startAt=%22' + keyPrefix + '%22'
+      + '&endAt=%22' + keyPrefix + '~%22';
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) {
+      Logger.log('getPatrolsForDate HTTP ' + res.getResponseCode() + ': ' + res.getContentText().slice(0,200));
+      return [];
+    }
+    var d = JSON.parse(res.getContentText());
+    if (!d || typeof d !== 'object') return [];
+    return Object.keys(d).map(function(k){ return d[k]; }).filter(function(p){ return p && p.ts; });
+  } catch(e) {
+    Logger.log('getPatrolsForDate error: ' + e);
+    return [];
+  }
 }
 
 // ── LINE Push ───────────────────────────────────────────────────────────────
 function linePush(text) {
   var token   = PropertiesService.getScriptProperties().getProperty('LINE_TOKEN');
   var groupId = fbRead('sn_pathumwan/config/line_group_id');
-  if (!token || !groupId) { Logger.log('LINE not configured'); return; }
+  if (!token || !groupId) {
+    Logger.log('LINE not configured: token='+(token?'OK':'MISSING')+' groupId='+(groupId?'OK':'MISSING'));
+    fbWrite('sn_pathumwan/gas_log/line_last_push', { ts: new Date().toISOString(), code: 0, error: 'not_configured', token: token?'present':'missing', groupId: groupId?'present':'missing' });
+    return;
+  }
   var res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
     method: 'post',
     contentType: 'application/json',
@@ -251,7 +271,10 @@ function linePush(text) {
     payload: JSON.stringify({ to: groupId, messages: [{ type:'text', text:text }] }),
     muteHttpExceptions: true
   });
-  Logger.log('LINE push: '+res.getResponseCode());
+  var code = res.getResponseCode();
+  var body = res.getContentText();
+  Logger.log('LINE push: '+code+' body='+body);
+  fbWrite('sn_pathumwan/gas_log/line_last_push', { ts: new Date().toISOString(), code: code, body: body });
 }
 
 // ── Message: per-phase ──────────────────────────────────────────────────────
