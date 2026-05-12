@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PATROL OPS // สน.ปทุมวัน</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#050a0e;--surface:#0a1520;--card:#0d1e2e;--border:#1a3a5c;
+      --cyan:#00e5ff;--green:#39ff14;--red:#ff2d55;--yellow:#ffd600;
+      --purple:#bf5fff;--orange:#ff6b00;--sub:#4a7a9b;--text:#c8e6f5;
+      --glow-c:0 0 8px #00e5ff,0 0 20px rgba(0,229,255,.3);
+      --glow-g:0 0 8px #39ff14,0 0 20px rgba(57,255,20,.3);
+      --glow-r:0 0 8px #ff2d55,0 0 20px rgba(255,45,85,.3);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      background:var(--bg);color:var(--text);
+      font-family:'Share Tech Mono',monospace;
+      min-height:100vh;overflow-x:hidden;
+      /* tactical grid background */
+      background-image:
+        linear-gradient(rgba(0,229,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,.03) 1px, transparent 1px),
+        linear-gradient(rgba(0,229,255,.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,.015) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
+    }
+    /* police city silhouette overlay */
+    body::after{
+      content:'';position:fixed;bottom:0;left:0;right:0;height:220px;pointer-events:none;z-index:0;
+      background:
+        /* building silhouettes */
+        linear-gradient(180deg,transparent 0%,rgba(0,229,255,.015) 100%),
+        repeating-linear-gradient(90deg,
+          transparent 0px, transparent 30px,
+          rgba(0,229,255,.04) 30px, rgba(0,229,255,.04) 32px,
+          transparent 32px, transparent 80px,
+          rgba(0,229,255,.03) 80px, rgba(0,229,255,.03) 82px,
+          transparent 82px, transparent 120px,
+          rgba(0,229,255,.05) 120px, rgba(0,229,255,.05) 122px,
+          transparent 122px, transparent 160px
+        );
+      mask-image:linear-gradient(0deg,rgba(0,0,0,.4) 0%,transparent 100%);
+      -webkit-mask-image:linear-gradient(0deg,rgba(0,0,0,.4) 0%,transparent 100%);
+    }
+    /* scanlines */
+    body::before{
+      content:'';position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;
+      background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0px,rgba(0,0,0,.07) 1px,transparent 1px,transparent 3px);
+    }
+    /* corner brackets */
+    .bracket{position:relative;}
+    .bracket::before,.bracket::after{
+      content:'';position:absolute;width:10px;height:10px;
+      border-color:var(--cyan);border-style:solid;opacity:.6;
+    }
+    .bracket::before{top:0;left:0;border-width:1px 0 0 1px;}
+    .bracket::after{top:0;right:0;border-width:1px 1px 0 0;}
+
+    /* ── HEADER ── */
+    .hdr-logo{
+      height:52px;width:52px;object-fit:contain;
+      filter:drop-shadow(0 0 6px rgba(0,229,255,.4)) brightness(1.1);
+      flex-shrink:0;
+    }
+    .hdr{
+      background:linear-gradient(180deg,rgba(0,229,255,.06) 0%,rgba(0,0,0,.4) 100%);
+      border-bottom:1px solid rgba(0,229,255,.2);
+      padding:14px 20px;display:flex;align-items:center;gap:16px;
+      position:relative;overflow:hidden;
+    }
+    .hdr::after{
+      content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+      animation:scan 3s linear infinite;
+    }
+    @keyframes scan{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+    .hdr-icon{font-size:2rem;filter:drop-shadow(var(--glow-c));}
+    .hdr-title{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;
+      color:var(--cyan);text-shadow:var(--glow-c);letter-spacing:.12em;}
+    .hdr-sub{font-size:.68rem;color:var(--sub);letter-spacing:.1em;margin-top:2px;}
+    .hdr-status{margin-left:auto;text-align:right;}
+    .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;
+      background:var(--green);box-shadow:var(--glow-g);animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .status-txt{font-size:.65rem;color:var(--green);letter-spacing:.1em;margin-left:6px;}
+
+    /* ── TABS ── */
+    .tab-bar{display:flex;gap:0;border-bottom:1px solid rgba(0,229,255,.15);padding:0 24px;}
+    .tab-btn{
+      background:none;border:none;color:var(--sub);
+      padding:10px 22px;cursor:pointer;font-family:'Orbitron',sans-serif;
+      font-size:.68rem;letter-spacing:.12em;font-weight:600;
+      border-bottom:2px solid transparent;margin-bottom:-1px;
+      transition:all .2s;position:relative;
+    }
+    .tab-btn::before{content:'[ ';opacity:0;transition:.2s;}
+    .tab-btn::after{content:' ]';opacity:0;transition:.2s;}
+    .tab-btn.active{color:var(--cyan);border-bottom-color:var(--cyan);
+      text-shadow:var(--glow-c);}
+    .tab-btn.active::before,.tab-btn.active::after{opacity:1;}
+    .tab-btn:hover:not(.active){color:var(--text);}
+    .tab-pane{display:none;padding:20px 24px;}
+    .tab-pane.active{display:block;}
+
+    /* ── FILTERS ── */
+    .filters{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:4px;padding:14px 16px;margin-bottom:18px;
+      display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;
+      position:relative;
+    }
+    .filters::before{content:'// FILTER PARAMS';position:absolute;top:-8px;left:12px;
+      font-size:.6rem;color:var(--sub);background:var(--bg);padding:0 6px;letter-spacing:.08em;}
+    .f-group label{font-size:.62rem;color:var(--sub);display:block;margin-bottom:4px;letter-spacing:.08em;}
+    .f-group input,.f-group select{
+      background:var(--bg);border:1px solid var(--border);color:var(--cyan);
+      padding:6px 10px;font-family:'Share Tech Mono',monospace;font-size:.8rem;
+      outline:none;border-radius:2px;
+    }
+    .f-group input:focus,.f-group select:focus{border-color:var(--cyan);box-shadow:0 0 6px rgba(0,229,255,.2);}
+    .exec-btn{
+      background:transparent;border:1px solid var(--cyan);color:var(--cyan);
+      padding:7px 18px;font-family:'Orbitron',sans-serif;font-size:.65rem;
+      font-weight:700;letter-spacing:.12em;cursor:pointer;
+      transition:all .2s;position:relative;overflow:hidden;
+    }
+    .exec-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+      background:linear-gradient(90deg,transparent,rgba(0,229,255,.1),transparent);
+      transition:.4s;}
+    .exec-btn:hover{background:rgba(0,229,255,.08);box-shadow:var(--glow-c);}
+    .exec-btn:hover::before{left:100%;}
+
+    /* ── KPI GRID ── */
+    .kpi-grid{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;}
+    .kpi-card{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:4px;padding:12px 16px;min-width:120px;flex:1;
+      position:relative;overflow:hidden;
+    }
+    .kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:var(--cyan);opacity:.3;}
+    .kpi-card .lbl{font-size:.6rem;color:var(--sub);letter-spacing:.1em;margin-bottom:6px;}
+    .kpi-card .val{font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;line-height:1;}
+    .kpi-card .val.c{color:var(--cyan);text-shadow:var(--glow-c);}
+    .kpi-card .val.g{color:var(--green);text-shadow:var(--glow-g);}
+    .kpi-card .val.r{color:var(--red);text-shadow:var(--glow-r);}
+    .kpi-card .val.s{color:var(--sub);}
+
+    /* ── MISSION CARDS ── */
+    #p-table-wrap,#i-table-wrap{display:flex;flex-direction:column;gap:10px;}
+    .mission-card{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:4px;overflow:hidden;transition:border-color .2s;
+    }
+    .mission-card:hover{border-color:rgba(0,229,255,.3);}
+    .mission-card.card-pass{border-left:3px solid var(--green);}
+    .mission-card.card-fail{border-left:3px solid var(--red);}
+    .mc-head{
+      display:flex;align-items:center;gap:12px;padding:10px 14px;
+      border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;
+      user-select:none;
+    }
+    .mc-head:hover{background:rgba(255,255,255,.02);}
+    .mc-date{font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--sub);min-width:90px;}
+    .phase-badge{
+      font-family:'Orbitron',sans-serif;font-size:.6rem;font-weight:700;
+      padding:3px 8px;border-radius:2px;letter-spacing:.08em;white-space:nowrap;
+    }
+    .pb-ph1{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid rgba(0,229,255,.3);}
+    .pb-ph2{background:rgba(191,95,255,.12);color:var(--purple);border:1px solid rgba(191,95,255,.3);}
+    .pb-ph3{background:rgba(255,45,85,.12);color:var(--red);border:1px solid rgba(255,45,85,.3);}
+    .pb-ph4{background:rgba(255,107,0,.12);color:var(--orange);border:1px solid rgba(255,107,0,.3);}
+    .pb-ph5{background:rgba(57,255,20,.12);color:var(--green);border:1px solid rgba(57,255,20,.3);}
+    .pb-ph6{background:rgba(74,122,155,.12);color:var(--sub);border:1px solid rgba(74,122,155,.3);}
+    .pb-icp{background:rgba(191,95,255,.15);color:var(--purple);border:1px solid rgba(191,95,255,.4);}
+    .mc-rpt{font-size:.65rem;color:var(--sub);margin-left:4px;}
+    .mc-score-wrap{margin-left:auto;display:flex;align-items:center;gap:10px;}
+    .mc-bar-outer{width:80px;height:6px;background:rgba(255,255,255,.08);border-radius:1px;overflow:hidden;}
+    .mc-bar-inner{height:100%;border-radius:1px;transition:width .5s;}
+    .mc-pct{font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;min-width:38px;text-align:right;}
+    .mc-result{
+      font-family:'Orbitron',sans-serif;font-size:.6rem;font-weight:700;
+      padding:3px 9px;border-radius:2px;letter-spacing:.1em;white-space:nowrap;
+    }
+    .res-pass{background:rgba(57,255,20,.15);color:var(--green);border:1px solid rgba(57,255,20,.3);text-shadow:var(--glow-g);}
+    .res-fail{background:rgba(255,45,85,.12);color:var(--red);border:1px solid rgba(255,45,85,.3);}
+    .mc-toggle{color:var(--sub);font-size:.7rem;transition:.2s;margin-left:6px;}
+    /* task list (collapsible) */
+    .mc-tasks{padding:0 14px 12px;display:none;}
+    .mc-tasks.open{display:block;}
+    .task-row{
+      display:flex;align-items:flex-start;gap:10px;
+      padding:7px 0;border-bottom:1px solid rgba(255,255,255,.03);
+    }
+    .task-row:last-child{border-bottom:none;}
+    .task-icon{
+      width:22px;height:22px;border-radius:2px;display:flex;align-items:center;
+      justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;margin-top:1px;
+    }
+    .ti-pass{background:rgba(57,255,20,.15);color:var(--green);border:1px solid rgba(57,255,20,.3);}
+    .ti-fail{background:rgba(255,45,85,.12);color:var(--red);border:1px solid rgba(255,45,85,.3);}
+    .ti-na{background:rgba(74,122,155,.1);color:var(--sub);border:1px solid rgba(74,122,155,.2);}
+    .task-info{flex:1;}
+    .task-desc{font-size:.75rem;color:var(--text);line-height:1.4;}
+    .task-th{font-size:.72rem;color:var(--cyan);opacity:.7;margin-top:1px;font-family:'Segoe UI',sans-serif;letter-spacing:0;}
+    .task-detail{font-size:.67rem;color:var(--sub);margin-top:2px;}
+    .task-w{
+      font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--sub);
+      white-space:nowrap;margin-top:3px;
+    }
+    .task-w span{color:var(--yellow);}
+    /* empty / loading */
+    .sys-msg{
+      border:1px solid var(--border);border-radius:4px;padding:32px;
+      text-align:center;color:var(--sub);font-size:.8rem;letter-spacing:.08em;
+    }
+    .sys-msg::before{content:'> ';color:var(--cyan);}
+    .blink{animation:blink .8s step-end infinite;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+    .err-box{background:rgba(255,45,85,.08);border:1px solid rgba(255,45,85,.3);
+      border-radius:4px;padding:14px;color:var(--red);font-size:.8rem;}
+    /* legend */
+    .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.65rem;color:var(--sub);
+      margin-bottom:16px;letter-spacing:.06em;}
+    .legend span{display:flex;align-items:center;gap:5px;}
+    /* section title */
+    .sec-title{
+      font-family:'Orbitron',sans-serif;font-size:.65rem;color:var(--sub);
+      letter-spacing:.15em;margin-bottom:14px;
+      display:flex;align-items:center;gap:8px;
+    }
+    .sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+    .note{font-size:.73rem;color:var(--sub);margin-top:10px;line-height:1.6;}
+
+    /* ── MOBILE RESPONSIVE ── */
+    @media(max-width:600px){
+      body{padding:0;}
+      .hdr{padding:12px 14px;gap:10px;}
+      .hdr-logo{height:40px;width:40px;}
+      .hdr-title{font-size:.95rem;letter-spacing:.05em;}
+      .hdr-sub{font-size:.57rem;}
+      .hdr-status{display:none;}
+      .tab-bar{padding:0 8px;}
+      .tab-btn{padding:9px 10px;font-size:.58rem;letter-spacing:.05em;}
+      .tab-pane{padding:10px;}
+      .filters{gap:8px;}
+      .f-group{width:100%;}
+      .f-group input,.f-group select{font-size:.78rem;padding:8px 10px;width:100%;}
+      .exec-btn{width:100%;padding:11px;font-size:.7rem;margin-top:4px;}
+      .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+      .kpi-card{padding:10px 12px;min-width:unset;}
+      .kpi-card .val{font-size:1.5rem;}
+      .kpi-card .lbl{font-size:.58rem;}
+      .mc-head{flex-wrap:wrap;gap:6px;padding:10px;}
+      .mc-date{font-size:.65rem;min-width:unset;}
+      .phase-badge{font-size:.55rem;padding:2px 6px;}
+      .mc-score-wrap{width:100%;justify-content:space-between;margin-top:6px;}
+      .mc-bar-outer{flex:1;max-width:80px;}
+      .mc-pct{font-size:.7rem;min-width:32px;}
+      .mc-result{font-size:.55rem;padding:2px 7px;}
+      .mc-tasks{padding:0 10px 10px;}
+      .task-row{gap:8px;padding:8px 0;}
+      .task-icon{width:22px;height:22px;font-size:.7rem;flex-shrink:0;}
+      .task-desc{font-size:.75rem;}
+      .task-th{font-size:.7rem;}
+      .task-detail{font-size:.65rem;}
+      .task-w{font-size:.6rem;}
+      .sec-title{font-size:.6rem;}
+    }
+    @media(max-width:380px){
+      .hdr-title{font-size:.82rem;}
+      .kpi-card .val{font-size:1.3rem;}
+      .tab-btn{padding:8px 7px;font-size:.55rem;}
+    }
+
+    /* ── DAILY BRIEF ── */
+    .crew-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--card);border:1px solid var(--border);
+      border-radius:4px;padding:10px 16px;margin-bottom:16px;
+    }
+    .crew-num{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;color:var(--cyan);text-shadow:var(--glow-c);}
+    .crew-label{font-size:.7rem;color:var(--sub);letter-spacing:.08em;}
+    .crew-mission{font-size:.75rem;color:var(--green);margin-top:2px;}
+    .phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+    .phase-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:12px;position:relative;overflow:hidden;}
+    .phase-card.pc-pass{border-top:2px solid var(--green);}
+    .phase-card.pc-fail{border-top:2px solid var(--red);}
+    .phase-card.pc-warn{border-top:2px solid var(--yellow);}
+    .phase-card.pc-na{border-top:2px solid var(--border);opacity:.5;}
+    .pc-name{font-family:'Orbitron',sans-serif;font-size:.58rem;color:var(--sub);letter-spacing:.08em;margin-bottom:6px;}
+    .pc-time{font-size:.6rem;color:var(--sub);margin-bottom:6px;}
+    .pc-score{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:900;line-height:1;}
+    .pc-rpt{font-size:.62rem;color:var(--sub);margin-top:3px;}
+    .daily-score-wrap{
+      background:var(--card);border:1px solid var(--border);border-radius:4px;
+      padding:16px;margin-bottom:18px;display:flex;align-items:center;gap:16px;
+    }
+    .daily-score{font-family:'Orbitron',sans-serif;font-size:2.8rem;font-weight:900;line-height:1;}
+    .gaps-box{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:14px;margin-bottom:16px;}
+    .gaps-title{font-family:'Orbitron',sans-serif;font-size:.62rem;color:var(--yellow);letter-spacing:.1em;margin-bottom:10px;}
+    .gap-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+    .gap-item:last-child{border-bottom:none;}
+    .gap-num{font-family:'Orbitron',sans-serif;font-size:.65rem;color:var(--yellow);min-width:18px;}
+    .gap-text{font-size:.75rem;color:var(--text);}
+    .gap-sub{font-size:.65rem;color:var(--sub);margin-top:1px;}
+    .brief-btn{
+      background:transparent;border:1px solid var(--yellow);color:var(--yellow);
+      padding:10px 20px;font-family:'Orbitron',sans-serif;font-size:.65rem;
+      font-weight:700;letter-spacing:.1em;cursor:pointer;width:100%;
+      transition:all .2s;
+    }
+    .brief-btn:hover{background:rgba(255,214,0,.08);box-shadow:0 0 12px rgba(255,214,0,.2);}
+    /* Brief modal */
+    .brief-modal-overlay{
+      display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+      background:rgba(0,0,0,.85);z-index:2000;align-items:center;justify-content:center;
+    }
+    .brief-modal-overlay.open{display:flex;}
+    .brief-modal{
+      background:#050a0e;border:1px solid var(--yellow);border-radius:6px;
+      padding:24px;max-width:420px;width:90%;position:relative;
+    }
+    .brief-modal-close{
+      position:absolute;top:10px;right:14px;background:none;border:none;
+      color:var(--sub);font-size:1.2rem;cursor:pointer;
+    }
+    .brief-motto{
+      text-align:center;font-family:'Orbitron',sans-serif;font-size:.7rem;
+      color:var(--yellow);letter-spacing:.15em;margin-bottom:16px;
+      text-shadow:0 0 8px rgba(255,214,0,.4);
+    }
+    .brief-header{font-family:'Orbitron',sans-serif;font-size:.65rem;color:var(--sub);letter-spacing:.1em;margin-bottom:10px;}
+    .brief-task{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+    .brief-task:last-child{border-bottom:none;}
+    .brief-task-num{font-family:'Orbitron',sans-serif;font-size:.65rem;color:var(--yellow);min-width:20px;}
+    .brief-task-text{font-size:.78rem;color:var(--text);line-height:1.4;}
+    .brief-task-sub{font-size:.67rem;color:var(--sub);margin-top:2px;}
+    .brief-print-btn{
+      background:var(--yellow);color:#000;border:none;width:100%;
+      padding:10px;font-family:'Orbitron',sans-serif;font-size:.68rem;
+      font-weight:700;letter-spacing:.1em;cursor:pointer;margin-top:14px;
+    }
+
+    /* ── WEEKLY REPORT ── */
+    .week-hdr{
+      background:var(--card);border:1px solid var(--border);border-radius:4px;
+      padding:14px 16px;margin-bottom:16px;
+      display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    }
+    .week-num{font-family:'Orbitron',sans-serif;font-size:1.6rem;font-weight:900;color:var(--cyan);text-shadow:var(--glow-c);}
+    .week-info{flex:1;}
+    .week-score-big{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;margin-left:auto;}
+    .trend-tag{font-size:.65rem;padding:2px 8px;border-radius:3px;font-weight:600;margin-left:6px;}
+    .tr-up{background:rgba(57,255,20,.15);color:var(--green);}
+    .tr-dn{background:rgba(255,45,85,.12);color:var(--red);}
+    .tr-new{background:rgba(74,122,155,.15);color:var(--sub);}
+    /* Heatmap */
+    .heatmap-wrap{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:14px;margin-bottom:16px;overflow-x:auto;}
+    .heatmap-title{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--sub);letter-spacing:.1em;margin-bottom:12px;}
+    .heatmap{display:grid;gap:4px;}
+    .hm-row{display:flex;align-items:center;gap:4px;}
+    .hm-label{font-size:.6rem;color:var(--sub);width:80px;flex-shrink:0;letter-spacing:.04em;}
+    .hm-cell{
+      width:30px;height:30px;border-radius:3px;display:flex;align-items:center;
+      justify-content:center;font-size:.55rem;font-weight:700;cursor:help;
+      transition:transform .1s;flex-shrink:0;
+    }
+    .hm-cell:hover{transform:scale(1.2);z-index:10;position:relative;}
+    .hm-pass{background:rgba(57,255,20,.2);color:var(--green);border:1px solid rgba(57,255,20,.3);}
+    .hm-warn{background:rgba(255,214,0,.15);color:var(--yellow);border:1px solid rgba(255,214,0,.3);}
+    .hm-fail{background:rgba(255,45,85,.15);color:var(--red);border:1px solid rgba(255,45,85,.3);}
+    .hm-na{background:rgba(255,255,255,.04);color:var(--sub);border:1px solid var(--border);}
+    .hm-day-label{font-size:.58rem;color:var(--sub);width:30px;text-align:center;flex-shrink:0;}
+    .top-gaps{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:14px;margin-bottom:16px;}
+    .focus-box{background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.15);border-radius:4px;padding:12px;margin-bottom:16px;}
+    .focus-title{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--cyan);letter-spacing:.1em;margin-bottom:8px;}
+    .focus-item{font-size:.75rem;color:var(--text);padding:4px 0;display:flex;gap:8px;}
+    .focus-item::before{content:'→';color:var(--cyan);flex-shrink:0;}
+
+    /* ── SEASON 12W ── */
+    .season-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+    .sm-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:10px 14px;flex:1;min-width:100px;}
+    .sm-label{font-size:.6rem;color:var(--sub);letter-spacing:.08em;margin-bottom:4px;}
+    .sm-val{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;color:var(--cyan);}
+    .season-chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:16px;margin-bottom:16px;overflow-x:auto;}
+    .season-chart-title{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--sub);letter-spacing:.1em;margin-bottom:12px;}
+    .crew-legend{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap;}
+    .cl-item{display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--sub);}
+    .cl-dot{width:10px;height:10px;border-radius:50%;}
+    .phase-weakness{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:14px;margin-bottom:16px;}
+    .pw-title{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--sub);letter-spacing:.1em;margin-bottom:12px;}
+    .pw-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+    .pw-row:last-child{border-bottom:none;}
+    .pw-phase{font-size:.62rem;color:var(--sub);width:140px;flex-shrink:0;letter-spacing:.04em;}
+    .pw-bar-outer{flex:1;background:rgba(255,255,255,.06);border-radius:2px;height:8px;overflow:hidden;}
+    .pw-bar-inner{height:100%;border-radius:2px;transition:width .6s;}
+    .pw-pct{font-family:'Orbitron',sans-serif;font-size:.65rem;min-width:38px;text-align:right;}
+    .pw-status{font-size:.6rem;margin-left:4px;}
+    .week-calendar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+    .wc-cell{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:10px;text-align:center;}
+    .wc-cell.wc-active{border-color:var(--cyan);}
+    .wc-cell.wc-done{opacity:.7;}
+    .wc-week{font-family:'Orbitron',sans-serif;font-size:.58rem;color:var(--sub);margin-bottom:4px;}
+    .wc-crew{font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;}
+    .wc-score{font-size:.65rem;margin-top:3px;}
+
+    @media(max-width:600px){
+      .phase-grid{grid-template-columns:repeat(2,1fr);}
+      .week-calendar{grid-template-columns:repeat(3,1fr);}
+      .hm-cell{width:26px;height:26px;}
+      .hm-label{width:65px;font-size:.55rem;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <img src="06_สื่อ/logo/LOGO สน.png" alt="สน.ปทุมวัน" class="hdr-logo" onerror="this.style.display='none'">
+    <div>
+      <div class="hdr-title">PATROL OPS // PTW</div>
+      <div class="hdr-sub">PHASE-BASED COMPLIANCE SYSTEM &nbsp;|&nbsp; สน.ปทุมวัน</div>
+    </div>
+    <div class="hdr-status">
+      <span class="status-dot"></span>
+      <span class="status-txt">FIREBASE LIVE</span>
+      <div style="font-size:.7rem;color:var(--cyan);letter-spacing:.08em;font-family:'Orbitron',sans-serif;margin-top:2px" id="hdr-clock">--:--:--</div>
+      <div style="font-size:.6rem;color:var(--sub);letter-spacing:.06em" id="last-sync">SYNCING...</div>
+    </div>
+    <button onclick="loadData()" title="Refresh now" style="background:transparent;border:1px solid var(--border);color:var(--sub);padding:6px 10px;font-size:.75rem;cursor:pointer;border-radius:3px;letter-spacing:.05em;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--sub)'">🔄</button>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('patrol',this)">🚔 &nbsp;PATROL UNITS</button>
+    <button class="tab-btn" onclick="switchTab('icp',this)">🎯 &nbsp;ICP SQUAD</button>
+    <button class="tab-btn" onclick="switchTab('brief',this)">📊 &nbsp;DAILY BRIEF</button>
+    <button class="tab-btn" onclick="switchTab('weekly',this)">📅 &nbsp;WEEKLY REPORT</button>
+    <button class="tab-btn" onclick="switchTab('season',this)">🏆 &nbsp;SEASON 12W</button>
+  </div>
+
+  <!-- ══════════════ PATROL TAB ══════════════ -->
+  <div id="tab-patrol" class="tab-pane active">
+    <div class="filters">
+      <div class="f-group">
+        <label>SHIFT DATE <span style="font-size:.55rem;color:var(--sub)">(เวร 08:00 → +1 08:00)</span></label>
+        <input type="date" id="p-shift-date" value="2026-05-04">
+      </div>
+      <div class="f-group">
+        <label>VIEW MODE</label>
+        <select id="p-mode" onchange="onPatrolModeChange()">
+          <option value="single">รายวัน (1 เวร — Ph.1–6)</option>
+          <option value="range">ช่วงวันที่</option>
+        </select>
+      </div>
+      <div class="f-group" id="p-range-extra" style="display:none">
+        <label>ถึงวันที่</label>
+        <input type="date" id="p-end" value="2026-05-10">
+      </div>
+      <div class="f-group"><label>PHASE FILTER</label>
+        <select id="p-phase">
+          <option value="">ALL PHASES</option>
+          <option value="ph1">PH.1 — LOW→BUILD (08–12)</option>
+          <option value="ph2">PH.2 — BUILD UP (12–17)</option>
+          <option value="ph3">PH.3 — RED ZONE (15–22)</option>
+          <option value="ph4">PH.4 — HIGH FRICTION (21–00)</option>
+          <option value="ph5">PH.5 — TARGETED RISK (00–03 +1)</option>
+          <option value="ph6">PH.6 — STABILIZE (02–08 +1)</option>
+        </select>
+      </div>
+      <button class="exec-btn" onclick="analyzePatrol()">▶ EXECUTE</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="lbl">MISSIONS ANALYZED</div><div class="val c" id="p-total">—</div></div>
+      <div class="kpi-card"><div class="lbl">OBJECTIVES CLEARED</div><div class="val g" id="p-pass">—</div></div>
+      <div class="kpi-card"><div class="lbl">OBJECTIVES FAILED</div><div class="val r" id="p-fail">—</div></div>
+      <div class="kpi-card"><div class="lbl">COMPLIANCE SCORE</div><div class="val c" id="p-rate">—</div></div>
+      <div class="kpi-card"><div class="lbl">TOTAL REPORTS</div><div class="val s" id="p-reports">—</div></div>
+    </div>
+
+    <div class="sec-title">MISSION LOG</div>
+    <div id="p-table-wrap"><div class="sys-msg">CONNECTING TO FIREBASE <span class="blink">_</span></div></div>
+  </div>
+
+  <!-- ══════════════ ICP TAB ══════════════ -->
+  <div id="tab-icp" class="tab-pane">
+    <div class="filters">
+      <div class="f-group"><label>DATE FROM</label><input type="date" id="i-start" value="2026-05-01"></div>
+      <div class="f-group"><label>DATE TO</label><input type="date" id="i-end" value="2026-05-02"></div>
+      <button class="exec-btn" onclick="analyzeICP()">▶ EXECUTE</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="lbl">DAYS ANALYZED</div><div class="val" style="color:var(--purple);text-shadow:0 0 8px #bf5fff" id="i-total">—</div></div>
+      <div class="kpi-card"><div class="lbl">OBJECTIVES CLEARED</div><div class="val g" id="i-pass">—</div></div>
+      <div class="kpi-card"><div class="lbl">OBJECTIVES FAILED</div><div class="val r" id="i-fail">—</div></div>
+      <div class="kpi-card"><div class="lbl">COMPLIANCE SCORE</div><div class="val" style="color:var(--purple)" id="i-rate">—</div></div>
+      <div class="kpi-card"><div class="lbl">ICP REPORTS</div><div class="val s" id="i-reports">—</div></div>
+    </div>
+
+    <div class="sec-title">ICP MISSION LOG</div>
+    <div id="i-table-wrap"><div class="sys-msg">AWAITING DATA <span class="blink">_</span></div></div>
+  </div>
+
+  <!-- ══════════════ DAILY BRIEF TAB ══════════════ -->
+  <div id="tab-brief" class="tab-pane">
+    <div class="filters">
+      <div class="f-group"><label>DATE</label><input type="date" id="b-date" value="2026-05-02"></div>
+      <button class="exec-btn" onclick="analyzeDailyBrief()">▶ EXECUTE</button>
+    </div>
+    <div id="b-crew-badge"></div>
+    <div class="phase-grid" id="b-phase-grid"><div class="sys-msg">AWAITING DATA <span class="blink">_</span></div></div>
+    <div class="daily-score-wrap" id="b-daily-score" style="display:none"></div>
+    <div class="gaps-box" id="b-gaps" style="display:none"></div>
+    <button class="brief-btn" onclick="openBriefModal()" style="display:none" id="b-brief-btn">📋 &nbsp;GENERATE PRE-SHIFT BRIEF</button>
+  </div>
+
+  <!-- ══════════════ WEEKLY REPORT TAB ══════════════ -->
+  <div id="tab-weekly" class="tab-pane">
+    <div class="filters">
+      <div class="f-group"><label>WEEK START (MON)</label><input type="date" id="w-start" value="2026-04-27"></div>
+      <button class="exec-btn" onclick="analyzeWeeklyReport()">▶ EXECUTE</button>
+    </div>
+    <div class="week-hdr" id="w-header"><div class="sys-msg">AWAITING DATA <span class="blink">_</span></div></div>
+    <div class="heatmap-wrap" id="w-heatmap"></div>
+    <div class="top-gaps" id="w-gaps"></div>
+  </div>
+
+  <!-- ══════════════ SEASON 12W TAB ══════════════ -->
+  <div id="tab-season" class="tab-pane">
+    <div id="s-content"><div class="sys-msg">CONNECTING TO FIREBASE <span class="blink">_</span></div></div>
+  </div>
+
+  <!-- BRIEF MODAL -->
+  <div class="brief-modal-overlay" id="brief-modal">
+    <div class="brief-modal">
+      <button class="brief-modal-close" onclick="closeBriefModal()">✕</button>
+      <div id="brief-modal-content"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+  firebase.initializeApp({
+    apiKey:"AIzaSyCDCb_pVAlzyhmfz1CfsHT3mMpKhZX2Obw",
+    authDomain:"pathumwan-ops.firebaseapp.com",
+    databaseURL:"https://pathumwan-ops-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId:"pathumwan-ops",storageBucket:"pathumwan-ops.firebasestorage.app",
+    messagingSenderId:"885912094879",appId:"1:885912094879:web:812e36a0248d56907f3aaa"
+  });
+  const db=firebase.database();
+
+  function loadData(){
+    const statusEl=document.querySelector('.status-txt');
+    if(statusEl)statusEl.textContent='LOADING...';
+    db.ref('sn_pathumwan/patrols').once('value').then(snap=>{
+      const raw=snap.val()||{};
+      allPatrols=Object.values(raw).filter(p=>p&&p.ts).sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+      if(statusEl)statusEl.textContent='FIREBASE LIVE';
+      const syncEl=document.getElementById('last-sync');
+      if(syncEl){const b=new Date(new Date().getTime()+7*3600000);syncEl.textContent='SYNC '+b.toISOString().slice(11,16)+' BKK';}
+      analyzePatrol();
+      analyzeDailyBrief();
+      analyzeICP();
+      analyzeWeeklyReport();
+      analyzeSeasonTracker();
+    }).catch(err=>{
+      if(statusEl)statusEl.textContent='FIREBASE ERROR';
+      console.error('Firebase load error:',err);
+    });
+  }
+
+  // auto-load เมื่อหน้าโหลด
+  window.addEventListener('load',()=>{
+    loadData();
+    setInterval(loadData,60000);
+    // BKK clock
+    function tickClock(){
+      const b=new Date(new Date().getTime()+7*3600000);
+      const el=document.getElementById('hdr-clock');
+      if(el)el.textContent=b.toISOString().slice(11,19)+' BKK';
+    }
+    tickClock();
+    setInterval(tickClock,1000);
+  });
+
+  let allPatrols=[];
+
+  // ── LINE Compliance Alert ──────────────────────────────────────────────
+  // แก้ URL ให้ตรงกับ Vercel project ของคุณ (เช่น https://pathumwan-ops.vercel.app)
+  const COMPLIANCE_ALERT_URL = 'https://pathumwan-ops.vercel.app/api/compliance-alert';
+
+  // ── สรุปรายเฟส (trigger ทันทีที่เฟสจบ) ──
+  const _sentKeys=new Set();
+  function maybeSendPhaseAlert(date, phId, phName, pct, passed, nRpts, tasks) {
+    const key=`ptw_phase_${date}_${phId}`;
+    if(_sentKeys.has(key)||localStorage.getItem(key))return;
+    _sentKeys.add(key);
+    localStorage.setItem(key,'1');
+    fetch(COMPLIANCE_ALERT_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        type:'phase', date,
+        phase:{id:phId,name:phName,pct,passed,n:nRpts},
+        tasks:tasks.map(r=>({desc:r.task.desc,th:r.task.th||'',pass:r.pass,detail:r.detail,w:r.task.w}))
+      })
+    }).catch(()=>{localStorage.removeItem(key);});
+  }
+
+  // ── สรุปประจำวัน (trigger หลังเวรปิด 08:00 nextDay + ครบทุกเฟส) ──
+  function maybeSendComplianceAlert(date, crew, overallPct, overallPass, totalPhases, phases=[]) {
+    const key = `ptw_daily_${date}_c${crew}`;
+    if (_sentKeys.has(key)||localStorage.getItem(key)) return;
+    _sentKeys.add(key);
+    localStorage.setItem(key, '1');
+    fetch(COMPLIANCE_ALERT_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ type:'daily', date, crew, overallPct, overallPass, totalPhases, phases })
+    }).catch(() => { localStorage.removeItem(key); });
+  }
+  // ─────────────────────────────────────────────────────────────────────
+
+  const LOCS={
+    'PCT-01':{lat:13.7463,lng:100.5307,r:200},
+    'PCT-02':{lat:13.7508,lng:100.5216,r:400},
+    'PCT-00':{lat:13.74801781508335,lng:100.53127197638834,r:200},
+    'UTHEN': {lat:13.741943896048978,lng:100.53064983632568,r:300},
+    'ITPC':  {lat:13.747492837303467,lng:100.52563955283729,r:300},
+  };
+
+  const ZONE_MAP=[
+    {zone:'ร้านค้าทอง MBK',          kw:['mbk','เอ็มบีเค','เอมบีเค','ทองมบก','ทอง mbk','mbk gold']},
+    {zone:'ร้านค้าทอง โลตัส พระราม 1',kw:['โลตัส','lotus','โลตัสพระราม','ทองโลตัส']},
+    {zone:'โซนห้างสรรพสินค้า',        kw:['สยาม','siam','พารากอน','paragon','เซ็นทรัลเวิลด์','เซนทรัลเวิล','central world','cwt','ctw',
+                                           'สยามเซ็นเตอร์','สยามพารากอน','สยามสแควร์',
+                                           'สยามดิส','สยามดีส','สยามดิด','discovery',
+                                           'mbk','เอ็มบีเค','เอมบีเค',
+                                           'โลตัส','lotus','โลตัด','loctus',
+                                           'สามย่านมิตรทาวน์','สามยานมิตรทาวน์','สามย่านมิทาวน์','samyan mitrtown','samyan','สามยาน']},
+    {zone:'ถนนบรรทัดทอง',             kw:['บรรทัดทอง','banthat','บรรทัด ทอง','ถ.บรรทัด']},
+    {zone:'แขวงรองเมือง',             kw:['รองเมือง','ร้องเมือง','รองเมื่อง','ถ.รองเมือง','ถนนรองเมือง',
+                                           'รองเมือง ซ','รองเมืองซ','ซ.รองเมือง','ร.6 ซ.15','ร6 ซ15',
+                                           'พระราม 6 ซ','ถ.พระราม 6',
+                                           'วัดบรมนิวาส','บรมนิวาส',
+                                           'จรัสเมือง','จรัดเมือง','จรัสเมอง',
+                                           'ตรอกสลักหิน','ตรอกสลัดหิน','สลักหิน',
+                                           'ส.สง่า','ซ.สง่า','สง่า',
+                                           'เจริญเมือง','เจรืญเมือง','เจรียเมือง',
+                                           'บรรทัดทอง','บรรทัด ทอง','banthat',
+                                           'หัวลำโพง','หัวลำโพ','รางรถไฟ','ราางรถไฟ']},
+    {zone:'มทร.อุเทนถวาย',            kw:['อุเทน','อุเทนถวาย','uthen','มทร','ราชมงคล']},
+    {zone:'PCT-01 สกายวอล์ค',         kw:['สกายวอล์ค','สกายวอร์ค','skywalk','skyway','bts siam','หน้า bts','แยกปทุมวัน']},
+    {zone:'สถาบันเทคโนโลยีปทุมวัน',   kw:['สถาบันเทคโนโลยีปทุมวัน','เทคโนโลยีปทุมวัน','สทป','itpc',
+                                           'pathumwan institute','pathumwan tech',
+                                           'เทคโนปทุม','เทคโนปทุน','เทคโน','เทกโน',
+                                           'ปทุมวันเทค','ปทุมวันเทก']},
+  ];
+
+  const PHASES=[
+    {id:'ph1',name:'PH.1 // LOW→BUILD',   cls:'pb-ph1',startH:8, endH:12,tasks:[
+      {id:'freq',desc:'REPORT FREQ ≥1/HR',   th:'รายงาน ≥1 ครั้ง/ชั่วโมง',        w:3,type:'freq'},
+      {id:'p01', desc:'PCT-01 ±200M CHECK',  th:'ตรวจพื้นที่ PCT-01 (สกายวอล์ค)',  w:3,type:'pct',loc:'PCT-01'},
+    ]},
+    {id:'ph2',name:'PH.2 // BUILD UP',     cls:'pb-ph2',startH:12,endH:17,tasks:[
+      {id:'freq',desc:'REPORT FREQ ≥1/HR',   th:'รายงาน ≥1 ครั้ง/ชั่วโมง',        w:3,type:'freq'},
+      {id:'p01', desc:'PCT-01 ±200M CHECK',  th:'ตรวจพื้นที่ PCT-01 (สกายวอล์ค)',  w:2,type:'pct',loc:'PCT-01'},
+      {id:'mall',desc:'MALL ZONE ≥1 RPT',    th:'โซนห้างสรรพสินค้า ≥1 รายงาน',    w:2,type:'zone',zone:'โซนห้างสรรพสินค้า'},
+    ]},
+    {id:'ph3',name:'PH.3 // ⚠ RED ZONE',  cls:'pb-ph3',startH:15,endH:22,tasks:[
+      {id:'freq',desc:'REPORT FREQ ≥1/HR',   th:'รายงาน ≥1 ครั้ง/ชั่วโมง',        w:3,type:'freq'},
+      {id:'p01', desc:'PCT-01 ±200M CHECK',  th:'ตรวจพื้นที่ PCT-01 (สกายวอล์ค)',  w:2,type:'pct',loc:'PCT-01'},
+      {id:'mall',desc:'MALL ZONE ≥2 RPT',    th:'โซนห้าง ≥2 รายงาน (ความถี่สูง)',  w:2,type:'zone',zone:'โซนห้างสรรพสินค้า',min:2},
+      {id:'gmbk',desc:'GOLD MBK SWEEP',      th:'ผ่านหน้าร้านทอง MBK',             w:1,type:'zone',zone:'ร้านค้าทอง MBK'},
+      {id:'glot',desc:'GOLD LOTUS SWEEP',    th:'ผ่านหน้าร้านทอง โลตัส พระราม 1',  w:1,type:'zone',zone:'ร้านค้าทอง โลตัส พระราม 1'},
+    ]},
+    {id:'ph4',name:'PH.4 // HIGH FRICTION',cls:'pb-ph4',startH:21,endH:24,tasks:[
+      {id:'freq',desc:'REPORT FREQ ≥1/HR',   th:'รายงาน ≥1 ครั้ง/ชั่วโมง',        w:3,type:'freq'},
+      {id:'p01', desc:'PCT-01 ±200M CHECK',  th:'ตรวจพื้นที่ PCT-01 (สกายวอล์ค)',  w:2,type:'pct',loc:'PCT-01'},
+      {id:'p02', desc:'PCT-02 ZONE CHECK',   th:'ตรวจพื้นที่ PCT-02 (ร.6 ซ.15)',   w:2,type:'pct',loc:'PCT-02'},
+      {id:'bant',desc:'BANTHAT RD SWEEP',    th:'ตรวจถนนบรรทัดทอง',                w:1,type:'zone',zone:'ถนนบรรทัดทอง'},
+    ]},
+    {id:'ph5',name:'PH.5 // TARGETED RISK',cls:'pb-ph5',startH:0, endH:3, nextDay:true, tasks:[
+      {id:'freq',desc:'REPORT FREQ ≥1/HR',   th:'รายงาน ≥1 ครั้ง/ชั่วโมง',        w:3,type:'freq'},
+      {id:'p02', desc:'PCT-02 ZONE CHECK',   th:'ตรวจพื้นที่ PCT-02 (ร.6 ซ.15)',   w:3,type:'pct',loc:'PCT-02'},
+      {id:'rong',desc:'RONG MUEANG SWEEP',   th:'ตรวจแขวงรองเมือง',                w:2,type:'zone',zone:'แขวงรองเมือง'},
+    ]},
+    {id:'ph6',name:'PH.6 // STABILIZE',    cls:'pb-ph6',startH:2, endH:8, nextDay:true,tasks:[
+      {id:'freq',desc:'REPORT FREQ ≥1/HR',     th:'รายงาน ≥1 ครั้ง/ชั่วโมง',      w:3,type:'freq'},
+      {id:'p02', desc:'PCT-02 ±400M (02–05)',  th:'ตรวจ PCT-02 ช่วง 02.00–05.00น.',w:2,type:'pct',loc:'PCT-02',subEndH:5},
+      {id:'rong',desc:'RONG MUEANG SWEEP',     th:'ตรวจแขวงรองเมือง',              w:2,type:'zone',zone:'แขวงรองเมือง'},
+      {id:'p01m',desc:'PCT-01 RETURN (05–08)', th:'กลับ PCT-01 ช่วง 05.00–08.00น.',w:1,type:'pct',loc:'PCT-01',subStartH:5},
+    ]},
+  ];
+
+  const ICP_TASKS=[
+    {id:'freq', desc:'FREQ ≥1/HR (16–24)',              th:'รายงาน ≥1 ครั้ง/ชม. (16.00–24.00น.)',          w:3,type:'freq',startH:16,endH:24},
+    {id:'uthen',desc:'UTHEN CAMPUS CHECK (AFTER 21:00)', th:'ตรวจ มทร.อุเทนถวาย หลัง 21.00น.',             w:3,type:'pct',loc:'UTHEN',subStartH:21},
+    {id:'itpc', desc:'PATHUMWAN INSTITUTE CHECK',        th:'ตรวจ สถาบันเทคโนโลยีปทุมวัน',                 w:2,type:'pct',loc:'ITPC'},
+    {id:'rong', desc:'RONG MUEANG SHOW OF FORCE (22+)', th:'Show of Force แขวงรองเมือง หลัง 22.00น.',     w:2,type:'zone',zone:'แขวงรองเมือง',subStartH:22},
+  ];
+
+  // ── Officer reference table (ไม่ได้ใช้ใน logic — ดูเท่านั้น)
+  // ระบบใช้ buildPhaseOfficerMap() auto-detect จาก report แรกแทน
+  // รองรับการสลับเวร/ทดแทนโดยอัตโนมัติ ไม่ต้องแก้ที่นี่
+  const CREW_PHASE_OFFICERS={
+    1:{
+      ph1:['ณัฐวุฒิ เชื้อ','ชนม์ชนันทร์'],  // ณัฐวุฒิ เชื้อทอง, ชนม์ชนันทร์ จงรักษ์
+      ph2:['ศุภชัย','ชาติสิริ'],             // ศุภชัย น้อมเพชร, ชาติสิริ แสนกลาง
+      ph3:['พงศ์ภัค','พานุ'],                // พงศ์ภัค ช่อเกตุ, พานุ ผิวทน
+      ph4:['รหัท','จุลจักร'],               // รหัท ตู้ทอง, จุลจักร มูลเพชร
+      ph5:['อัชรอฟ'],                       // Flex
+      ph6:['สมัคร'],                        // 2-0: สมัคร พลอยงาม
+    },
+    2:{
+      ph1:['ศิวะกร จงกล','นที'],             // ศิวะกร จงกลศรี, นที รัตนสมบูรณ์
+      ph2:['ธวานนท์','ภูริณัฐ'],              // ธวานนท์ เจริญยศ, ภูริณัฐ ศรีศักดา
+      ph3:['ธนวัฒน์','จักรินทร์'],            // ธนวัฒน์ ประวิชัย, จักรินทร์ บุญสูง
+      ph4:['ปิยณัฐ','ชคัทพล'],               // ปิยณัฐ ชาญชำนิ, ชคัทพล โชคบัณฑิต
+      ph5:['อนันดา'],                        // Flex: อนันดา เพ็ชร์อินทร์
+      ph6:['สมชาย ผม'],                     // 2-0: สมชาย ผมงาม
+    },
+    3:{
+      ph1:['เฉลิมพร ฤทธิ์','ศิวะกร เหมรัษ'], // เฉลิมพร ฤทธิ์บัว, ศิวะกร เหมรัษดานนท์
+      ph2:['สุทัศน์','อภิสิทธิ์'],             // สุทัศน์ เครือแก้ว, อภิสิทธิ์ เทพสกุล
+      ph3:['ฐิติพงศ์','ยุทธพงษ์'],             // ฐิติพงศ์ นาเมืองรักษ์, ยุทธพงษ์ พิมพ์ชัยศรี
+      ph4:['ธีรพล นาราช','ณัฐวุฒิ แก้วอิน'],  // ธีรพล นาราช, ณัฐวุฒิ แก้วอินทร์
+      ph5:['อาทิตย์'],                       // สแปร์: อาทิตย์ จิตรดำหริ
+      // ph6: ว่าง — 2-0=เฉลิมพรซ้ำกับ ph1 → fallback time window
+    },
+  };
+
+  function hav(a,b,c,d){
+    const R=6371000,r=x=>x*Math.PI/180,
+      dA=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;
+    return R*2*Math.atan2(Math.sqrt(dA),Math.sqrt(1-dA));
+  }
+  function bkkH(ts){const d=new Date(new Date(ts).getTime()+7*3600000);return{h:d.getUTCHours(),date:d.toISOString().slice(0,10)};}
+  // shiftDate: report ก่อน 08:00 นับเป็นเวรวันก่อนหน้า (FIXED: UTC arithmetic ป้องกัน timezone bug)
+  function shiftDateOf(ts){const{h,date}=bkkH(ts);if(h<8){const p=date.split('-');const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}return date;}
+  function addDays(dateStr,n){const p=dateStr.split('-');const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+  // ตัด suffix "ผบ.หมู่ (ป.)สน.ปทุมวัน" ที่ Firebase บางครั้งเพิ่มมา → ชื่อสั้น consistent
+  function normalizeOfficerName(n){return(n||'').replace(/\s*ผบ\.หมู่.*$/,'').trim();}
+  function normZone(raw){
+    if(!raw)return'';const s=raw.toLowerCase();
+    for(const{zone,kw}of ZONE_MAP)if(kw.some(k=>s.includes(k)))return zone;
+    return raw;
+  }
+  function inPCT(p,locId,ssH,seH){
+    const loc=LOCS[locId];if(!loc)return false;
+    const{h}=bkkH(p.ts);
+    if(ssH!==undefined&&h<ssH)return false;
+    if(seH!==undefined&&h>=seH)return false;
+    if(p.lat&&p.lng&&p.lat!==0&&p.lng!==0&&hav(p.lat,p.lng,loc.lat,loc.lng)<=loc.r)return true;
+    // PCT-02: GPS only — no zone fallback
+    if(locId==='PCT-02')return false;
+    const nz=normZone(p.zone);
+    if(locId==='PCT-01')return nz==='PCT-01 สกายวอล์ค';
+    if(locId==='UTHEN') return nz==='มทร.อุเทนถวาย';
+    if(locId==='ITPC')  return nz==='สถาบันเทคโนโลยีปทุมวัน';
+    return false;
+  }
+  function inZone(p,zone,ssH,seH){
+    const{h}=bkkH(p.ts);
+    if(ssH!==undefined&&h<ssH)return false;
+    if(seH!==undefined&&h>=seH)return false;
+    // Direct keyword match ต่อ target zone — รองรับ multi-zone (เช่น MBK ตรง mall+ทอง)
+    const s=(p.zone||'').toLowerCase();
+    const entry=ZONE_MAP.find(e=>e.zone===zone);
+    if(entry)return entry.kw.some(k=>s.includes(k));
+    return normZone(p.zone)===zone;
+  }
+
+  // Auto-detect: สแกน report แรกในแต่ละเฟส → ระบุเจ้าหน้าที่เจ้าของเฟสนั้น
+  // แบบ B: กรอง off-duty unit ออก โดยใช้ CREW_PHASE_OFFICERS[patrolUnit] + normalizeOfficerName
+  function buildPhaseOfficerMap(reports, shiftDate){
+    const patrolUnit=shiftDate?getCrewForDate(shiftDate).patrolCrew:null;
+    const unitKW=patrolUnit&&CREW_PHASE_OFFICERS[patrolUnit]
+      ?Object.values(CREW_PHASE_OFFICERS[patrolUnit]).flat():null;
+    const isAllowed=n=>{
+      if(!unitKW)return true; // ไม่มีข้อมูลวงรอบ → ไม่กรอง
+      const norm=normalizeOfficerName(n).toLowerCase();
+      return unitKW.some(k=>norm.includes(k.toLowerCase()));
+    };
+    const sorted=[...reports].sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+    const claimed=new Set();
+    const map={};
+    for(const ph of PHASES){
+      const{startH,endH}=ph;
+      const inWin=sorted.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
+      map[ph.id]=new Set();
+      for(const p of inWin){
+        const main=normalizeOfficerName(p.officer);
+        const partner=normalizeOfficerName(p.partner);
+        if(main&&!claimed.has(main)&&isAllowed(main)){
+          map[ph.id].add(main);claimed.add(main);
+          if(partner&&partner!=='ไม่ระบุ'&&!claimed.has(partner)){map[ph.id].add(partner);claimed.add(partner);}
+          break; // หยุดที่คู่แรกของ unit ที่ยังไม่ถูก claim
+        }
+      }
+    }
+    return map;
+  }
+
+  function evalPhase(phase,reports,phaseOfficerMap){
+    const{startH,endH}=phase;
+    const officers=phaseOfficerMap?[...(phaseOfficerMap[phase.id]||[])]:[];
+    let phR;
+    if(officers.length){
+      // Officer-based: report ของใคร → ของเฟสนั้น (ไม่ขึ้นกับเวลา)
+      phR=reports.filter(p=>{
+        const n=((p.officer||'')+' '+(p.partner||'')).toLowerCase();
+        return officers.some(k=>k&&n.toLowerCase().includes(k.toLowerCase()));
+      });
+    }else{
+      // Fallback: time window (เฟสที่ยังไม่มีรายงาน หรือ auto-detect ยังหาไม่เจอ)
+      phR=reports.filter(p=>{const{h}=bkkH(p.ts);return h>=startH&&h<(endH===24?24:endH);});
+    }
+    const results=[];
+    for(const t of phase.tasks){
+      let pass=false,detail='';
+      if(t.type==='freq'){
+        const hrs=[];for(let h=startH;h<(endH===24?24:endH);h++)hrs.push(h);
+        const cov=new Set(phR.map(p=>bkkH(p.ts).h));
+        const got=hrs.filter(h=>cov.has(h)).length;
+        pass=got===hrs.length;detail=`${got}/${hrs.length} HRS COVERED`;
+      }else if(t.type==='pct'){
+        const m=phR.filter(p=>inPCT(p,t.loc,t.subStartH,t.subEndH));
+        pass=m.length>0;detail=`${m.length} REPORTS IN ZONE`;
+      }else if(t.type==='zone'){
+        const min=t.min||1,m=phR.filter(p=>inZone(p,t.zone,t.subStartH,t.subEndH));
+        pass=m.length>=min;detail=`${m.length}/${min} REQUIRED`;
+      }else{pass=null;detail='MANUAL VERIFY';}
+      results.push({task:t,pass,detail});
+    }
+    const sc=results.filter(r=>r.pass!==null);
+    const score=sc.reduce((a,r)=>a+(r.pass?r.task.w:0),0);
+    const max=sc.reduce((a,r)=>a+r.task.w,0);
+    const pct=max>0?Math.round(score/max*100):0;
+    return{results,score,max,pct,passed:pct>=80,n:phR.length};
+  }
+
+  function evalICP(reports){
+    const icpR=reports.filter(p=>{const{h}=bkkH(p.ts);return h>=16;});
+    const results=[];
+    for(const t of ICP_TASKS){
+      let pass=false,detail='';
+      if(t.type==='freq'){
+        const hrs=[];for(let h=t.startH;h<t.endH;h++)hrs.push(h);
+        const cov=new Set(icpR.map(p=>bkkH(p.ts).h));
+        const got=hrs.filter(h=>cov.has(h)).length;
+        pass=got===hrs.length;detail=`${got}/${hrs.length} HRS COVERED`;
+      }else if(t.type==='pct'){
+        const m=icpR.filter(p=>inPCT(p,t.loc,t.subStartH,t.subEndH));
+        pass=m.length>0;detail=`${m.length} REPORTS IN ZONE`;
+      }else if(t.type==='zone'){
+        const m=icpR.filter(p=>inZone(p,t.zone,t.subStartH,t.subEndH));
+        pass=m.length>0;detail=`${m.length} REPORTS`;
+      }else{pass=null;detail='MANUAL VERIFY';}
+      results.push({task:t,pass,detail});
+    }
+    const sc=results.filter(r=>r.pass!==null);
+    const score=sc.reduce((a,r)=>a+(r.pass?r.task.w:0),0);
+    const max=sc.reduce((a,r)=>a+r.task.w,0);
+    const pct=max>0?Math.round(score/max*100):0;
+    return{results,score,max,pct,passed:pct>=80,n:icpR.length};
+  }
+
+  function missionCard(date,phaseName,phCls,ev,isICP){
+    const bc=ev.pct>=80?'var(--green)':ev.pct>=60?'var(--yellow)':'var(--red)';
+    const cardCls=ev.passed?'card-pass':'card-fail';
+    const resCls=ev.passed?'res-pass':'res-fail';
+    const resTxt=ev.passed?'▶ COMPLETE':'✖ FAILED';
+    const uid='mc'+(Math.random()*1e9|0);
+    const taskRows=ev.results.map(r=>{
+      const iCls=r.pass===null?'ti-na':r.pass?'ti-pass':'ti-fail';
+      const iIcon=r.pass===null?'?':r.pass?'✓':'✗';
+      const wPts=r.pass?r.task.w:0;
+      return`<div class="task-row">
+        <div class="task-icon ${iCls}">${iIcon}</div>
+        <div class="task-info">
+          <div class="task-desc">${r.task.desc}</div>
+          <div class="task-th">${r.task.th||''}</div>
+          <div class="task-detail">${r.detail}</div>
+        </div>
+        <div class="task-w">WT: <span>${r.task.w}</span> | PTS: <span style="color:${r.pass?'var(--green)':'var(--red)'}">${r.pass===null?'–':wPts}</span></div>
+      </div>`;
+    }).join('');
+    return`<div class="mission-card ${cardCls}">
+      <div class="mc-head" onclick="toggleCard('${uid}')">
+        <div class="mc-date">${date}</div>
+        <div class="phase-badge ${phCls}">${phaseName}</div>
+        <div class="mc-rpt">${ev.n} RPT</div>
+        <div class="mc-score-wrap">
+          <div class="mc-bar-outer"><div class="mc-bar-inner" style="width:${ev.pct}%;background:${bc}"></div></div>
+          <div class="mc-pct" style="color:${bc}">${ev.pct}%</div>
+          <div class="mc-result ${resCls}">${resTxt}</div>
+          <div class="mc-toggle" id="arr-${uid}">▼</div>
+        </div>
+      </div>
+      <div class="mc-tasks" id="${uid}">
+        ${taskRows}
+        <div style="padding-top:8px;font-size:.65rem;color:var(--sub);border-top:1px solid rgba(255,255,255,.04);margin-top:4px">
+          AUTO SCORE: ${ev.score}/${ev.max} PTS &nbsp;|&nbsp; COMPLIANCE: ${ev.pct}% &nbsp;|&nbsp; THRESHOLD: 80%
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function toggleCard(id){
+    const el=document.getElementById(id);
+    const arr=document.getElementById('arr-'+id);
+    if(el.classList.toggle('open')){arr.textContent='▲';}else{arr.textContent='▼';}
+  }
+
+  function onPatrolModeChange(){
+    const mode=document.getElementById('p-mode').value;
+    document.getElementById('p-range-extra').style.display=mode==='range'?'':'none';
+  }
+
+  function analyzePatrol(){
+    const mode=document.getElementById('p-mode').value;
+    const shiftDate=document.getElementById('p-shift-date').value;
+    const rangeEnd=mode==='range'?(document.getElementById('p-end').value||shiftDate):shiftDate;
+    const start=shiftDate;
+    const end=rangeEnd;
+    const phFilter=document.getElementById('p-phase').value;
+    if(!allPatrols.length)return;
+
+    // ดึง reports: start 08:00 → end+1 07:59
+    const sTs=new Date(start+'T08:00:00+07:00').getTime();
+    const eTs=new Date(addDays(end,1)+'T07:59:59+07:00').getTime();
+    const filtered=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=sTs&&new Date(p.ts).getTime()<=eTs);
+
+    // Group by shift date
+    const byDate={};
+    filtered.forEach(p=>{const d=shiftDateOf(p.ts);if(d>=start&&d<=end)(byDate[d]=byDate[d]||[]).push(p);});
+
+    const phases=phFilter?PHASES.filter(ph=>ph.id===phFilter):PHASES;
+    const rows=[];
+
+    if(mode==='single'){
+      // Single shift: แสดง Ph.1–6 ตามลำดับ — Ph.5/6 ใช้วันที่จริง (calendar date ถัดไป)
+      const shiftReports=byDate[shiftDate]||[];
+      const nextDateStr=addDays(shiftDate,1);
+      const oMap=buildPhaseOfficerMap(shiftReports,shiftDate);
+      phases.forEach(ph=>{
+        const dateLbl=ph.nextDay?nextDateStr:shiftDate;
+        rows.push({date:dateLbl,ph,ev:evalPhase(ph,shiftReports,oMap)});
+      });
+    } else {
+      // Range mode: วันละ 6 เฟส — Ph.5/6 แสดงวันถัดไป
+      Object.keys(byDate).sort().forEach(date=>{
+        const nextDateStr=addDays(date,1);
+        const oMap=buildPhaseOfficerMap(byDate[date],date);
+        phases.forEach(ph=>{
+          const dateLbl=ph.nextDay?nextDateStr:date;
+          rows.push({date:dateLbl,ph,ev:evalPhase(ph,byDate[date],oMap)});
+        });
+      });
+    }
+
+    const pass=rows.filter(r=>r.ev.passed).length;
+    const rate=rows.length?Math.round(pass/rows.length*100):0;
+    const totalR=rows.reduce((a,r)=>a+r.ev.n,0);
+    document.getElementById('p-total').textContent=rows.length;
+    document.getElementById('p-pass').textContent=pass;
+    document.getElementById('p-fail').textContent=rows.length-pass;
+    const re=document.getElementById('p-rate');
+    re.textContent=rate+'%';re.style.color=rate>=80?'var(--green)':rate>=60?'var(--yellow)':'var(--red)';
+    document.getElementById('p-reports').textContent=totalR;
+    if(!rows.length){document.getElementById('p-table-wrap').innerHTML='<div class="sys-msg">NO MISSION DATA IN SELECTED RANGE</div>';return;}
+
+    // แสดง Mission Log เรียงตามเฟสปกติ — ทุกวัน (รวมวันนี้)
+    const tableHtml=rows.map(r=>missionCard(r.date,r.ph.name,r.ph.cls,r.ev,false)).join('');
+    document.getElementById('p-table-wrap').innerHTML=tableHtml;
+  }
+
+  function analyzeICP(){
+    const start=document.getElementById('i-start').value;
+    const end=document.getElementById('i-end').value;
+    if(!allPatrols.length)return;
+    const sTs=new Date(start+'T00:00:00+07:00').getTime();
+    const eTs=new Date(end+'T23:59:59+07:00').getTime();
+    const filtered=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=sTs&&new Date(p.ts).getTime()<=eTs);
+    const byDate={};
+    filtered.forEach(p=>{const d=bkkH(p.ts).date;(byDate[d]=byDate[d]||[]).push(p);});
+    const rows=[];
+    Object.keys(byDate).sort().reverse().forEach(date=>{rows.push({date,ev:evalICP(byDate[date])});});
+    const pass=rows.filter(r=>r.ev.passed).length;
+    const rate=rows.length?Math.round(pass/rows.length*100):0;
+    const totalR=rows.reduce((a,r)=>a+r.ev.n,0);
+    document.getElementById('i-total').textContent=rows.length;
+    document.getElementById('i-pass').textContent=pass;
+    document.getElementById('i-fail').textContent=rows.length-pass;
+    const re=document.getElementById('i-rate');
+    re.textContent=rate+'%';re.style.color=rate>=80?'var(--green)':rate>=60?'var(--yellow)':'var(--red)';
+    document.getElementById('i-reports').textContent=totalR;
+    if(!rows.length){document.getElementById('i-table-wrap').innerHTML='<div class="sys-msg">NO ICP DATA IN SELECTED RANGE</div>';return;}
+    document.getElementById('i-table-wrap').innerHTML=rows.map(r=>missionCard(r.date,'ICP // SQUAD','pb-icp',r.ev,true)).join('');
+  }
+
+  function switchTab(t,btn){
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+t).classList.add('active');
+    btn.classList.add('active');
+    localStorage.setItem('ptw_active_tab',t);
+  }
+  // restore active tab หลัง reload
+  (function restoreTab(){
+    const t=localStorage.getItem('ptw_active_tab');
+    if(!t)return;
+    const pane=document.getElementById('tab-'+t);
+    const btn=document.querySelector(`.tab-btn[onclick*="'${t}'"]`);
+    if(pane&&btn){
+      document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      pane.classList.add('active');
+      btn.classList.add('active');
+    }
+  })();
+
+  // ── CREW ROTATION ──
+  const SEASON_START=new Date('2026-05-04T00:00:00+07:00'); // 4 May 2026 BKK explicit
+  // ── SET DYNAMIC DEFAULT DATES ──
+  (function initDates(){
+    const bkk=new Date(new Date().getTime()+7*3600000);
+    const todayStr=bkk.toISOString().slice(0,10);
+    const yd=new Date(bkk.getTime()-86400000);
+    const yestStr=yd.toISOString().slice(0,10);
+    // shift date = วันนี้ถ้าหลัง 08:00, เมื่อวานถ้าก่อน 08:00 (ยังอยู่ในเวรวันก่อน)
+    const shiftDefault=bkk.getUTCHours()>=8?todayStr:yestStr;
+    document.getElementById('b-date').value=shiftDefault;
+    document.getElementById('p-shift-date').value=shiftDefault;
+    document.getElementById('p-end').value=todayStr;
+    document.getElementById('i-start').value=todayStr;
+    document.getElementById('i-end').value=todayStr;
+    // Monday of current week
+    const dow=bkk.getUTCDay(); // 0=Sun
+    const daysToMon=dow===0?6:dow-1;
+    const mon=new Date(bkk.getTime()-daysToMon*86400000);
+    document.getElementById('w-start').value=mon.toISOString().slice(0,10);
+  })();
+  const CREW_ROT=[
+    ['ถวายความปลอดภัย','สายตรวจ','พัก/ฝึกอบรม'], // w3=0: Week 1
+    ['สายตรวจ','พัก/ฝึกอบรม','ถวายความปลอดภัย'], // w3=1: Week 2
+    ['พัก/ฝึกอบรม','ถวายความปลอดภัย','สายตรวจ'], // w3=2: Week 3
+  ];
+  function getCrewForDate(dateStr){
+    const d=new Date(dateStr+'T00:00:00+07:00');
+    const weekNum=Math.floor((d.getTime()-SEASON_START.getTime())/(7*86400000));
+    const w3=((weekNum%3)+3)%3;
+    return{weekNum,w3,missions:CREW_ROT[w3],patrolCrew:CREW_ROT[w3].indexOf('สายตรวจ')+1};
+  }
+
+  // ── DAILY BRIEF ──
+  let _briefData=null;
+  function analyzeDailyBrief(){
+    const date=document.getElementById('b-date').value;
+    if(!allPatrols.length){document.getElementById('b-phase-grid').innerHTML='<div class="sys-msg">NO DATA</div>';return;}
+    // เวร = 08:00 วันที่เลือก → 07:59 วันถัดไป (ครอบ Ph.5/Ph.6 เช้าวันถัดไป)
+    const nextDate=addDays(date,1);
+    const sTs=new Date(date+'T08:00:00+07:00').getTime();
+    const eTs=new Date(nextDate+'T07:59:59+07:00').getTime();
+    const dayR=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=sTs&&new Date(p.ts).getTime()<=eTs);
+    const crew=getCrewForDate(date);
+
+    // Crew badge
+    document.getElementById('b-crew-badge').innerHTML=`
+      <div class="crew-badge">
+        <div>
+          <div class="crew-num">ชุด ${crew.patrolCrew}</div>
+          <div class="crew-label">PATROL CREW ON DUTY</div>
+          <div class="crew-mission">สายตรวจ &nbsp;|&nbsp; Week ${crew.weekNum+1} &nbsp;|&nbsp; เวร ${date} 08:00 → ${nextDate.slice(5)} 08:00</div>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div style="font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--sub);letter-spacing:.08em">DATE</div>
+          <div style="font-size:.85rem;color:var(--cyan)">${date}</div>
+          <div style="font-size:.65rem;color:var(--sub);margin-top:4px">${dayR.length} PATROL REPORTS</div>
+        </div>
+      </div>`;
+
+    // Phase cards
+    const oMap=buildPhaseOfficerMap(dayR,date);
+    const phaseEvals=PHASES.map(ph=>({ph,ev:evalPhase(ph,dayR,oMap)}));
+    const todayBKK=new Date(new Date().getTime()+7*3600000);
+    const isToday=date===todayBKK.toISOString().slice(0,10);
+    const curH=todayBKK.getUTCHours();
+    const curShiftDate=shiftDateOf(new Date().toISOString());
+    const cards=phaseEvals.map(({ph,ev})=>{
+      // isNA: เฟสยังไม่ถึง (เวรวันนี้ และ startH ยังไม่ผ่าน — สำหรับ nextDay ใช้ curH+24 เทียบ)
+      const phStartEff=ph.nextDay?ph.startH+24:ph.startH;
+      const isNA=isToday&&(curShiftDate===date)&&phStartEff>curH+(curH<8?24:0);
+      const cls=isNA?'pc-na':ev.passed?'pc-pass':ev.pct>=60?'pc-warn':'pc-fail';
+      const col=isNA?'var(--sub)':ev.pct>=80?'var(--green)':ev.pct>=60?'var(--yellow)':'var(--red)';
+      const timeTxt=ph.nextDay
+        ?`${ph.startH}:00–${ph.endH}:00 <span style="font-size:.5rem;color:var(--purple);letter-spacing:.06em">(${nextDate})</span>`
+        :`${ph.startH}:00–${ph.endH===24?'00:00':ph.endH+':00'}`;
+      return`<div class="phase-card ${cls}">
+        <div class="pc-name">${ph.name}</div>
+        <div class="pc-time">${timeTxt}</div>
+        <div class="pc-score" style="color:${col}">${isNA?'—':ev.pct+'%'}</div>
+        <div class="pc-rpt">${isNA?'NOT YET':ev.n+' RPT &nbsp;|&nbsp; '+(ev.passed?'✓ PASS':'✗ FAIL')}</div>
+      </div>`;
+    }).join('');
+    document.getElementById('b-phase-grid').innerHTML=cards;
+
+    // Daily score — binary count (เหมือน Patrol tab): phase ผ่าน/ทั้งหมดที่มีข้อมูล
+    const valid=phaseEvals.filter(({ev})=>ev.n>0);
+    const overallPass=valid.filter(({ev})=>ev.passed).length;
+    const overallPct=valid.length?Math.round(overallPass/valid.length*100):0;
+
+    // ── LINE: per-phase alert — ปิดแล้ว ให้ GAS จัดการแทน ──
+
+    // ── LINE: สรุปประจำวัน (6 เฟส) — หลังเวรปิด (nextDate 08:00) มีข้อมูลอย่างน้อย 1 เฟส ──
+    const nowTs=new Date().getTime();
+    const shiftCloseTs=new Date(nextDate+'T08:00:00+07:00').getTime();
+    if(nowTs>=shiftCloseTs&&valid.length>0){
+      const phaseDetails=phaseEvals.map(({ph,ev})=>({id:ph.id,name:ph.name,pct:ev.pct,passed:ev.passed,n:ev.n}));
+      maybeSendComplianceAlert(date,crew?.patrolCrew||'?',overallPct,overallPass,valid.length,phaseDetails);
+    }
+
+    const sc=overallPct>=80?'var(--green)':overallPct>=60?'var(--yellow)':'var(--red)';
+    const dsEl=document.getElementById('b-daily-score');
+    dsEl.style.display='flex';
+    dsEl.innerHTML=`
+      <div class="daily-score" style="color:${sc};text-shadow:0 0 20px ${sc}">${overallPct}%</div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700;color:${sc}">${overallPct>=80?'▶ DAILY COMPLETE':'✖ BELOW TARGET'}</div>
+        <div style="font-size:.72rem;color:var(--sub);margin-top:4px">${overallPass}/${valid.length} PHASES PASSED &nbsp;|&nbsp; THRESHOLD 80%</div>
+        <div style="font-size:.7rem;color:var(--sub);margin-top:2px">${dayR.length} TOTAL REPORTS</div>
+      </div>`;
+
+    // Gaps
+    const allFails=[];
+    phaseEvals.forEach(({ph,ev})=>{
+      ev.results.filter(r=>r.pass===false).forEach(r=>{allFails.push({phase:ph.name,task:r.task,detail:r.detail});});
+    });
+    const gEl=document.getElementById('b-gaps');
+    gEl.style.display='block';
+    if(allFails.length){
+      gEl.innerHTML=`<div class="gaps-title">⚠ GAPS IDENTIFIED [${allFails.length}]</div>`
+        +allFails.map((f,i)=>`<div class="gap-item">
+          <div class="gap-num">${String(i+1).padStart(2,'0')}</div>
+          <div><div class="gap-text">${f.task.desc}</div>
+          <div class="gap-sub">${f.task.th||''} &nbsp;|&nbsp; ${f.phase} &nbsp;|&nbsp; ${f.detail}</div></div>
+        </div>`).join('');
+    }else{
+      gEl.innerHTML=`<div class="gaps-title" style="color:var(--green)">✓ NO GAPS DETECTED — ALL TASKS CLEARED</div>`;
+    }
+    document.getElementById('b-brief-btn').style.display='block';
+    _briefData={date,crew,dayR,phaseEvals,overallPct,allFails};
+  }
+
+  function openBriefModal(){
+    if(!_briefData){return;}
+    const{date,crew,phaseEvals,allFails,overallPct}=_briefData;
+    const failList=allFails.length
+      ?allFails.map(f=>`• ${f.task.desc}<br>&nbsp;&nbsp;${f.task.th||''} — ${f.detail}`).join('<br>')
+      :'• ไม่พบ gap วันนี้';
+    document.getElementById('brief-modal-content').innerHTML=`
+      <div class="brief-motto">NO "I" IN TEAM</div>
+      <div class="brief-header">📋 PRE-SHIFT BRIEF &nbsp;//&nbsp; สน.ปทุมวัน</div>
+      <div style="font-size:.7rem;color:var(--sub);margin-bottom:4px">DATE: ${date} &nbsp;|&nbsp; ชุดสายตรวจ: ชุด ${crew.patrolCrew}</div>
+      <div style="font-size:.7rem;color:var(--sub);margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">COMPLIANCE: ${overallPct}% &nbsp;|&nbsp; THRESHOLD: 80%</div>
+      <div class="brief-header" style="margin-bottom:8px">PHASE SUMMARY</div>
+      ${phaseEvals.map(({ph,ev})=>`
+        <div class="brief-task">
+          <div class="brief-task-num">${ph.name.split('//')[0].trim()}</div>
+          <div class="brief-task-text">${ph.startH}:00–${ph.endH===24?'00:00':ph.endH+':00'}${ph.nextDay?' <small>(เช้า +1)</small>':''}
+            <div class="brief-task-sub">${ev.n>0?ev.pct+'% — '+(ev.passed?'✓ PASS':'✗ FAIL'):'ยังไม่มีข้อมูล'}</div>
+          </div>
+        </div>`).join('')}
+      <div class="brief-header" style="margin-top:12px">TODAY'S GAPS</div>
+      <div style="font-size:.7rem;color:var(--text);margin-top:6px;line-height:2">${failList}</div>
+      <div style="margin-top:10px;font-size:.6rem;color:var(--sub);border-top:1px solid var(--border);padding-top:8px">AUTO-GENERATED // PATROL OPS SYSTEM // สน.ปทุมวัน</div>`;
+    document.getElementById('brief-modal').classList.add('open');
+  }
+  function closeBriefModal(){document.getElementById('brief-modal').classList.remove('open');}
+
+  // ── WEEKLY REPORT ──
+  function analyzeWeeklyReport(){
+    const wStart=document.getElementById('w-start').value;
+    if(!allPatrols.length)return;
+    const days=[];
+    for(let i=0;i<7;i++){days.push(addDays(wStart,i));}
+    const matrix=[];
+    const dayTotals=[];
+    days.forEach(date=>{
+      // เวร = 08:00 วันนั้น → 07:59 วันถัดไป
+      const sTs=new Date(date+'T08:00:00+07:00').getTime();
+      const eTs=new Date(addDays(date,1)+'T07:59:59+07:00').getTime();
+      const dayR=allPatrols.filter(p=>p.ts&&new Date(p.ts).getTime()>=sTs&&new Date(p.ts).getTime()<=eTs);
+      const oMap=buildPhaseOfficerMap(dayR,date);
+      const phRow=PHASES.map(ph=>evalPhase(ph,dayR,oMap));
+      matrix.push(phRow);
+      const vld=phRow.filter(ev=>ev.n>0);
+      dayTotals.push(vld.length?Math.round(vld.reduce((a,ev)=>a+ev.pct,0)/vld.length):-1);
+    });
+    const validDays=dayTotals.filter(v=>v>=0);
+    const weekScore=validDays.length?Math.round(validDays.reduce((a,v)=>a+v,0)/validDays.length):0;
+    const wc=weekScore>=80?'var(--green)':weekScore>=60?'var(--yellow)':'var(--red)';
+    document.getElementById('w-header').innerHTML=`
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:.62rem;color:var(--sub);letter-spacing:.1em">WEEK OF ${wStart}</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;color:${wc};text-shadow:0 0 12px ${wc}">${weekScore}%</div>
+        <div style="font-size:.68rem;color:var(--sub)">WEEKLY COMPLIANCE &nbsp;|&nbsp; ${validDays.filter(v=>v>=80).length}/${validDays.length} DAYS PASSED &nbsp;|&nbsp; ${validDays.length} DAYS WITH DATA</div>
+      </div>`;
+    const dayLbl=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+    const shortDays=days.map(d=>{
+      const dt=new Date(d+'T12:00:00Z');
+      const dow=dt.getDay();
+      return dayLbl[dow===0?6:dow-1]+'<br><span style="font-size:.52rem">'+d.slice(5)+'</span>';
+    });
+    let hmHTML=`<div class="hm-row"><div class="hm-label" style="font-size:.58rem;letter-spacing:.06em">PHASE</div>${shortDays.map(l=>`<div class="hm-day-label">${l}</div>`).join('')}</div>`;
+    PHASES.forEach((ph,pi)=>{
+      const cells=matrix.map(row=>{
+        const ev=row[pi];
+        if(ev.n===0)return`<div class="hm-cell hm-na" title="${ph.name}">—</div>`;
+        const cls=ev.pct>=80?'hm-pass':ev.pct>=60?'hm-warn':'hm-fail';
+        return`<div class="hm-cell ${cls}" title="${ph.name}: ${ev.pct}%">${ev.pct}%</div>`;
+      }).join('');
+      hmHTML+=`<div class="hm-row"><div class="hm-label">${ph.name.split('//')[0].trim()}</div>${cells}</div>`;
+    });
+    document.getElementById('w-heatmap').innerHTML=hmHTML;
+    const failCount={};
+    matrix.forEach((phRow,di)=>{
+      phRow.forEach((ev,pi)=>{
+        ev.results.filter(r=>r.pass===false).forEach(r=>{
+          const k=PHASES[pi].name+'::'+r.task.desc;
+          failCount[k]=(failCount[k]||0)+1;
+        });
+      });
+    });
+    const sorted=Object.entries(failCount).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    const gapsHTML=sorted.length?sorted.map(([key,cnt],i)=>{
+      const[ph,task]=key.split('::');
+      return`<div class="gap-item"><div class="gap-num">${String(i+1).padStart(2,'0')}</div>
+        <div><div class="gap-text">${task}</div><div class="gap-sub">${ph} &nbsp;|&nbsp; FAILED ${cnt}/${validDays.length} DAYS</div></div></div>`;
+    }).join(''):'<div style="font-size:.72rem;color:var(--green)">✓ NO RECURRING GAPS THIS WEEK</div>';
+    document.getElementById('w-gaps').innerHTML=`<div class="gaps-title">▼ TOP RECURRING GAPS</div>${gapsHTML}`;
+  }
+
+  // ── SEASON 12W TRACKER ──
+  function analyzeSeasonTracker(){
+    const el=document.getElementById('s-content');
+    if(!allPatrols.length){el.innerHTML='<div class="sys-msg">NO DATA <span class="blink">_</span></div>';return;}
+    const weeks=[];
+    for(let w=0;w<12;w++){
+      const wMs=SEASON_START.getTime()+w*7*86400000;
+      const wStart=new Date(wMs+7*3600000).toISOString().slice(0,10); // +7h → BKK date
+      const wEnd=new Date(wMs+6*86400000+7*3600000).toISOString().slice(0,10);
+      const crew=getCrewForDate(wStart);
+      // Filter ด้วย shiftDate (ไม่ใช่ timestamp) → ไม่รวม overnight ของ shift ก่อนหน้า
+      const byDate={};
+      allPatrols.filter(p=>p.ts).forEach(p=>{const d=shiftDateOf(p.ts);if(d>=wStart&&d<=wEnd)(byDate[d]=byDate[d]||[]).push(p);});
+      const wR=Object.values(byDate).flat();
+      const phaseScores=PHASES.map(ph=>{
+        const devs=Object.entries(byDate).map(([d,dr])=>evalPhase(ph,dr,buildPhaseOfficerMap(dr,d))).filter(ev=>ev.n>0);
+        return devs.length?Math.round(devs.reduce((a,ev)=>a+ev.pct,0)/devs.length):-1;
+      });
+      const vPh=phaseScores.filter(v=>v>=0);
+      const weekScore=vPh.length?Math.round(vPh.reduce((a,v)=>a+v,0)/vPh.length):-1;
+      weeks.push({w:w+1,wStart,wEnd,crew,weekScore,phaseScores,hasData:wR.length>0,reports:wR.length});
+    }
+    const nowMs=new Date().getTime();
+    const curW=Math.min(12,Math.max(1,Math.floor((nowMs-SEASON_START.getTime())/(7*86400000))+1));
+    // Season KPIs
+    const seasonVals=weeks.filter(w=>w.weekScore>=0).map(w=>w.weekScore);
+    const seasonAvg=seasonVals.length?Math.round(seasonVals.reduce((a,v)=>a+v,0)/seasonVals.length):0;
+    const sc=seasonAvg>=80?'var(--green)':seasonAvg>=60?'var(--yellow)':'var(--red)';
+    let html=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+      <div class="kpi-card" style="min-width:110px"><div class="lbl">SEASON AVG</div><div class="val" style="color:${sc}">${seasonAvg>0?seasonAvg+'%':'—'}</div></div>
+      <div class="kpi-card" style="min-width:110px"><div class="lbl">WEEKS W/ DATA</div><div class="val c">${seasonVals.length}/12</div></div>
+      <div class="kpi-card" style="min-width:110px"><div class="lbl">WEEKS PASSED</div><div class="val g">${weeks.filter(w=>w.weekScore>=80).length}</div></div>
+      <div class="kpi-card" style="min-width:110px"><div class="lbl">WEEKS FAILED</div><div class="val r">${weeks.filter(w=>w.weekScore>=0&&w.weekScore<80).length}</div></div>
+    </div>`;
+    // Calendar grid
+    html+=`<div class="sec-title">SEASON CALENDAR — 12 WEEKS // เริ่ม 2026-05-04</div>
+    <div class="week-calendar">`;
+    weeks.forEach(wk=>{
+      const isCur=wk.w===curW;
+      const stateCls=isCur?'wc-active':wk.hasData?'wc-done':'';
+      const futureOp=wk.w>curW?' style="opacity:.4"':'';
+      const wsc=wk.weekScore<0?'var(--sub)':wk.weekScore>=80?'var(--green)':wk.weekScore>=60?'var(--yellow)':'var(--red)';
+      html+=`<div class="wc-cell ${stateCls}"${futureOp}>
+        <div class="wc-week">${isCur?'► ':''} W${wk.w}</div>
+        <div style="font-size:.55rem;color:var(--sub);margin-bottom:4px">${wk.wStart.slice(5)} – ${wk.wEnd.slice(5)}</div>
+        <div class="wc-crew" style="color:var(--cyan)">ชุด ${wk.crew.patrolCrew}</div>
+        <div class="wc-score" style="color:${wsc}">${wk.weekScore>=0?wk.weekScore+'%':'—'}</div>
+        <div style="font-size:.55rem;color:var(--sub);margin-top:3px">${wk.reports} RPT</div>
+      </div>`;
+    });
+    html+=`</div>`;
+    // Phase weakness map
+    html+=`<div class="sec-title">PHASE WEAKNESS MAP — SEASON AVERAGE</div>
+    <div class="phase-weakness">`;
+    PHASES.forEach((ph,i)=>{
+      const vals=weeks.filter(w=>w.phaseScores[i]>=0).map(w=>w.phaseScores[i]);
+      if(!vals.length){html+=`<div class="pw-row"><div class="pw-phase">${ph.name.split('//')[0].trim()}</div><div style="font-size:.62rem;color:var(--sub)">NO DATA</div></div>`;return;}
+      const avg=Math.round(vals.reduce((a,v)=>a+v,0)/vals.length);
+      const col=avg>=80?'var(--green)':avg>=60?'var(--yellow)':'var(--red)';
+      html+=`<div class="pw-row">
+        <div class="pw-phase" style="color:${col}">${ph.name.split('//')[0].trim()}</div>
+        <div class="pw-bar-wrap"><div class="pw-bar" style="width:${avg}%;background:${col}"></div></div>
+        <div style="font-size:.62rem;color:${col};min-width:32px;text-align:right">${avg}%</div>
+      </div>`;
+    });
+    html+=`</div>`;
+    el.innerHTML=html;
+  }
+  </script>
+</body>
+</html>
