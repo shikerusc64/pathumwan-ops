@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ปทุมวัน">
+<meta name="theme-color" content="#131A4D">
+<title>สน.ปทุมวัน — Patrol</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<!-- Firebase SDK v9 compat -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<style>
+/* ─── Reset + Base ──────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Sarabun','TH SarabunPSK',sans-serif;
+  font-size:16px;color:#1A1A1A;
+  background:#131A4D;
+}
+
+/* ─── Brand tokens ──────────────────────────────────────────── */
+:root{
+  --navy:#131A4D; --gold:#F5B800; --cream:#FAF7F0;
+  --white:#FFFFFF; --ink:#1A1A1A; --mute:#6B6B6B;
+  --border:#D8D0C4; --ok:#2E7D32; --err:#C62828;
+}
+
+/* ─── Screen system ─────────────────────────────────────────── */
+.screen{
+  position:fixed;inset:0;
+  background:var(--cream);
+  display:none;flex-direction:column;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.screen.active{display:flex}
+
+/* ─── Topbar ────────────────────────────────────────────────── */
+.topbar{
+  background:var(--navy);padding:10px 14px;
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;position:sticky;top:0;z-index:50;
+}
+.tb-logo{
+  width:38px;height:38px;border-radius:50%;
+  flex-shrink:0;border:1.5px solid rgba(255,255,255,.4);
+  object-fit:cover;
+}
+.tb-main{color:#fff;font-size:14px;font-weight:700;letter-spacing:.3px}
+.tb-sub{color:rgba(255,255,255,.6);font-size:11px}
+.tb-back{
+  margin-left:auto;background:none;border:none;color:rgba(255,255,255,.75);
+  font-size:22px;cursor:pointer;padding:2px 4px;line-height:1;
+}
+
+/* ─── Officer chip ──────────────────────────────────────────── */
+.off-chip{
+  background:#fff;border-bottom:2.5px solid var(--gold);
+  padding:8px 14px;display:flex;align-items:center;
+  justify-content:space-between;flex-shrink:0;
+}
+.off-name{font-size:13px;font-weight:700;color:var(--navy)}
+.off-meta{font-size:11px;color:var(--mute);margin-top:1px}
+.badge{
+  background:var(--navy);color:#fff;font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:4px;letter-spacing:.5px;
+}
+
+/* ─── Form helpers ──────────────────────────────────────────── */
+.form-body{padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:24px}
+.fg{background:#fff;border-radius:10px;border:.5px solid var(--border);overflow:hidden}
+.fl{
+  background:var(--navy);color:#fff;
+  font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:5px 10px;
+}
+.fl .req{color:var(--gold);margin-left:2px}
+.fi{padding:8px 10px}
+.sh{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--navy);padding:0 2px;margin-bottom:-4px}
+
+input,select,textarea{
+  width:100%;border:1px solid var(--border);border-radius:6px;
+  padding:9px 10px;font-family:inherit;font-size:15px;color:var(--ink);
+  background:#fff;outline:none;appearance:none;-webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--navy)}
+.sel-w{position:relative}
+.sel-w::after{
+  content:'▾';position:absolute;right:10px;top:50%;
+  transform:translateY(-50%);color:var(--navy);pointer-events:none;font-size:14px;
+}
+textarea{resize:none;height:80px;line-height:1.5}
+
+/* ─── PIN display + keypad ──────────────────────────────────── */
+.pin-dots{display:flex;gap:10px;justify-content:center;margin:10px 0 4px}
+.pin-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--border);background:#fff;transition:all .15s;
+}
+.pin-dot.filled{background:var(--navy);border-color:var(--navy)}
+.pin-hint{text-align:center;font-size:10px;color:var(--mute);margin-bottom:10px;min-height:14px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.kbtn{
+  background:#fff;border:1px solid var(--border);border-radius:10px;
+  height:52px;font-family:inherit;font-size:20px;font-weight:700;color:var(--navy);
+  cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:center;
+}
+.kbtn:active{background:var(--navy);color:#fff;border-color:var(--navy);transform:scale(.95)}
+.kbtn.del{font-size:18px;color:var(--err)}
+.kbtn.del:active{background:var(--err);color:#fff;border-color:var(--err)}
+.kbtn.confirm{background:var(--navy);color:#fff;border-color:var(--navy);font-size:16px}
+.kbtn.confirm:active{background:#0a1035}
+/* ─── Officer selector ──────────────────────────────────────── */
+.off-sel-list{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto}
+.off-sel-item{
+  background:#FAF7F0;border:1px solid var(--border);border-radius:8px;
+  padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;
+  transition:all .12s;
+}
+.off-sel-item:active{background:var(--navy);color:#fff}
+.off-sel-item.selected{background:var(--navy);color:#fff;border-color:var(--navy)}
+.off-sel-rank{font-size:11px;opacity:.7}
+.off-sel-empty{font-size:12px;color:var(--mute);padding:8px;text-align:center}
+
+/* ─── Pills ─────────────────────────────────────────────────── */
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{
+  border:1px solid var(--border);border-radius:16px;padding:5px 11px;
+  font-size:12px;font-weight:700;color:var(--mute);cursor:pointer;
+  background:#fff;font-family:inherit;white-space:nowrap;transition:all .15s;
+}
+.pill:active{transform:scale(.96)}
+.pill.ap{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill.ac{background:#B71C1C;color:#fff;border-color:#B71C1C}
+.pill.ao{background:#444;color:#fff;border-color:#444}
+
+/* ─── Conditional block ─────────────────────────────────────── */
+.cond{display:none;flex-direction:column;gap:10px}
+.cond.show{display:flex}
+.cond-div{
+  display:flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--gold);text-transform:uppercase;
+}
+.cond-div::before,.cond-div::after{content:'';flex:1;height:1px;background:var(--gold);opacity:.5}
+
+/* ─── Toggle ────────────────────────────────────────────────── */
+.v15-row{
+  background:#fff;border-radius:10px;border:.5px solid var(--border);
+  padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.v15-l{font-size:12px;font-weight:700;color:var(--ink)}
+.v15-s{font-size:10px;color:var(--mute)}
+.tog{position:relative;width:46px;height:25px;flex-shrink:0}
+.tog input{display:none}
+.tog-t{position:absolute;inset:0;background:var(--border);border-radius:13px;cursor:pointer;transition:background .2s}
+.tog-t::after{content:'';position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog input:checked~.tog-t{background:var(--ok)}
+.tog input:checked~.tog-t::after{transform:translateX(21px)}
+
+/* ─── Other code wrap ───────────────────────────────────────── */
+.ow{display:none;margin-top:6px}
+.ow.show{display:block}
+.oh{font-size:10px;color:var(--mute);margin-top:3px;padding-left:2px}
+
+/* ─── GPS block ─────────────────────────────────────────────── */
+.gps-row{
+  padding:8px 10px;display:flex;align-items:flex-start;
+  gap:8px;border-bottom:.5px solid #e8e0d8;
+}
+.gps-icon{font-size:20px;color:var(--navy);flex-shrink:0;margin-top:1px;line-height:1}
+.gps-data{flex:1}
+.gps-c{font-size:12px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.gps-s{font-size:12px;color:var(--ink);margin-top:2px;line-height:1.4}
+.gps-z{font-size:10px;color:var(--mute);margin-top:1px}
+.gps-btn{
+  background:none;border:1px solid var(--navy);border-radius:5px;
+  padding:4px 8px;font-family:inherit;font-size:11px;font-weight:700;
+  color:var(--navy);cursor:pointer;flex-shrink:0;margin-top:1px;
+}
+.place-row{padding:8px 10px}
+.place-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--navy);margin-bottom:4px}
+
+/* ─── Photo grid ────────────────────────────────────────────── */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pslot{
+  background:var(--cream);border:1.5px dashed var(--border);border-radius:8px;
+  aspect-ratio:4/3;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  cursor:pointer;transition:border-color .15s;position:relative;overflow:hidden;
+}
+.pslot:active{border-color:var(--navy)}
+.pslot.filled{border-style:solid;border-color:var(--ok);background:#E8F5E9}
+.pslot input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;
+  width:100%;height:100%;border:none;padding:0;
+}
+.slot-ico{font-size:24px;color:var(--mute)}
+.slot-lbl{font-size:11px;color:var(--mute);font-weight:700;margin-top:4px}
+.slot-req{font-size:9px;color:var(--gold);font-weight:700;margin-top:1px}
+
+/* ─── Clock ─────────────────────────────────────────────────── */
+.dt-val{font-size:15px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.dt-hint{font-size:10px;color:var(--mute);margin-top:2px}
+
+/* ─── Buttons ───────────────────────────────────────────────── */
+.btn{
+  width:100%;background:var(--navy);color:#fff;border:none;border-radius:8px;
+  padding:14px;font-family:inherit;font-size:16px;font-weight:700;
+  letter-spacing:.5px;cursor:pointer;position:relative;overflow:hidden;
+  transition:background .15s;
+}
+.btn:active{background:#0a1035}
+.btn-sub{font-size:10px;color:rgba(255,255,255,.55);margin-top:2px;font-weight:400;display:block}
+.btn-line{position:absolute;bottom:0;left:14px;right:14px;height:2.5px;background:var(--gold);border-radius:2px}
+.btn-outline{
+  background:transparent;border:1.5px solid var(--navy);color:var(--navy);
+  border-radius:8px;padding:12px;font-family:inherit;font-size:15px;font-weight:700;
+  cursor:pointer;width:100%;
+}
+
+/* ─── Toast ─────────────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:24px;left:16px;right:16px;z-index:9999;
+  background:var(--navy);color:#fff;border-radius:8px;padding:12px 16px;
+  font-size:14px;font-weight:700;border-left:4px solid var(--gold);
+  opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{background:#B71C1C;border-color:var(--gold)}
+
+/* ─── Login screen ──────────────────────────────────────────── */
+#screen-login{
+  background:var(--navy);align-items:center;justify-content:center;
+}
+.login-card{
+  background:#fff;border-radius:16px;padding:28px 24px;
+  width:100%;max-width:340px;margin:16px;
+}
+.login-banner{
+  display:block;width:100%;border-radius:10px;overflow:hidden;margin-bottom:18px;
+}
+.login-banner img{width:100%;height:auto;display:block;border-radius:10px}
+.login-sub{text-align:center;font-size:12px;color:var(--mute);margin-bottom:20px}
+.login-lbl{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--navy);display:block;margin-bottom:5px}
+.login-field{margin-bottom:14px}
+.login-link{text-align:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.login-link a{color:var(--navy);font-weight:700;cursor:pointer;text-decoration:none}
+.login-err{
+  background:#FFEBEE;border:1px solid #FFCDD2;border-radius:6px;
+  padding:8px 10px;font-size:12px;color:var(--err);
+  margin-bottom:12px;display:none;
+}
+.login-err.show{display:block}
+.spinner{
+  display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── Register screen ───────────────────────────────────────── */
+#screen-register{background:var(--cream)}
+
+/* ─── Pair screen ───────────────────────────────────────────── */
+#screen-pair{background:var(--cream)}
+.pair-body{padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:24px}
+.pair-alert{background:var(--gold);border-radius:12px;padding:14px 16px;text-align:center}
+.pair-alert-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.pair-alert-name{font-size:18px;font-weight:700;color:var(--navy);margin:6px 0}
+.pair-alert-sub{font-size:12px;color:rgba(19,26,77,.7)}
+.pair-cd{font-size:36px;font-weight:700;color:var(--navy);text-align:center;letter-spacing:2px;margin:8px 0 12px}
+.pair-waiting{background:#fff;border-radius:12px;border:.5px solid var(--border);padding:16px;text-align:center}
+.pair-wait-ico{font-size:36px;margin-bottom:8px}
+.pair-wait-name{font-size:15px;font-weight:700;color:var(--navy);margin:4px 0}
+.pair-wait-sub{font-size:12px;color:var(--mute);margin-bottom:12px}
+.pair-cd-wait{font-size:28px;font-weight:700;color:var(--navy);letter-spacing:2px;margin-bottom:12px}
+.off-list{display:flex;flex-direction:column;gap:6px}
+.off-item{background:#fff;border-radius:10px;border:.5px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.off-item-info{}
+.off-item-name{font-size:13px;font-weight:700;color:var(--navy)}
+.off-item-meta{font-size:11px;color:var(--mute);margin-top:1px}
+.off-item-btn{background:var(--navy);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
+.off-item-btn:active{opacity:.8}
+.pair-solo{text-align:center;margin-top:6px}
+.pair-solo-btn{background:none;border:none;font-family:inherit;font-size:12px;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px}
+.pair-section-lbl{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--navy);padding:4px 0 8px}
+.pair-btn-confirm{width:100%;background:var(--ok);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px}
+.pair-btn-confirm:active{opacity:.85}
+.pair-btn-cancel{width:100%;background:none;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px;color:var(--mute);cursor:pointer;font-family:inherit;margin-top:6px}
+
+/* ─── Success screen ────────────────────────────────────────── */
+#screen-success{background:var(--navy);align-items:center;justify-content:center;text-align:center;padding:24px}
+.success-ico{font-size:64px;margin-bottom:16px}
+.success-title{color:#fff;font-size:22px;font-weight:700;margin-bottom:8px}
+.success-sub{color:rgba(255,255,255,.7);font-size:14px;line-height:1.6;margin-bottom:24px}
+.success-card{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:340px;text-align:left;margin-bottom:24px}
+.success-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:.5px solid var(--border)}
+.success-row:last-child{border:none}
+.success-key{color:var(--mute)}
+.success-val{font-weight:700;color:var(--navy)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN: LOGIN
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-banner">
+      <img src="icons/banner.png" alt="Pathumwan Police" loading="eager">
+    </div>
+    <div class="login-sub">ระบบรายงานผลการปฏิบัติ</div>
+
+    <div id="login-err" class="login-err"></div>
+
+    <div class="login-field">
+      <label class="login-lbl">Call Sign</label>
+      <input id="inp-id" type="text" inputmode="numeric" pattern="[0-9]*"
+             placeholder="ตัวเลขใน Call Sign เช่น 2 (ปทุม 2) หรือ 2136 (ปทุม 2136)"
+             autocomplete="username" oninput="this.value=this.value.replace(/\D/g,'')">
+    </div>
+    <div class="login-field">
+      <label class="login-lbl">PIN (6 หลัก)</label>
+      <div class="pin-dots" id="login-dots">
+        <span class="pin-dot" data-i="0"></span><span class="pin-dot" data-i="1"></span>
+        <span class="pin-dot" data-i="2"></span><span class="pin-dot" data-i="3"></span>
+        <span class="pin-dot" data-i="4"></span><span class="pin-dot" data-i="5"></span>
+      </div>
+      <div class="pin-hint" id="login-pin-hint">กรอก PIN 6 หลัก</div>
+      <div class="keypad" id="login-keypad">
+        <button class="kbtn" onclick="kp('1','login')">1</button>
+        <button class="kbtn" onclick="kp('2','login')">2</button>
+        <button class="kbtn" onclick="kp('3','login')">3</button>
+        <button class="kbtn" onclick="kp('4','login')">4</button>
+        <button class="kbtn" onclick="kp('5','login')">5</button>
+        <button class="kbtn" onclick="kp('6','login')">6</button>
+        <button class="kbtn" onclick="kp('7','login')">7</button>
+        <button class="kbtn" onclick="kp('8','login')">8</button>
+        <button class="kbtn" onclick="kp('9','login')">9</button>
+        <button class="kbtn del" onclick="kpdel('login')">⌫</button>
+        <button class="kbtn" onclick="kp('0','login')">0</button>
+        <button class="kbtn confirm" id="btn-login-kp" onclick="doLogin()">เข้า</button>
+      </div>
+    </div>
+
+    <button class="btn" id="btn-login" onclick="doLogin()" style="display:none">
+      เข้าสู่ระบบ
+      <div class="btn-line"></div>
+    </button>
+
+    <div class="login-link">
+      ยังไม่มีบัญชี? <a onclick="showScreen('register')">สมัครใหม่</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN: REGISTER
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-register" class="screen">
+  <div class="topbar">
+    <img class="tb-logo" src="icons/icon-192.png" alt="ปทุมวัน">
+    <div>
+      <div class="tb-main">สมัครใช้งาน</div>
+      <div class="tb-sub">รอ ผบ. อนุมัติก่อนเข้าระบบได้</div>
+    </div>
+    <button class="tb-back" onclick="showScreen('login')">←</button>
+  </div>
+  <div class="form-body">
+
+    <div class="fg">
+      <div class="fl">ข้อมูลส่วนตัว</div>
+      <div class="fi" style="display:flex;flex-direction:column;gap:8px">
+        <div class="sel-w">
+          <select id="reg-rank">
+            <option value="">ยศ</option>
+            <optgroup label="ชั้นสัญญาบัตร">
+              <option>พล.ต.ท.</option><option>พล.ต.ต.</option>
+              <option>พ.ต.อ.(พิเศษ)</option><option>พ.ต.อ.</option>
+              <option>พ.ต.ท.</option><option>พ.ต.ต.</option>
+              <option>ร.ต.อ.</option><option>ร.ต.ท.</option><option>ร.ต.ต.</option>
+            </optgroup>
+            <optgroup label="ชั้นประทวน">
+              <option>ด.ต.</option><option>จ.ส.ต.</option>
+              <option>ส.ต.อ.</option><option>ส.ต.ท.</option><option>ส.ต.ต.</option>
+            </optgroup>
+          </select>
+        </div>
+        <input id="reg-fname" type="text" placeholder="ชื่อ">
+        <input id="reg-lname" type="text" placeholder="นามสกุล">
+      </div>
+    </div>
+
+    <div class="fg">
+      <div class="fl">บัญชีผู้ใช้</div>
+      <div class="fi" style="display:flex;flex-direction:column;gap:8px">
+        <input id="reg-id" type="text" inputmode="numeric" pattern="[0-9]*"
+               placeholder="Call Sign เช่น 2 หรือ 2136"
+               oninput="this.value=this.value.replace(/\D/g,'')">
+        <div>
+          <div style="font-size:11px;color:var(--mute);margin-bottom:6px">PIN 6 หลัก</div>
+          <div class="pin-dots" id="reg-dots">
+            <span class="pin-dot" data-i="0"></span><span class="pin-dot" data-i="1"></span>
+            <span class="pin-dot" data-i="2"></span><span class="pin-dot" data-i="3"></span>
+            <span class="pin-dot" data-i="4"></span><span class="pin-dot" data-i="5"></span>
+          </div>
+          <div class="pin-hint" id="reg-pin-hint">กรอก PIN</div>
+          <div class="keypad">
+            <button class="kbtn" onclick="kp('1','reg')">1</button>
+            <button class="kbtn" onclick="kp('2','reg')">2</button>
+            <button class="kbtn" onclick="kp('3','reg')">3</button>
+            <button class="kbtn" onclick="kp('4','reg')">4</button>
+            <button class="kbtn" onclick="kp('5','reg')">5</button>
+            <button class="kbtn" onclick="kp('6','reg')">6</button>
+            <button class="kbtn" onclick="kp('7','reg')">7</button>
+            <button class="kbtn" onclick="kp('8','reg')">8</button>
+            <button class="kbtn" onclick="kp('9','reg')">9</button>
+            <button class="kbtn del" onclick="kpdel('reg')">⌫</button>
+            <button class="kbtn" onclick="kp('0','reg')">0</button>
+            <button class="kbtn" style="background:#e0e0e0;color:#888;font-size:13px" disabled>—</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--mute);margin-bottom:6px">ยืนยัน PIN</div>
+          <div class="pin-dots" id="reg2-dots">
+            <span class="pin-dot" data-i="0"></span><span class="pin-dot" data-i="1"></span>
+            <span class="pin-dot" data-i="2"></span><span class="pin-dot" data-i="3"></span>
+            <span class="pin-dot" data-i="4"></span><span class="pin-dot" data-i="5"></span>
+          </div>
+          <div class="pin-hint" id="reg2-pin-hint">ยืนยัน PIN อีกครั้ง</div>
+          <div class="keypad">
+            <button class="kbtn" onclick="kp('1','reg2')">1</button>
+            <button class="kbtn" onclick="kp('2','reg2')">2</button>
+            <button class="kbtn" onclick="kp('3','reg2')">3</button>
+            <button class="kbtn" onclick="kp('4','reg2')">4</button>
+            <button class="kbtn" onclick="kp('5','reg2')">5</button>
+            <button class="kbtn" onclick="kp('6','reg2')">6</button>
+            <button class="kbtn" onclick="kp('7','reg2')">7</button>
+            <button class="kbtn" onclick="kp('8','reg2')">8</button>
+            <button class="kbtn" onclick="kp('9','reg2')">9</button>
+            <button class="kbtn del" onclick="kpdel('reg2')">⌫</button>
+            <button class="kbtn" onclick="kp('0','reg2')">0</button>
+            <button class="kbtn" style="background:#e0e0e0;color:#888;font-size:13px" disabled>—</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fg">
+      <div class="fl">ชุดสายตรวจ</div>
+      <div class="fi" style="display:flex;flex-direction:column;gap:10px">
+        <div class="sel-w">
+          <select id="reg-team">
+            <option value="">เลือกชุด</option>
+            <option value="1">ชุด 1</option>
+            <option value="2">ชุด 2</option>
+            <option value="3">ชุด 3</option>
+            <option value="ICP">ICP</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="doRegister()">
+      ส่งคำขอสมัคร
+      <span class="btn-sub">Steve จะแจ้ง ผบ. ให้อนุมัติ</span>
+      <div class="btn-line"></div>
+    </button>
+    <button class="btn-outline" onclick="showScreen('login')">ย้อนกลับ</button>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN: PAIR SELECTION
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-pair" class="screen">
+  <div class="topbar">
+    <img class="tb-logo" src="icons/icon-192.png" alt="ปทุมวัน">
+    <div>
+      <div class="tb-main">เลือกคู่ตรวจ</div>
+      <div class="tb-sub" id="pair-date">—</div>
+    </div>
+    <button class="tb-back" onclick="doLogout()" title="ออกจากระบบ">⏻</button>
+  </div>
+  <div class="off-chip">
+    <div>
+      <div class="off-name" id="pair-off-name">—</div>
+      <div class="off-meta" id="pair-off-meta">—</div>
+    </div>
+    <div class="badge">Online</div>
+  </div>
+
+  <div class="pair-body">
+
+    <!-- ── Incoming request (แสดงเมื่อมีคนรอยืนยัน) ── -->
+    <div id="pair-incoming" style="display:none">
+      <div class="pair-alert">
+        <div class="pair-alert-title">📳 มีคู่ตรวจรอยืนยัน</div>
+        <div class="pair-alert-name" id="inc-name">—</div>
+        <div class="pair-alert-sub">เลือกคุณเป็นคู่ตรวจ — ยืนยันภายในเวลาที่กำหนด</div>
+        <div class="pair-cd" id="inc-cd">10:00</div>
+      </div>
+      <button class="pair-btn-confirm" onclick="confirmPairing()">✓ ยืนยันเป็นคู่ตรวจกัน</button>
+      <button class="pair-btn-cancel" onclick="rejectPairing()">ปฏิเสธ — เลือกคนอื่น</button>
+    </div>
+
+    <!-- ── Waiting state (รอคู่ยืนยัน) ── -->
+    <div id="pair-waiting" style="display:none">
+      <div class="pair-waiting">
+        <div class="pair-wait-ico">⏳</div>
+        <div style="font-size:13px;color:var(--mute)">รอการยืนยันจาก</div>
+        <div class="pair-wait-name" id="wait-name">—</div>
+        <div class="pair-wait-sub">เมื่อเข้าระบบและยืนยัน ทั้งคู่จะเข้าหน้ารายงานพร้อมกัน</div>
+        <div class="pair-cd-wait" id="wait-cd">10:00</div>
+        <button class="pair-btn-cancel" onclick="cancelPairing()">ยกเลิก — เลือกใหม่</button>
+      </div>
+    </div>
+
+    <!-- ── Officer list (เลือกคู่) ── -->
+    <div id="pair-select">
+      <div class="pair-section-lbl">เลือกคู่ตรวจจากชุดเดียวกัน</div>
+      <div class="off-list" id="pair-officer-list">
+        <div style="text-align:center;padding:20px;color:var(--mute);font-size:13px">กำลังโหลด…</div>
+      </div>
+      <div class="pair-solo">
+        <button class="pair-solo-btn" onclick="goSolo()">ปฏิบัติงานคนเดียว (ไม่มีคู่)</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN: REPORT FORM
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-report" class="screen">
+  <div class="topbar">
+    <img class="tb-logo" src="icons/icon-192.png" alt="ปทุมวัน">
+    <div>
+      <div class="tb-main">สน.ปทุมวัน</div>
+      <div class="tb-sub">Patrol Report System</div>
+    </div>
+    <button class="tb-back" onclick="doLogout()" title="ออกจากระบบ">⏻</button>
+  </div>
+
+  <div class="off-chip">
+    <div>
+      <div class="off-name" id="off-name">—</div>
+      <div class="off-meta" id="off-meta">—</div>
+    </div>
+    <div class="badge">On duty</div>
+  </div>
+
+  <div class="form-body">
+
+    <!-- DATE/TIME -->
+    <div class="fg">
+      <div class="fl">Date / time — auto</div>
+      <div class="fi">
+        <div class="dt-val" id="clk"></div>
+        <div class="dt-hint">บันทึกอัตโนมัติเมื่อกดส่งรายงาน</div>
+      </div>
+    </div>
+
+    <!-- LOCATION -->
+    <div class="fg">
+      <div class="fl">สถานที่ <span class="req">*</span></div>
+      <div class="gps-row">
+        <div class="gps-icon">📍</div>
+        <div class="gps-data">
+          <div class="gps-c" id="gps-c">กำลังรับพิกัด…</div>
+          <div class="gps-s" id="gps-s"> </div>
+          <div class="gps-z" id="gps-z"> </div>
+        </div>
+        <button class="gps-btn" id="gps-btn" onclick="doGPS()">รีเฟรช</button>
+      </div>
+      <div class="place-row">
+        <div class="place-lbl">ชื่อสถานที่ / จุดอ้างอิง</div>
+        <input id="place" type="text" placeholder="เช่น ห้างมาบุญครอง, แยกปทุมวัน, ซอย 4">
+      </div>
+    </div>
+
+    <!-- MISSION TYPE -->
+    <div>
+      <div class="sh">ประเภทภารกิจ <span style="color:var(--gold)">*</span></div>
+      <div class="fg" style="margin-top:6px">
+        <div class="fi">
+          <div class="pills" id="pills">
+            <button class="pill ap" onclick="selM('patrol',this)">ป้องกันเหตุทั่วไป</button>
+            <button class="pill" onclick="selM('close',this)">ปิดเหตุ</button>
+            <button class="pill" onclick="selM('arrest',this)">จับกุม</button>
+            <button class="pill" onclick="selM('record',this)">ทำประวัติ</button>
+            <button class="pill" onclick="selM('swt',this)">Stop Walk &amp; Talk</button>
+            <button class="pill" onclick="selM('other_m',this)">อื่นๆ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONDITIONAL: event code + v15 (ปิดเหตุ only) -->
+    <div class="cond" id="cond">
+      <div class="cond-div">ข้อมูลการปิดเหตุ</div>
+
+      <div class="fg">
+        <div class="fl">รหัสเหตุ <span class="req">*</span></div>
+        <div class="fi">
+          <div class="sel-w">
+            <select id="ev" onchange="onEC(this)">
+              <option value="">— เลือกรหัสเหตุ —</option>
+              <optgroup label="ทรัพย์สิน">
+                <option value="100">100 — มีเหตุประทุษร้ายต่อทรัพย์สิน</option>
+                <option value="111">111 — ลักทรัพย์</option>
+                <option value="113">113 — รถจักรยานยนต์หาย</option>
+                <option value="121">121 — วิ่งราวทรัพย์</option>
+                <option value="131">131 — ชิงทรัพย์</option>
+                <option value="141">141 — ปล้นทรัพย์</option>
+                <option value="151">151 — ฉ้อโกงทรัพย์</option>
+                <option value="181">181 — ทำให้เสียทรัพย์</option>
+              </optgroup>
+              <optgroup label="ร่างกาย / เสรีภาพ">
+                <option value="200">200 — มีเหตุประทุษร้ายต่อร่างกาย</option>
+                <option value="211">211 — ทำร้ายร่างกาย ไม่ได้รับบาดเจ็บ</option>
+                <option value="221">221 — ทำร้ายร่างกาย ได้รับบาดเจ็บ</option>
+                <option value="231">231 — ทำร้ายร่างกาย ได้รับบาดเจ็บสาหัส</option>
+                <option value="241">241 — ฆ่าคนตาย</option>
+                <option value="251">251 — หน่วงเหนี่ยวกักขัง</option>
+                <option value="261">261 — อนาจาร</option>
+              </optgroup>
+              <optgroup label="เพลิงไหม้">
+                <option value="201">201 — เพลิงไหม้หญ้า</option>
+                <option value="202">202 — ไฟฟ้าลัดวงจร</option>
+                <option value="203">203 — เพลิงไหม้ยานพาหนะ</option>
+                <option value="204">204 — เพลิงไหม้ชุมชน / ตึกแถว / บ้านเรือน</option>
+                <option value="205">205 — เพลิงไหม้อาคารเก็บเชื้อเพลิง / สารเคมี</option>
+                <option value="206">206 — เพลิงไหม้อาคารสูง / อาคารขนาดใหญ่</option>
+              </optgroup>
+              <optgroup label="การพนัน">
+                <option value="300">300 — การพนันเป็นบ่อน</option>
+              </optgroup>
+              <optgroup label="บุกรุก">
+                <option value="312">312 — บุกรุก</option>
+              </optgroup>
+              <optgroup label="บุคคล">
+                <option value="451">451 — บุคคลวิกลจริตอาละวาด</option>
+                <option value="931">931 — บุคคลเร่ร่อน</option>
+              </optgroup>
+              <optgroup label="ระเบิด">
+                <option value="501">501 — วัตถุต้องสงสัยเกี่ยวกับระเบิด</option>
+                <option value="511">511 — ได้เกิดระเบิดขึ้นแล้ว</option>
+                <option value="512">512 — วัตถุระเบิดตรวจสอบแล้ว ไม่ระเบิด</option>
+              </optgroup>
+              <optgroup label="นักเรียน">
+                <option value="600">600 — นักเรียนจะก่อเหตุทะเลาะวิวาท</option>
+                <option value="601">601 — นักเรียนรวมกลุ่มมีสิ่งบอกเหตุ</option>
+                <option value="602">602 — นักเรียนก่อเหตุหลบหนีไปแล้ว</option>
+                <option value="603">603 — นักเรียนก่อเหตุยกพวกทำร้ายซึ่งกันและกัน</option>
+                <option value="604">604 — นักเรียนก่อเหตุยกพวกทำร้ายกันถึงตาย</option>
+                <option value="605">605 — นักเรียนก่อเหตุยกพวกทำร้าย มีวัตถุระเบิด</option>
+              </optgroup>
+              <optgroup label="ยาเสพติด">
+                <option value="811">811 — เสพยาเสพติด</option>
+                <option value="918">918 — มั่วสุม เสพยาเสพติด</option>
+              </optgroup>
+              <optgroup label="อื่นๆ">
+                <option value="OTHER">อื่นๆ (ระบุรหัส)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="ow" id="ow">
+            <input id="ev-other" type="text" placeholder="รหัสเหตุ เช่น 452" maxlength="6" inputmode="numeric">
+            <div class="oh">พิมพ์รหัสตัวเลข</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="v15-row">
+        <div>
+          <div class="v15-l">ว.15 — พบผู้ต้องสงสัย</div>
+          <div class="v15-s">เปิด = พบ &nbsp;|&nbsp; ปิด = ไม่พบ</div>
+        </div>
+        <label class="tog">
+          <input type="checkbox" id="v15">
+          <span class="tog-t"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="fg">
+      <div class="fl">รายละเอียด <span class="req">*</span></div>
+      <div class="fi">
+        <textarea id="detail" placeholder="ระบุรายละเอียดการปฏิบัติ…&#10;เช่น ออกตรวจพื้นที่บริเวณสยามสแควร์ พบเหตุปกติ"></textarea>
+      </div>
+    </div>
+
+    <!-- PHOTOS -->
+    <div>
+      <div class="sh">ภาพประกอบ <span style="color:var(--gold)">*</span> (อย่างน้อย 2 รูป)</div>
+      <div class="fg" style="margin-top:6px">
+        <div class="fi">
+          <div class="pgrid">
+            <div class="pslot" id="ps1">
+              <input type="file" accept="image/*" capture="environment" id="fp1" onchange="onPhoto(1)">
+              <div class="slot-ico">📷</div>
+              <div class="slot-lbl">รูปที่ 1</div>
+              <div class="slot-req">บังคับ</div>
+            </div>
+            <div class="pslot" id="ps2">
+              <input type="file" accept="image/*" capture="environment" id="fp2" onchange="onPhoto(2)">
+              <div class="slot-ico">📷</div>
+              <div class="slot-lbl">รูปที่ 2</div>
+              <div class="slot-req">บังคับ</div>
+            </div>
+            <div class="pslot" id="ps3">
+              <input type="file" accept="image/*" id="fp3" onchange="onPhoto(3)">
+              <div class="slot-ico">📷</div>
+              <div class="slot-lbl">รูปที่ 3</div>
+              <div class="slot-req">เพิ่มเติม</div>
+            </div>
+            <div class="pslot" id="ps4">
+              <input type="file" accept="image/*" id="fp4" onchange="onPhoto(4)">
+              <div class="slot-ico">📷</div>
+              <div class="slot-lbl">รูปที่ 4</div>
+              <div class="slot-req">เพิ่มเติม</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <button class="btn" id="btn-submit" onclick="doSubmit()">
+      ส่งรายงาน
+      <span class="btn-sub">ส่งไปยังกลุ่ม LINE และบันทึกในระบบ</span>
+      <div class="btn-line"></div>
+    </button>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN: SUCCESS
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-success" class="screen">
+  <div class="success-ico">✅</div>
+  <div class="success-title">ส่งรายงานแล้ว</div>
+  <div class="success-sub" id="success-sub">บันทึกในระบบและส่งไปยัง LINE กลุ่มเรียบร้อย</div>
+  <div class="success-card" id="success-card"></div>
+  <button class="btn" style="max-width:340px;width:90%" onclick="showScreen('report')">
+    รายงานใหม่
+    <div class="btn-line"></div>
+  </button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONFIG — แก้ก่อน deploy
+═══════════════════════════════════════════════════════════ -->
+<script>
+// ─── Firebase config (ใช้ค่าจาก dashboard) ──────────────────
+const FB_CONFIG = {
+  apiKey:            "AIzaSyCDCb_pVAlzyhmfz1CfsHT3mMpKhZX2Obw",
+  authDomain:        "pathumwan-ops.firebaseapp.com",
+  databaseURL:       "https://pathumwan-ops-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:         "pathumwan-ops",
+  storageBucket:     "pathumwan-ops.firebasestorage.app",
+  messagingSenderId: "885912094879",
+  appId:             "1:885912094879:web:812e36a0248d56907f3aaa",
+};
+
+// ─── Apps Script endpoint — รับ report → push LINE ──────────
+// Deploy patrol_push.gs เป็น Web App แล้วใส่ URL ที่นี่
+const LINE_PUSH_URL = ''; // TODO: ใส่ URL หลัง deploy Apps Script
+
+// ─── EVENT_CODES lookup ──────────────────────────────────────
+const EVENT_CODES = {
+  '100':'มีเหตุประทุษร้ายต่อทรัพย์สิน','111':'ลักทรัพย์','113':'รถจักรยานยนต์หาย',
+  '121':'วิ่งราวทรัพย์','131':'ชิงทรัพย์','141':'ปล้นทรัพย์','151':'ฉ้อโกงทรัพย์',
+  '181':'ทำให้เสียทรัพย์','200':'มีเหตุประทุษร้ายต่อร่างกาย','211':'ทำร้ายร่างกาย ไม่ได้รับบาดเจ็บ',
+  '221':'ทำร้ายร่างกาย ได้รับบาดเจ็บ','231':'ทำร้ายร่างกาย ได้รับบาดเจ็บสาหัส','241':'ฆ่าคนตาย',
+  '251':'หน่วงเหนี่ยวกักขัง','261':'อนาจาร','201':'เพลิงไหม้หญ้า','202':'ไฟฟ้าลัดวงจร',
+  '203':'เพลิงไหม้ยานพาหนะ','204':'เพลิงไหม้ชุมชน / ตึกแถว / บ้านเรือน',
+  '205':'เพลิงไหม้อาคารเก็บเชื้อเพลิง / สารเคมี','206':'เพลิงไหม้อาคารสูง / อาคารขนาดใหญ่',
+  '300':'การพนันเป็นบ่อน','312':'บุกรุก','451':'บุคคลวิกลจริตอาละวาด','931':'บุคคลเร่ร่อน',
+  '501':'วัตถุต้องสงสัยเกี่ยวกับระเบิด','511':'ได้เกิดระเบิดขึ้นแล้ว',
+  '512':'วัตถุระเบิดตรวจสอบแล้ว ไม่ระเบิด',
+  '600':'นักเรียนจะก่อเหตุทะเลาะวิวาท','601':'นักเรียนรวมกลุ่มมีสิ่งบอกเหตุ',
+  '602':'นักเรียนก่อเหตุหลบหนีไปแล้ว','603':'นักเรียนก่อเหตุยกพวกทำร้ายซึ่งกันและกัน',
+  '604':'นักเรียนก่อเหตุยกพวกทำร้ายกันถึงตาย','605':'นักเรียนก่อเหตุยกพวกทำร้าย มีวัตถุระเบิด',
+  '811':'เสพยาเสพติด','918':'มั่วสุม เสพยาเสพติด',
+};
+
+const MISSION_LABELS = {
+  patrol:'ป้องกันเหตุทั่วไป', close:'ปิดเหตุ', arrest:'จับกุม',
+  record:'ทำประวัติ', swt:'Stop Walk & Talk', other_m:'อื่นๆ',
+};
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP LOGIC
+═══════════════════════════════════════════════════════════ -->
+<script>
+// ─── Firebase init ───────────────────────────────────────────
+firebase.initializeApp(FB_CONFIG);
+const auth = firebase.auth();
+const db   = firebase.database();
+
+// ─── State ──────────────────────────────────────────────────
+let curUser   = null; // Firebase user
+let officer   = null; // { rank, fname, lname, team, pair, unit_code, officer_id }
+let curM      = 'patrol';
+let gpsData   = { lat:null, lng:null, street:'', zone:'' };
+let photoFiles = {};
+let submitting = false;
+
+// ─── Screen router ───────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  if (id === 'report') { doGPS(); startClock(); }
+}
+
+// ─── Pairing state ───────────────────────────────────────────
+let pairingRef   = null;   // Firebase ref ที่กำลัง listen
+let pairingTimer = null;   // countdown interval
+let pairingId    = null;   // current pairing request ID
+let currentPartner = null; // { uid, name } หลัง pair สำเร็จ
+
+const PAIR_TTL = 10 * 60 * 1000; // 10 นาที (ms)
+
+// ─── Auth state ──────────────────────────────────────────────
+auth.onAuthStateChanged(async user => {
+  if (user) {
+    curUser = user;
+    const snap = await db.ref('sn_pathumwan/officers/'+user.uid).once('value');
+    if (snap.exists()) {
+      officer = snap.val();
+      await showPairScreen();
+    } else {
+      showToast('บัญชีรอการอนุมัติจาก ผบ.', 3500);
+      auth.signOut();
+    }
+  } else {
+    curUser = null; officer = null; currentPartner = null;
+    clearPairingListener();
+    showScreen('login');
+  }
+});
+
+// ─── PIN Keypad State ────────────────────────────────────────
+const pinState = { login: '', reg: '', reg2: '' };
+
+function updateDots(field) {
+  const len    = pinState[field].length;
+  const dotId  = field === 'login' ? 'login-dots' : field === 'reg' ? 'reg-dots' : 'reg2-dots';
+  const hintId = field === 'login' ? 'login-pin-hint' : field === 'reg' ? 'reg-pin-hint' : 'reg2-pin-hint';
+  document.querySelectorAll('#'+dotId+' .pin-dot').forEach((d, i) => {
+    d.classList.toggle('filled', i < len);
+  });
+  const hint = document.getElementById(hintId);
+  if (hint) {
+    if (len === 0)     hint.textContent = field === 'reg2' ? 'ยืนยัน PIN อีกครั้ง' : 'กรอก PIN 6 หลัก';
+    else if (len < 6)  hint.textContent = len + '/6';
+    else               hint.textContent = '✓';
+  }
+}
+
+function kp(digit, field) {
+  if (pinState[field].length >= 6) return;
+  pinState[field] += digit;
+  updateDots(field);
+  // auto-submit login when PIN complete and Call Sign filled
+  if (field === 'login' && pinState[field].length === 6) {
+    const id = document.getElementById('inp-id').value.trim();
+    if (id) setTimeout(doLogin, 180);
+  }
+}
+
+function kpdel(field) {
+  if (!pinState[field].length) return;
+  pinState[field] = pinState[field].slice(0, -1);
+  updateDots(field);
+}
+
+// ─── Login ───────────────────────────────────────────────────
+async function doLogin() {
+  const officerId = document.getElementById('inp-id').value.trim();
+  const pin = pinState.login;
+
+  if (!officerId) { showErr('กรุณากรอก Call Sign'); return; }
+  if (pin.length < 6) { showErr('กรุณากรอก PIN 6 หลักให้ครบ'); return; }
+
+  const email = officerId + '@ptw.local';
+  const pass  = 'PIN' + pin + 'PTW';
+
+  const kpBtn = document.getElementById('btn-login-kp');
+  if (kpBtn) { kpBtn.textContent = '…'; kpBtn.disabled = true; }
+  hideErr();
+
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+  } catch(e) {
+    let msg = 'เข้าสู่ระบบไม่ได้';
+    if (e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password')
+      msg = 'รหัสประจำตัวหรือ PIN ไม่ถูกต้อง';
+    if (e.code === 'auth/too-many-requests')
+      msg = 'ล็อคชั่วคราวเนื่องจากพยายามหลายครั้ง';
+    showErr(msg);
+    pinState.login = '';
+    updateDots('login');
+    if (kpBtn) { kpBtn.textContent = 'เข้า'; kpBtn.disabled = false; }
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById('login-err');
+  el.textContent = msg; el.classList.add('show');
+}
+function hideErr() { document.getElementById('login-err').classList.remove('show'); }
+
+// ─── Pair Screen ─────────────────────────────────────────────
+async function showPairScreen() {
+  const todayStr = new Date().toISOString().slice(0,10);
+  const offName  = (officer.rank||'') + officer.fname + ' ' + officer.lname;
+  const teamLabel = officer.team === 'ICP' ? 'ICP' : 'ชุด '+officer.team;
+
+  // อัปเดต pair screen header
+  document.getElementById('pair-off-name').textContent = offName;
+  document.getElementById('pair-off-meta').textContent = teamLabel + ' · ' + (officer.unit_code||'');
+  document.getElementById('pair-date').textContent = fmtDateThai(new Date());
+
+  showScreen('pair');
+  setPairView('select');
+
+  // ซ่อน/แสดงปุ่มปฏิบัติคนเดียว ตามชั้น
+  const soloDiv = document.querySelector('.pair-solo');
+  if (soloDiv) soloDiv.style.display = canGoSolo(officer.rank) ? '' : 'none';
+
+  // โหลด list เจ้าหน้าที่ในชุดเดียวกัน (ยกเว้นตัวเอง)
+  loadOfficerList();
+
+  // ตรวจ incoming pairing request (คนอื่น select เราไว้แล้ว)
+  listenIncoming(todayStr);
+}
+
+function setPairView(view) {
+  // view: 'select' | 'incoming' | 'waiting'
+  document.getElementById('pair-select').style.display   = view==='select'   ? '' : 'none';
+  document.getElementById('pair-incoming').style.display = view==='incoming' ? '' : 'none';
+  document.getElementById('pair-waiting').style.display  = view==='waiting'  ? '' : 'none';
+}
+
+async function loadOfficerList() {
+  const list = document.getElementById('pair-officer-list');
+  list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--mute);font-size:13px">กำลังโหลด…</div>';
+  try {
+    const snap = await db.ref('sn_pathumwan/officers')
+                         .orderByChild('team').equalTo(officer.team).once('value');
+    const items = [];
+    snap.forEach(child => {
+      if (child.key === curUser.uid) return; // ข้ามตัวเอง
+      const o = child.val();
+      items.push({ uid: child.key, name: (o.rank||'')+o.fname+' '+o.lname, team: o.team, unit: o.unit_code||'' });
+    });
+    if (!items.length) {
+      list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--mute);font-size:13px">ไม่มีเจ้าหน้าที่คนอื่นในชุดนี้</div>';
+      return;
+    }
+    list.innerHTML = items.map(o => `
+      <div class="off-item">
+        <div class="off-item-info">
+          <div class="off-item-name">${o.name}</div>
+          <div class="off-item-meta">${o.team==='ICP'?'ICP':'ชุด '+o.team} · ${o.unit}</div>
+        </div>
+        <button class="off-item-btn" onclick="requestPair('${o.uid}','${o.name.replace(/'/g,"&#39;")}')">เลือก</button>
+      </div>`).join('');
+  } catch(e) {
+    list.innerHTML = '<div style="text-align:center;padding:20px;color:#c00;font-size:13px">โหลดไม่ได้ — ลองใหม่</div>';
+  }
+}
+
+async function requestPair(targetUid, targetName) {
+  if (!curUser || !officer) return;
+  const todayStr  = new Date().toISOString().slice(0,10);
+  const now       = Date.now();
+  const expiresAt = now + PAIR_TTL;
+  const myName    = (officer.rank||'') + officer.fname + ' ' + officer.lname;
+  const ref       = db.ref('sn_pathumwan/pairing').push();
+  pairingId = ref.key;
+
+  await ref.set({
+    requester_uid:  curUser.uid,
+    requester_name: myName,
+    requester_team: officer.team,
+    target_uid:     targetUid,
+    target_name:    targetName,
+    status:         'pending',
+    created_at:     new Date(now).toISOString(),
+    expires_at:     new Date(expiresAt).toISOString(),
+    date:           todayStr,
+  });
+
+  // แสดง waiting view + countdown
+  document.getElementById('wait-name').textContent = targetName;
+  setPairView('waiting');
+  startCountdown('wait-cd', expiresAt, onPairExpired);
+
+  // Listen สถานะ pairing นี้
+  listenPairingStatus(ref.key, targetName);
+}
+
+function listenPairingStatus(id, partnerName) {
+  clearPairingListener();
+  pairingRef = db.ref('sn_pathumwan/pairing/'+id);
+  pairingRef.on('value', snap => {
+    if (!snap.exists()) return;
+    const data = snap.val();
+    if (data.status === 'confirmed') {
+      clearPairingListener();
+      clearCountdown();
+      currentPartner = { uid: data.target_uid, name: partnerName };
+      enterReport();
+    } else if (data.status === 'expired' || data.status === 'rejected') {
+      clearPairingListener();
+      clearCountdown();
+      showToast('หมดเวลา/ถูกปฏิเสธ — เลือกคู่ใหม่', 3000);
+      setPairView('select');
+    }
+  });
+}
+
+function listenIncoming(todayStr) {
+  // ตรวจ pairing ที่มีคนเลือกเราเป็น target
+  db.ref('sn_pathumwan/pairing')
+    .orderByChild('target_uid').equalTo(curUser.uid)
+    .once('value', snap => {
+      let found = null;
+      snap.forEach(child => {
+        const d = child.val();
+        if (d.status === 'pending' && d.date === todayStr && Date.now() < new Date(d.expires_at).getTime()) {
+          found = { id: child.key, ...d };
+        }
+      });
+      if (found) showIncoming(found);
+    });
+}
+
+function showIncoming(data) {
+  pairingId = data.id;
+  document.getElementById('inc-name').textContent = data.requester_name;
+  setPairView('incoming');
+  const exp = new Date(data.expires_at).getTime();
+  startCountdown('inc-cd', exp, () => {
+    showToast('หมดเวลา — คำขอหมดอายุแล้ว', 3000);
+    setPairView('select');
+  });
+}
+
+async function confirmPairing() {
+  if (!pairingId) return;
+  await db.ref('sn_pathumwan/pairing/'+pairingId).update({ status: 'confirmed' });
+  clearCountdown();
+  // อ่าน partner name จาก inc-name
+  const partnerName = document.getElementById('inc-name').textContent;
+  currentPartner = { name: partnerName };
+  enterReport();
+}
+
+async function rejectPairing() {
+  if (!pairingId) return;
+  await db.ref('sn_pathumwan/pairing/'+pairingId).update({ status: 'rejected' });
+  clearCountdown();
+  pairingId = null;
+  setPairView('select');
+}
+
+async function cancelPairing() {
+  if (!pairingId) return;
+  await db.ref('sn_pathumwan/pairing/'+pairingId).update({ status: 'expired' });
+  clearPairingListener();
+  clearCountdown();
+  pairingId = null;
+  setPairView('select');
+}
+
+// ชั้นสัญญาบัตร ร.ต.ต. ขึ้นไป → ปฏิบัติคนเดียวได้
+const COMMISSIONED = ['พล.ต.ท.','พล.ต.ต.','พ.ต.อ.(พิเศษ)','พ.ต.อ.','พ.ต.ท.','พ.ต.ต.','ร.ต.อ.','ร.ต.ท.','ร.ต.ต.'];
+function canGoSolo(rank) {
+  return COMMISSIONED.some(r => (rank||'').includes(r));
+}
+
+function goSolo() {
+  if (!canGoSolo(officer ? officer.rank : '')) {
+    showToast('ชั้นประทวนต้องเลือกคู่ตรวจ — กรุณาเลือกเจ้าหน้าที่จากรายการ', 3500);
+    return;
+  }
+  currentPartner = null;
+  enterReport();
+}
+
+function onPairExpired() {
+  if (!pairingId) return;
+  db.ref('sn_pathumwan/pairing/'+pairingId).update({ status: 'expired' });
+  clearPairingListener();
+  pairingId = null;
+  showToast('หมดเวลา — เลือกคู่ตรวจใหม่', 3000);
+  setPairView('select');
+}
+
+function enterReport() {
+  const offName   = (officer.rank||'') + officer.fname + ' ' + officer.lname;
+  const teamLabel = officer.team === 'ICP' ? 'ICP' : 'ชุด '+officer.team;
+  const pairLabel = currentPartner ? ' · คู่: '+currentPartner.name : ' · ปฏิบัติคนเดียว';
+  document.getElementById('off-name').textContent = offName;
+  document.getElementById('off-meta').textContent = teamLabel + pairLabel + ' · ' + (officer.unit_code||'');
+  doGPS();
+  startClock();
+  showScreen('report');
+}
+
+// ─── Countdown helper ─────────────────────────────────────────
+function startCountdown(elId, expiresAtMs, onExpire) {
+  clearCountdown();
+  function tick() {
+    const rem = Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000));
+    const mm  = String(Math.floor(rem/60)).padStart(2,'0');
+    const ss  = String(rem % 60).padStart(2,'0');
+    const el  = document.getElementById(elId);
+    if (el) el.textContent = mm+':'+ss;
+    if (rem <= 0) { clearCountdown(); if (onExpire) onExpire(); }
+  }
+  tick();
+  pairingTimer = setInterval(tick, 1000);
+}
+function clearCountdown() { clearInterval(pairingTimer); pairingTimer = null; }
+function clearPairingListener() {
+  if (pairingRef) { pairingRef.off(); pairingRef = null; }
+}
+
+// ─── Date helper ─────────────────────────────────────────────
+function fmtDateThai(d) {
+  const days = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  const mons = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return days[d.getDay()]+' '+d.getDate()+' '+mons[d.getMonth()]+' '+(d.getFullYear()+543);
+}
+
+// ─── Register ────────────────────────────────────────────────
+async function doRegister() {
+  const rank    = document.getElementById('reg-rank').value;
+  const fname   = document.getElementById('reg-fname').value.trim();
+  const lname   = document.getElementById('reg-lname').value.trim();
+  const oid     = document.getElementById('reg-id').value.trim();
+  const pin   = pinState.reg;
+  const pin2  = pinState.reg2;
+  const team  = document.getElementById('reg-team').value;
+
+  if (!rank||!fname||!lname||!oid||!team) { showToast('กรุณากรอกข้อมูลให้ครบ','err'); return; }
+  if (pin.length < 6) { showToast('PIN ต้อง 6 หลัก','err'); return; }
+  if (pin !== pin2)   { showToast('PIN ไม่ตรงกัน กรุณาตรวจสอบ','err'); return; }
+
+  const email = oid + '@ptw.local';
+  const pass  = 'PIN' + pin + 'PTW';
+  const unit  = 'ปทุม' + (team==='ICP' ? 'ICP' :
+                           team==='1'   ? '121' :
+                           team==='2'   ? '122' : '123');
+
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await db.ref('sn_pathumwan/pending_officers/'+cred.user.uid).set({
+      officer_id: oid, rank, fname, lname, team, unit_code: unit,
+      registered_at: new Date().toISOString(), status: 'pending',
+    });
+    await auth.signOut();
+    showToast('ส่งคำขอแล้ว — รอ ผบ. อนุมัติ', 4000);
+    showScreen('login');
+  } catch(e) {
+    let msg = 'สมัครไม่ได้';
+    if (e.code === 'auth/email-already-in-use') msg = 'รหัสนี้มีผู้ใช้แล้ว';
+    showToast(msg, 'err');
+  }
+}
+
+// ─── Logout ──────────────────────────────────────────────────
+function doLogout() {
+  if (!confirm('ออกจากระบบ?')) return;
+  clearPairingListener();
+  clearCountdown();
+  if (pairingId) {
+    db.ref('sn_pathumwan/pairing/'+pairingId).update({ status: 'expired' });
+    pairingId = null;
+  }
+  auth.signOut();
+}
+
+// ─── Clock ───────────────────────────────────────────────────
+let clockTimer;
+const DAYS  = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+const MONS  = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function startClock() {
+  clearInterval(clockTimer);
+  function tick() {
+    const n=new Date();
+    const el=document.getElementById('clk');
+    if (el) el.textContent = DAYS[n.getDay()]+' '+n.getDate()+' '+MONS[n.getMonth()]+' '+
+      (n.getFullYear()+543)+'  |  '+pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
+  }
+  tick(); clockTimer=setInterval(tick,1000);
+}
+function pad(n){return String(n).padStart(2,'0')}
+
+// ─── GPS + Reverse geocode ────────────────────────────────────
+function doGPS() {
+  const btn = document.getElementById('gps-btn');
+  if (btn) btn.textContent = '…';
+  if (!navigator.geolocation) {
+    setGPSText('ไม่รองรับ GPS','',''); if(btn)btn.textContent='รีเฟรช'; return;
+  }
+  navigator.geolocation.getCurrentPosition(pos => {
+    gpsData.lat = pos.coords.latitude;
+    gpsData.lng = pos.coords.longitude;
+    setGPSText(gpsData.lat.toFixed(6)+', '+gpsData.lng.toFixed(6),'กำลังค้นหาที่อยู่…','');
+    // Nominatim reverse geocode
+    fetch('https://nominatim.openstreetmap.org/reverse?lat='+gpsData.lat+'&lon='+gpsData.lng+
+          '&format=json&accept-language=th&zoom=18')
+      .then(r=>r.json()).then(d=>{
+        const a = d.address||{};
+        const road = a.road||a.pedestrian||a.footway||a.path||'';
+        const sub  = a.suburb||a.neighbourhood||a.quarter||a.village||'';
+        const dist = a.city_district||a.county||'';
+        const city = a.city||a.state||'กรุงเทพมหานคร';
+        gpsData.street = road+(sub?' · '+sub:'');
+        gpsData.zone   = (dist?dist+' · ':'')+city;
+        setGPSText(gpsData.lat.toFixed(6)+', '+gpsData.lng.toFixed(6), gpsData.street, gpsData.zone);
+        // auto-fill place hint
+        const inp = document.getElementById('place');
+        if (inp && !inp.value && road) inp.placeholder = 'เช่น '+(road||'')+(sub?' ย่าน'+sub:'');
+        if(btn) btn.textContent='รีเฟรช';
+      }).catch(()=>{ if(btn) btn.textContent='ลองใหม่'; });
+  }, () => {
+    setGPSText('รับ GPS ไม่ได้','','');
+    if(btn) btn.textContent='ลองใหม่';
+  }, {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+}
+function setGPSText(c,s,z) {
+  const ec=document.getElementById('gps-c');
+  const es=document.getElementById('gps-s');
+  const ez=document.getElementById('gps-z');
+  if(ec) ec.textContent=c; if(es) es.textContent=s; if(ez) ez.textContent=z;
+}
+
+// ─── Mission pills ────────────────────────────────────────────
+function selM(t, el) {
+  curM = t;
+  document.querySelectorAll('.pill').forEach(p => p.className = 'pill');
+  el.className = 'pill ' + (t==='close'?'ac':t==='other_m'?'ao':'ap');
+  const cb = document.getElementById('cond');
+  if (t === 'close') {
+    cb.classList.add('show');
+  } else {
+    cb.classList.remove('show');
+    document.getElementById('ev').value = '';
+    document.getElementById('v15').checked = false;
+    document.getElementById('ow').classList.remove('show');
+  }
+}
+
+function onEC(sel) {
+  sel.value === 'OTHER'
+    ? document.getElementById('ow').classList.add('show')
+    : document.getElementById('ow').classList.remove('show');
+}
+
+// ─── Photo ────────────────────────────────────────────────────
+function onPhoto(n) {
+  const inp = document.getElementById('fp'+n);
+  if (!inp.files || !inp.files[0]) return;
+  photoFiles[n] = inp.files[0];
+  const slot = document.getElementById('ps'+n);
+  slot.classList.add('filled');
+  slot.querySelector('.slot-ico').textContent = '✅';
+  slot.querySelector('.slot-lbl').textContent = 'รูปที่ '+n;
+  slot.querySelector('.slot-req').textContent = '✓ เลือกแล้ว';
+}
+
+// ─── Submit ───────────────────────────────────────────────────
+async function doSubmit() {
+  if (submitting) return;
+
+  const detail  = document.getElementById('detail').value.trim();
+  const place   = document.getElementById('place').value.trim();
+  const evSel   = document.getElementById('ev').value;
+  const evOther = document.getElementById('ev-other').value.trim();
+  const v15     = document.getElementById('v15').checked;
+
+  // Validate
+  if (!detail) { showToast('กรุณาระบุรายละเอียดการปฏิบัติ','err'); return; }
+  if (!gpsData.lat) { showToast('กรุณารับพิกัด GPS ก่อน','err'); return; }
+  if (curM === 'close') {
+    if (!evSel) { showToast('กรุณาเลือกรหัสเหตุ','err'); return; }
+    if (evSel === 'OTHER' && !evOther) { showToast('กรุณาระบุรหัสเหตุ','err'); return; }
+  }
+  if (!photoFiles[1] || !photoFiles[2]) { showToast('กรุณาแนบรูปอย่างน้อย 2 รูป','err'); return; }
+
+  // Build report object
+  const now = new Date();
+  const dd  = pad(now.getDate()); const mm = pad(now.getMonth()+1);
+  const yyyy = now.getFullYear(); const hh = pad(now.getHours());
+  const mn   = pad(now.getMinutes()); const ss = pad(now.getSeconds());
+  const tsDisplay = dd+'/'+mm+'/'+(yyyy+543)+' '+hh+':'+mn+':'+ss;
+  const reportId  = 'PTW_APP_'+yyyy+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+dd+hh+mn+ss;
+
+  const eventCode = evSel === 'OTHER' ? evOther : evSel;
+  const eventName = EVENT_CODES[eventCode] || '';
+  const missionLabel = MISSION_LABELS[curM] || curM;
+  const unitCode = officer ? officer.unit_code : '';
+
+  const report = {
+    report_id:    reportId,
+    source:       'APP',
+    timestamp:    tsDisplay,
+    timestamp_iso: now.toISOString(),
+    ts:           now.getTime(),
+    station:      'สน.ปทุมวัน',
+    officer_main: officer ? (officer.rank||'')+officer.fname+' '+officer.lname : '',
+    officer_uid:  curUser ? curUser.uid : '',
+    team:         officer ? officer.team : '',
+    pair:         officer ? officer.pair : '',
+    unit_code:    unitCode,
+    lat:          gpsData.lat,
+    lng:          gpsData.lng,
+    street:       gpsData.street,
+    zone:         gpsData.zone,
+    place_name:   place,
+    mission_type: missionLabel,
+    event_code:   curM==='close' ? eventCode : '',
+    event_name:   curM==='close' ? eventName : '',
+    result_v15:   curM==='close' ? v15 : false,
+    raw_detail:   detail,
+    photo_count:  Object.keys(photoFiles).length,
+    created_at:   now.toISOString(),
+  };
+
+  // Disable submit
+  submitting = true;
+  const btn = document.getElementById('btn-submit');
+  btn.innerHTML = '<span class="spinner"></span> กำลังส่ง…<div class="btn-line"></div>';
+  btn.disabled = true;
+
+  try {
+    // 1. Upload photos to Firebase Storage (placeholder — Sprint 2)
+    // const photoUrls = await uploadPhotos(reportId);
+    // report.photo_urls = photoUrls;
+
+    // 2. Save to Firebase RTDB
+    await db.ref('sn_pathumwan/patrols/'+reportId).set(report);
+
+    // 3. Push LINE message (via Apps Script) — ถ้ามี URL
+    if (LINE_PUSH_URL) {
+      const lineMsg = buildLINEMessage(report);
+      await fetch(LINE_PUSH_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ report_id: reportId, message: lineMsg }),
+      });
+    }
+
+    // 4. Show success
+    showSuccess(report);
+
+    // Reset form
+    resetForm();
+
+  } catch(e) {
+    showToast('ส่งไม่ได้: '+e.message, 'err');
+  } finally {
+    submitting = false;
+    btn.innerHTML = 'ส่งรายงาน<span class="btn-sub">ส่งไปยังกลุ่ม LINE และบันทึกในระบบ</span><div class="btn-line"></div>';
+    btn.disabled = false;
+  }
+}
+
+// ─── LINE message formatter (เดิมแบบเดียวกับ LINE report) ────
+function buildLINEMessage(r) {
+  const mapsUrl = 'https://www.google.com/maps?q='+r.lat+','+r.lng;
+  const v15Line = r.result_v15 ? '\nผลการตรวจ: ว.15' : '\nผลการตรวจ: ไม่ ว.15';
+  const evLine  = r.event_code ? '\nรหัสเหตุ: '+r.event_code+' — '+r.event_name : '';
+  const placeLine = r.place_name ? '\nจุดอ้างอิง: '+r.place_name : '';
+  return `📋 รายงานผลการปฏิบัติ
+⏱️ เวลา: ${r.timestamp}
+🏢 หน่วยงาน: ${r.station}
+👮‍♂️ ผู้ปฏิบัติ: ${r.officer_main}
+🚓 ประเภทสายตรวจ: ชุด ${r.team} ${r.unit_code}
+📍 จุดตรวจ: ${r.street||r.place_name||'—'} · ${r.zone}${placeLine}
+🗺️ พิกัด: ${mapsUrl}
+🎯 ภารกิจ: ${r.mission_type}${evLine}${r.result_v15!==undefined && r.mission_type==='ปิดเหตุ'?v15Line:''}
+📝 รายละเอียด: ${r.raw_detail}
+[ส่งจาก App v1]`;
+}
+
+// ─── Success screen ──────────────────────────────────────────
+function showSuccess(r) {
+  const card = document.getElementById('success-card');
+  card.innerHTML = `
+    <div class="success-row"><span class="success-key">รหัสรายงาน</span><span class="success-val" style="font-size:11px">${r.report_id}</span></div>
+    <div class="success-row"><span class="success-key">เวลา</span><span class="success-val">${r.timestamp}</span></div>
+    <div class="success-row"><span class="success-key">ภารกิจ</span><span class="success-val">${r.mission_type}</span></div>
+    <div class="success-row"><span class="success-key">พิกัด</span><span class="success-val">${r.lat?r.lat.toFixed(5):'—'}, ${r.lng?r.lng.toFixed(5):'—'}</span></div>
+    <div class="success-row"><span class="success-key">ที่อยู่</span><span class="success-val" style="font-size:12px">${r.street||r.place_name||'—'}</span></div>
+    ${r.event_code?`<div class="success-row"><span class="success-key">รหัสเหตุ</span><span class="success-val">${r.event_code} — ${r.event_name}</span></div>`:''}
+    ${r.mission_type==='ปิดเหตุ'?`<div class="success-row"><span class="success-key">ว.15</span><span class="success-val">${r.result_v15?'✅ พบ':'—'}</span></div>`:''}
+  `;
+  document.getElementById('success-sub').textContent =
+    LINE_PUSH_URL ? 'บันทึกในระบบและส่งไปยัง LINE กลุ่มเรียบร้อย' : 'บันทึกใน Firebase เรียบร้อย (LINE push: ยังไม่ได้ตั้งค่า)';
+  showScreen('success');
+}
+
+// ─── Reset form ──────────────────────────────────────────────
+function resetForm() {
+  document.getElementById('place').value = '';
+  document.getElementById('detail').value = '';
+  document.getElementById('ev').value = '';
+  document.getElementById('v15').checked = false;
+  document.getElementById('ow').classList.remove('show');
+  document.getElementById('cond').classList.remove('show');
+  photoFiles = {};
+  curM = 'patrol';
+  document.querySelectorAll('.pill').forEach(p => p.className='pill');
+  document.querySelector('.pill').className = 'pill ap'; // reset default
+  [1,2,3,4].forEach(n=>{
+    const sl = document.getElementById('ps'+n);
+    sl.classList.remove('filled');
+    sl.querySelector('.slot-ico').textContent='📷';
+    sl.q
