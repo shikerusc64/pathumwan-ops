@@ -458,11 +458,20 @@ textarea{resize:none;height:80px;line-height:1.5}
       <div class="fi" style="display:flex;flex-direction:column;gap:10px">
         <div class="sel-w">
           <select id="reg-team">
-            <option value="">เลือกชุด</option>
-            <option value="1">ชุด 1</option>
-            <option value="2">ชุด 2</option>
-            <option value="3">ชุด 3</option>
-            <option value="ICP">ICP</option>
+            <option value="">เลือกชุด/สายงาน</option>
+            <optgroup label="ชุดสายตรวจ">
+              <option value="1">ชุด 1</option>
+              <option value="2">ชุด 2</option>
+              <option value="3">ชุด 3</option>
+              <option value="ICP">ICP</option>
+            </optgroup>
+            <optgroup label="บังคับบัญชา / ฝ่ายอื่น">
+              <option value="ผกก.">ผกก.</option>
+              <option value="รอง ผกก.ป.">รอง ผกก.ป.</option>
+              <option value="สวป.">สวป.</option>
+              <option value="สวป.(ชส.)">สวป.(ชส.)</option>
+              <option value="ตชส.">ตชส.</option>
+            </optgroup>
           </select>
         </div>
       </div>
@@ -920,6 +929,17 @@ async function doLogin() {
     updateDots('login');
     if (kpBtn) { kpBtn.textContent = 'เข้า'; kpBtn.disabled = false; }
   }
+}
+
+let _toastTimer = null;
+function showToast(msg, durOrType) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast show' + (durOrType === 'err' ? ' err' : '');
+  if (_toastTimer) clearTimeout(_toastTimer);
+  const ms = (typeof durOrType === 'number') ? durOrType : 3000;
+  _toastTimer = setTimeout(() => { el.classList.remove('show','err'); }, ms);
 }
 
 function showErr(msg) {
