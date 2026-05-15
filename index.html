@@ -377,7 +377,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
     </div>
     <div id="ca-text-may" class="ca-text-block" style="display:none">
       <div style="font-size:13px;font-weight:600;color:var(--cyan);margin-bottom:8px">⚡ พ.ค. 2569 — 18 เหตุ (1–13 พ.ค.)</div>
-      <p style="font-size:13px;line-height:1.8;color:var(--text)">ข้อมูล 1–13 พ.ค. 2569: รับแจ้งเหตุ 18 ครั้ง แบ่งเป็น <strong style="color:var(--gr1)">G1 รวม 12 ครั้ง</strong> (พบเหตุ 12) <strong style="color:var(--gr2)">G2 รวม 5 ครั้ง</strong> (พบเหตุ 5) ยกเลิก/ซ้ำ 1 ครั้ง — ระบบสายตรวจ Phase-Based เริ่มใช้งานอย่างเป็นทางการ 4 พ.ค. 2569</p>
+      <p style="font-size:13px;line-height:1.8;color:var(--text)">ข้อมูล 1–13 พ.ค. 2569: รับแจ้งเหตุ 18 ครั้ง แบ่งเป็น <strong style="color:var(--gr1)">G1 รวม 12 ครั้ง</strong> (พบเหตุ 11 + G0/G1 1) <strong style="color:var(--gr2)">G2 รวม 5 ครั้ง</strong> (พบเหตุ 5) ยกเลิก/ซ้ำ 1 ครั้ง — ระบบสายตรวจ Phase-Based เริ่มใช้งานอย่างเป็นทางการ 4 พ.ค. 2569</p>
     </div>
   </div>
 
@@ -488,7 +488,7 @@ footer{padding:18px;text-align:center;color:var(--text2);font-size:11px;
       <div class="ct" style="color:var(--cyan)" id="g0-sub-title">G0 — แยกประเภท รวม 5 เดือน</div>
       <div class="cs" id="g0-sub-desc">ไม่พบเหตุจริง 60 ครั้ง จาก 246 ครั้งที่ออกตรวจ (24.4%)</div>
       <canvas id="g0SubChart" height="160"></canvas>
-      <div class="insight" style="margin-top:8px" id="g0-sub-insight"><strong style="color:rgba(224,82,82,.9)">G0/G1 รวม 44</strong> (ไม่มีเหตุ 43 + ยุติก่อนถึง 1) &nbsp;|&nbsp; <strong style="color:var(--gr2)">G0/G2 รวม 4</strong> (ไม่มีเหตุ 4) &nbsp;|&nbsp; <strong style="color:#2ea043">ยุติก่อนถึง</strong> = มีหลักฐาน "แยกย้าย" ในรายงาน</div>
+      <div class="insight" style="margin-top:8px" id="g0-sub-insight"><strong style="color:rgba(224,82,82,.9)">G0/G1 รวม 45</strong> (ไม่มีเหตุ 44 + ยุติก่อนถึง 1) &nbsp;|&nbsp; <strong style="color:var(--gr2)">G0/G2 รวม 4</strong> (ไม่มีเหตุ 4) &nbsp;|&nbsp; <strong style="color:#2ea043">ยุติก่อนถึง</strong> = มีหลักฐาน "แยกย้าย" ในรายงาน</div>
     </div>
     <div class="card">
       <div class="ct" style="color:var(--cyan)" id="g0-disp-title">ประสิทธิภาพการส่งกำลัง รวม 5 เดือน</div>
@@ -799,10 +799,10 @@ const G0_MAR={total:56,g1:21,g2:11,g0:18,g0_g1:16,g0_g2:2,g0s:{g1_none:15,g1_rea
 const G0_APR={total:71,g1:43,g2:17,g0:9,g0_g1:7,g0_g2:2,g0s:{g1_none:7,g1_real:0,g2_none:2,g2_real:0},cancel:2};
 
 
-const G0_MAY={total:18,g1:12,g2:5,g0:0,g0_g1:0,g0_g2:0,g0s:{g1_none:0,g1_real:0,g2_none:0,g2_real:0},cancel:1};
+const G0_MAY={total:18,g1:11,g2:5,g0:1,g0_g1:1,g0_g2:0,g0s:{g1_none:1,g1_real:0,g2_none:0,g2_real:0},cancel:1};
 
  // 1-13 พ.ค. 2569
-const G0_MONTHLY=[7,14,18,9,0];
+const G0_MONTHLY=[7,14,18,9,1];
 
 
 // G0/G1 per-type breakdown — from XLS ทุกเดือน (sorted by count DESC)
@@ -816,7 +816,7 @@ const G0_G1_TYPES=[
 ];
 
 
-const G0_G1_MONTHLY=[7,14,16,7,0];
+const G0_G1_MONTHLY=[7,14,16,7,1];
 
   // G0 dispatched as G1-type — ไม่พบเหตุ ชีวิต/บุคคล
 const G0_G2_MONTHLY=[0,0,2,2,0];
@@ -825,7 +825,7 @@ const G0_G2_MONTHLY=[0,0,2,2,0];
 const CANCEL_MONTHLY=[6,4,6,2,1];
 
   // ยกเลิก/ซ้ำ/เข้าใจผิด
-const G1M=[25,22,21,43,12];
+const G1M=[25,22,21,43,11];
 
           // G1 พบเหตุ (from XLS ทุกเดือน)
 const G2M=[27,19,11,17,5];
@@ -846,7 +846,7 @@ onClick:(e,els)=>{
 }}});
 
 // Donut
-let donutChartObj=new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:['G1 พบเหตุ ชีวิต','G0/G1 ไม่พบ','G2 พบเหตุ ทรัพย์','G0/G2 ไม่พบ','ยกเลิก/ซ้ำ'],datasets:[{data:[123,44,79,4,19],backgroundColor:['rgba(224,82,82,.85)','rgba(224,82,82,.3)','rgba(240,169,74,.85)','rgba(240,169,74,.3)','rgba(139,148,158,.4)'],borderColor:['#e05252','#e05252','#f0a94a','#f0a94a','#8b949e'],borderWidth:2}]},
+let donutChartObj=new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:['G1 พบเหตุ ชีวิต','G0/G1 ไม่พบ','G2 พบเหตุ ทรัพย์','G0/G2 ไม่พบ','ยกเลิก/ซ้ำ'],datasets:[{data:[122,45,79,4,19],backgroundColor:['rgba(224,82,82,.85)','rgba(224,82,82,.3)','rgba(240,169,74,.85)','rgba(240,169,74,.3)','rgba(139,148,158,.4)'],borderColor:['#e05252','#e05252','#f0a94a','#f0a94a','#8b949e'],borderWidth:2}]},
 options:{responsive:true,cutout:'62%',plugins:{legend:{position:'bottom',labels:{padding:10,font:{size:11}}},tooltip:{callbacks:{label:c=>{const t=c.dataset.data.reduce((a,b)=>a+b,0);return ` ${c.label}: ${c.parsed} (${((c.parsed/t)*100).toFixed(1)}%)`;}}}}}});
 
 let monthlyG1ChartObj=null,monthlyG2ChartObj=null;
@@ -870,8 +870,8 @@ function setMonthlyFilter(idx,btn){
   monthlyChartObj.update();
 
   // Update donut
-  const g1=idx===null?123:G1M[idx];
-  const g0_g1=idx===null?44:(G0_G1_MONTHLY[idx]||0);
+  const g1=idx===null?122:G1M[idx];
+  const g0_g1=idx===null?45:(G0_G1_MONTHLY[idx]||0);
   const g2=idx===null?79:G2M[idx];
   const g0_g2=idx===null?4:(G0_G2_MONTHLY[idx]||0);
   const cancel=idx===null?19:(CANCEL_MONTHLY[idx]||0);
@@ -1915,8 +1915,8 @@ function handleImage(file){
 // =========================================================
 // G0 CHARTS
 // =========================================================
-const G0_ALL={total:269,g1:123,g2:79,g0:48,g0_g1:44,g0_g2:4,
-  g0s:{g1_none:43,g1_real:1,g2_none:4,g2_real:0},cancel:19};
+const G0_ALL={total:269,g1:122,g2:79,g0:49,g0_g1:45,g0_g2:4,
+  g0s:{g1_none:44,g1_real:1,g2_none:4,g2_real:0},cancel:19};
 
 
 const G0_DATA=[G0_JAN,G0_FEB,G0_MAR,G0_APR,G0_MAY];
@@ -2058,5 +2058,4 @@ window.addEventListener('load',function(){
   });
 });
 </script>
-</body>
-</html>
+</bod
