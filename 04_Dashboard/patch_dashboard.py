@@ -326,6 +326,29 @@ def patch_text(html: str, v: dict) -> tuple:
         rf'\g<1>{g2t_top_pct}\2',
         f'g2 cs pct: {g2t_top_pct}%')
 
+    # ── 7a. KPI box กลุ่ม 1 ชีวิตร่างกาย (top of section 1) ─────────────
+    g1_pct = v.get('g1_pct_vs_total', 0)
+    g2_pct = v.get('g2_pct_vs_total', 0)
+    sub(
+        r'(กลุ่ม 1 ชีวิตร่างกาย</div><div class="val"[^>]+>)\d+(</div><div class="sub">)[0-9.]+(%</div>)',
+        rf'\g<1>{g1_cd}\g<2>{g1_pct}\3',
+        f'KPI box g1: {g1_cd} ({g1_pct}%)'
+    )
+
+    # ── 7b. KPI box กลุ่ม 2 ทรัพย์ ──────────────────────────────────────
+    sub(
+        r'(กลุ่ม 2 ทรัพย์</div><div class="val"[^>]+>)\d+(</div><div class="sub">)[0-9.]+(%</div>)',
+        rf'\g<1>{g2_cd}\g<2>{g2_pct}\3',
+        f'KPI box g2: {g2_cd} ({g2_pct}%)'
+    )
+
+    # ── 7c. Narrative "คือปัญหาหลัก ด้วย NN เหตุ (NN%)" ────────────────
+    sub(
+        r'(คือปัญหาหลัก ด้วย )\d+( เหตุ \()[0-9.]+(%\))',
+        rf'\g<1>{g1_cd}\g<2>{g1_pct}\3',
+        f'narrative g1 count: {g1_cd} ({g1_pct}%)'
+    )
+
     # ── 8. Phase-cs subtitle: (NN เหตุ*) ─────────────────────────────────
     sub(r'(id="phase-cs">[^<]*รวม\s+\d+\s+เดือน\s*\()\d+(\s*เหตุ\*\))',
         rf'\g<1>{total}\2',
@@ -549,3 +572,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+    # ── Write ─────────────────────
