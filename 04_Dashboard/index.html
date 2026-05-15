@@ -12,6 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <style>
 :root {
   --bg:#0d1117; --surface:#161b22; --surface2:#1e2530; --border:#30363d;
@@ -1707,6 +1708,24 @@ let INCIDENTS_REF=null;
         if(dot) dot.style.background=snap.val()?'#3fb950':'#f0a94a';
         if(lbl) lbl.textContent=snap.val()?'☁️ Firebase':'⏳ กำลังเชื่อมต่อ...';
       });
+      // Anonymous Auth — ต้องเปิด Anonymous Auth ใน Firebase Console ก่อน
+      // Authentication → Sign-in method → Anonymous → Enable
+      firebase.auth().signInAnonymously().catch(e=>{
+        console.warn('Firebase anonymous auth failed (enable in Console):', e.code);
+      });
+      firebase.auth().onAuthStateChanged(user=>{
+        if(user){
+          // Auth ready — reload map layers ที่ต้องการ auth
+          if(typeof loadArrestLayer==='function' && window._map) loadArrestLayer();
+          if(typeof _liveRef!=='undefined' && !_liveRef && window._map && typeof _FB_CONFIGURED!=='undefined' && _FB_CONFIGURED){
+            _liveRef=_db.ref('sn_pathumwan/patrols');
+            _liveRef.on('value',snap=>{
+              _allPatrols=Object.values(snap.val()||{});
+              _applyPatrolFilter();
+            },(err)=>{console.warn('patrol auth error',err);});
+          }
+        }
+      });
       MISSIONS_REF.on('value',snap=>{
         const data=snap.val()||{};
         const fbMissions=Object.values(data);
@@ -2037,17 +2056,4 @@ function setG0Filter(idx,btn){
   document.getElementById('g0-det-notype').style.display='none';
   document.getElementById('g0-det-types').innerHTML=typeData.map(([name,cnt])=>{
     const alpha=0.1+0.25*(cnt/typeMax);
-    const borderAlpha=0.4+0.5*(cnt/typeMax);
-    return `<div style="display:flex;align-items:center;gap:8px">
-      <div style="background:rgba(224,82,82,${alpha.toFixed(2)});border-left:3px solid rgba(224,82,82,${borderAlpha.toFixed(2)});padding:4px 8px;flex:1;font-size:12px;border-radius:0 4px 4px 0">
-        <strong>${name}</strong>
-        <span style="float:right;color:var(--cyan);font-weight:700">${cnt} ครั้ง</span>
-      </div></div>`;
-  }).join('');
-  // Result counts
-  document.getElementById('g0-det-none-val').textContent=`${d.g0s.g1_none} ครั้ง (G0/G1)`;
-  document.getElementById('g0-det-real-val').textContent=`${d.g0s.g1_real} ครั้ง (G0/G1)`;
-  document.getElementById('g0-det-none-desc').textContent='ออกตรวจ ตรวจสอบแล้ว ไม่พบเหตุเกิดขึ้นจริง';
-  document.getElementById('g0-det-real-desc').textContent=d.g0s.g1_real>0
-    ?'รายงานระบุชัดว่า "ได้แยกย้ายกันไปก่อนหน้า"'
-    :'�
+    const borderAlpha=0.4+0.
