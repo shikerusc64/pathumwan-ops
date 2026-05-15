@@ -1360,13 +1360,42 @@ function _monthFromDateNum(n){
   const m=Math.floor(n/100)%100;
   return {1:'ม.ค.',2:'ก.พ.',3:'มี.ค.',4:'เม.ย.',5:'พ.ค.',6:'มิ.ย.',7:'ก.ค.',8:'ส.ค.',9:'ก.ย.',10:'ต.ค.',11:'พ.ย.',12:'ธ.ค.'}[m]||null;
 }
+// Static fallback arrests — ใช้เมื่อ Firebase โหลดไม่ได้ (auth/offline)
+const STATIC_ARRESTS=[
+  {date:'2 พ.ค. 2569',team:'ICP',lat:13.747813,lng:100.524720,dateNum:20260502,
+   location:'ในพื้นที่ สน.ปทุมวัน',charge:'มีอาวุธมีดโดยไม่ได้รับอนุญาต',drugs:'—'},
+  {date:'11 พ.ค. 2569',team:'ICP',lat:13.74521,lng:100.51931,dateNum:20260511,
+   location:'ทางเท้าตรงข้าม รร.ซาแปง รองเมือง 2',charge:'ยาไอซ์+คีตามีน',drugs:'แอมเฟตามีน/ยาไอซ์ + คีตามีน'},
+  {date:'12 พ.ค. 2569',team:'ICP',lat:13.74562,lng:100.51815,dateNum:20260512,
+   location:'ทางเท้า ถ.รองเมือง ตรงข้าม รร.เทียนทอง',charge:'ยาไอซ์',drugs:'แอมเฟตามีน/ยาไอซ์'},
+  {date:'14 พ.ค. 2569',team:'ฉก.600',lat:13.747150,lng:100.526023,dateNum:20260514,
+   location:'ป้ายหยุดรถ หน้า ป.ว.ท. ถ.พระราม 1',charge:'มีอาวุธมีดโดยไม่ได้รับอนุญาต',drugs:'—'},
+];
 function loadArrestLayer(){
-  const DB='https://pathumwan-ops-default-rtdb.asia-southeast1.firebasedatabase.app/sn_pathumwan/arrests.json';
-  fetch(DB).then(r=>r.json()).then(data=>{
-    if(!data) return;
-    _arrestData=Object.values(data).filter(a=>a.lat&&a.lng);
+  // ใช้ Firebase SDK (auth-aware) แทน REST fetch ที่ถูก block โดย rules
+  if(_FB_CONFIGURED && typeof firebase!=='undefined'){
+    try{
+      firebase.database().ref('sn_pathumwan/arrests').once('value')
+        .then(snap=>{
+          const data=snap.val();
+          if(data && Object.keys(data).length>0){
+            _arrestData=Object.values(data).filter(a=>a.lat&&a.lng);
+          } else {
+            _arrestData=STATIC_ARRESTS;
+          }
+          buildArrestLayer(_arrestData);
+        }).catch(()=>{
+          _arrestData=STATIC_ARRESTS;
+          buildArrestLayer(_arrestData);
+        });
+    }catch(e){
+      _arrestData=STATIC_ARRESTS;
+      buildArrestLayer(_arrestData);
+    }
+  } else {
+    _arrestData=STATIC_ARRESTS;
     buildArrestLayer(_arrestData);
-  }).catch(()=>{});
+  }
 }
 function buildArrestLayer(data){
   _arrestMarkers.forEach(l=>{try{_map.removeLayer(l);}catch(e){}});
@@ -2021,41 +2050,4 @@ function setG0Filter(idx,btn){
   document.getElementById('g0-det-none-desc').textContent='ออกตรวจ ตรวจสอบแล้ว ไม่พบเหตุเกิดขึ้นจริง';
   document.getElementById('g0-det-real-desc').textContent=d.g0s.g1_real>0
     ?'รายงานระบุชัดว่า "ได้แยกย้ายกันไปก่อนหน้า"'
-    :'ไม่มีกรณียุติก่อนถึงในช่วงนี้';
-  // Summary
-  const noneAll=d.g0s.g1_none+d.g0s.g2_none;
-  const realAll=d.g0s.g1_real+(d.g0s.g2_real||0);
-  document.getElementById('g0-det-summary').innerHTML=
-    `<strong style="color:var(--text)">📋 สรุปสำหรับผู้บังคับบัญชา (${detLbl}):</strong> `
-    +`G0 ทั้ง ${d.g0} ครั้ง แบ่งเป็น `
-    +`<strong style="color:#2ea043">ยุติก่อนถึง ${realAll} ครั้ง</strong> (มีหลักฐานรายงานว่าแยกย้าย) และ `
-    +`<strong style="color:var(--cyan)">ไม่มีเหตุ ${noneAll} ครั้ง</strong> (ออกตรวจแล้ว ไม่พบเหตุเกิดขึ้นจริง) `
-    +`— G0/G1 ${d.g0_g1} ครั้ง | G0/G2 ${d.g0_g2} ครั้ง `
-    +`| <strong style="color:var(--text-dim)">FAR ${far}</strong>`;
-}
-
-
-// Crime Analysis Text Tabs
-function setCaText(key,btn){
-  document.querySelectorAll('#ca-text-mf .mf-btn').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  document.querySelectorAll('.ca-text-block').forEach(b=>b.style.display='none');
-  const el=document.getElementById('ca-text-'+key);
-  if(el) el.style.display='block';
-}
-
-// Init on load
-initRoster();
-// Set default date in mission form
-(function(){
-  const d=document.getElementById('msg-date');
-  if(d) d.value=new Date().toISOString().split('T')[0];
-})();
-// Force chart resize after full page load (fixes responsive:true sizing edge case)
-window.addEventListener('load',function(){
-  Object.values(Chart.instances).forEach(function(c){
-    if(c&&typeof c.resize==='function') c.resize();
-  });
-});
-</script>
-</bod
+    :'�
