@@ -2056,4 +2056,55 @@ function setG0Filter(idx,btn){
   document.getElementById('g0-det-notype').style.display='none';
   document.getElementById('g0-det-types').innerHTML=typeData.map(([name,cnt])=>{
     const alpha=0.1+0.25*(cnt/typeMax);
-    const borderAlpha=0.4+0.
+    const borderAlpha=0.4+0.5*(cnt/typeMax);
+    return `<div style="display:flex;align-items:center;gap:8px">
+      <div style="background:rgba(224,82,82,${alpha.toFixed(2)});border-left:3px solid rgba(224,82,82,${borderAlpha.toFixed(2)});padding:4px 8px;flex:1;font-size:12px;border-radius:0 4px 4px 0">
+        <strong>${name}</strong>
+        <span style="float:right;color:var(--cyan);font-weight:700">${cnt} ครั้ง</span>
+      </div></div>`;
+  }).join('');
+  // Result counts
+  document.getElementById('g0-det-none-val').textContent=`${d.g0s.g1_none} ครั้ง (G0/G1)`;
+  document.getElementById('g0-det-real-val').textContent=`${d.g0s.g1_real} ครั้ง (G0/G1)`;
+  document.getElementById('g0-det-none-desc').textContent='ออกตรวจ ตรวจสอบแล้ว ไม่พบเหตุเกิดขึ้นจริง';
+  document.getElementById('g0-det-real-desc').textContent=d.g0s.g1_real>0
+    ?'รายงานระบุชัดว่า "ได้แยกย้ายกันไปก่อนหน้า"'
+    :'ไม่มีกรณียุติก่อนถึงในช่วงนี้';
+  // Summary
+  const noneAll=d.g0s.g1_none+d.g0s.g2_none;
+  const realAll=d.g0s.g1_real+(d.g0s.g2_real||0);
+  document.getElementById('g0-det-summary').innerHTML=
+    `<strong style="color:var(--text)">📋 สรุปสำหรับผู้บังคับบัญชา (${detLbl}):</strong> `
+    +`G0 ทั้ง ${d.g0} ครั้ง แบ่งเป็น `
+    +`<strong style="color:#2ea043">ยุติก่อนถึง ${realAll} ครั้ง</strong> (มีหลักฐานรายงานว่าแยกย้าย) และ `
+    +`<strong style="color:var(--cyan)">ไม่มีเหตุ ${noneAll} ครั้ง</strong> (ออกตรวจแล้ว ไม่พบเหตุเกิดขึ้นจริง) `
+    +`— G0/G1 ${d.g0_g1} ครั้ง | G0/G2 ${d.g0_g2} ครั้ง `
+    +`| <strong style="color:var(--text-dim)">FAR ${far}</strong>`;
+}
+
+
+// Crime Analysis Text Tabs
+function setCaText(key,btn){
+  document.querySelectorAll('#ca-text-mf .mf-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.ca-text-block').forEach(b=>b.style.display='none');
+  const el=document.getElementById('ca-text-'+key);
+  if(el) el.style.display='block';
+}
+
+// Init on load
+initRoster();
+// Set default date in mission form
+(function(){
+  const d=document.getElementById('msg-date');
+  if(d) d.value=new Date().toISOString().split('T')[0];
+})();
+// Force chart resize after full page load (fixes responsive:true sizing edge case)
+window.addEventListener('load',function(){
+  Object.values(Chart.instances).forEach(function(c){
+    if(c&&typeof c.resize==='function') c.resize();
+  });
+});
+</script>
+</body>
+</html>
