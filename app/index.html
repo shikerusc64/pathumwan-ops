@@ -763,7 +763,11 @@ textarea{resize:none;height:80px;line-height:1.5}
   <div class="success-title">ส่งรายงานแล้ว</div>
   <div class="success-sub" id="success-sub">บันทึกในระบบและส่งไปยัง LINE กลุ่มเรียบร้อย</div>
   <div class="success-card" id="success-card"></div>
-  <button class="btn" style="max-width:340px;width:90%" onclick="showScreen('report')">
+  <button class="btn" id="btn-share" style="max-width:340px;width:90%;background:var(--gold);color:var(--navy);margin-bottom:10px" onclick="shareReport()">
+    <span style="font-size:18px">💬</span> Share via LINE
+    <div class="btn-line"></div>
+  </button>
+  <button class="btn" style="max-width:340px;width:90%;background:rgba(255,255,255,.15)" onclick="showScreen('report')">
     รายงานใหม่
     <div class="btn-line"></div>
   </button>
@@ -928,6 +932,36 @@ async function doLogin() {
     pinState.login = '';
     updateDots('login');
     if (kpBtn) { kpBtn.textContent = 'เข้า'; kpBtn.disabled = false; }
+  }
+}
+
+let _lastReport = null;
+function shareReport() {
+  const btn = document.getElementById('btn-share');
+  let r = _lastReport;
+  if (!r && btn && btn.dataset.report) {
+    try { r = JSON.parse(btn.dataset.report); } catch(e) {}
+  }
+  if (!r) { showToast('ไม่พบข้อมูลรายงาน', 'err'); return; }
+  const mapsUrl = 'https://www.google.com/maps?q=' + r.lat + ',' + r.lng;
+  const evLine  = r.event_code ? '\nรหัสเหตุ: ' + r.event_code + ' — ' + r.event_name : '';
+  const pairLine = r.pair ? '\nคู่ตรวจ: ' + r.pair : '';
+  const v15Line = r.mission_type === 'ปิดเหตุ' ? (r.result_v15 ? '\nผล: ✅ ว.15' : '\nผล: — ไม่ ว.15') : '';
+  const text = `📋 รายงานผลปฏิบัติ สน.ปทุมวัน
+⏱ ${r.timestamp}
+👮 ${r.officer_main}${pairLine}
+🎯 ภารกิจ: ${r.mission_type}${evLine}${v15Line}
+📍 ${r.street || r.place_name || r.zone || '—'}
+🗺 ${mapsUrl}
+📝 ${r.raw_detail || '—'}`;
+
+  if (navigator.share) {
+    navigator.share({ title: 'รายงานผลปฏิบัติ', text }).catch(() => {});
+  } else {
+    // fallback: copy to clipboard
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('คัดลอกข้อความแล้ว — วางใน LINE ได้เลย', 3000);
+    }).catch(() => showToast('เปิด LINE แล้ววางข้อความเอง', 3000));
   }
 }
 
@@ -1440,8 +1474,9 @@ function showSuccess(r) {
     ${r.event_code?`<div class="success-row"><span class="success-key">รหัสเหตุ</span><span class="success-val">${r.event_code} — ${r.event_name}</span></div>`:''}
     ${r.mission_type==='ปิดเหตุ'?`<div class="success-row"><span class="success-key">ว.15</span><span class="success-val">${r.result_v15?'✅ พบ':'—'}</span></div>`:''}
   `;
-  document.getElementById('success-sub').textContent =
-    LINE_PUSH_URL ? 'บันทึกในระบบและส่งไปยัง LINE กลุ่มเรียบร้อย' : 'บันทึกใน Firebase เรียบร้อย (LINE push: ยังไม่ได้ตั้งค่า)';
+  _lastReport = r;
+  document.getElementById('success-sub').textContent = 'บันทึกใน Firebase เรียบร้อย — กด Share via LINE เพื่อแจ้งกลุ่ม';
+  document.getElementById('btn-share').dataset.report = JSON.stringify(r);
   showScreen('success');
 }
 
@@ -1461,4 +1496,21 @@ function resetForm() {
     const sl = document.getElementById('ps'+n);
     sl.classList.remove('filled');
     sl.querySelector('.slot-ico').textContent='📷';
-    sl.q
+    sl.querySelector('.slot-lbl').textContent='รูปที่ '+n;
+    const req = sl.querySelector('.slot-req');
+    if (req) req.textContent='';
+  });
+}
+
+// ─── Service Worker registration ─────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/pathumwan-ops/app/sw.js')
+      .then(reg => console.log('SW registered', reg.scope))
+      .catch(err => console.warn('SW failed', err));
+  });
+}
+
+</script>
+</body>
+</html>
