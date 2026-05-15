@@ -24,11 +24,11 @@ UPLOAD_DIR = '/sessions/hopeful-dreamy-volta/mnt/uploads'
 # DEFAULT_FILES — เรียงตามเดือน ม.ค. → ปัจจุบัน
 # เพิ่มเดือนใหม่ได้โดย append tuple (label, path) ลงที่นี่
 DEFAULT_FILE_LIST = [
-    ('ม.ค.',  'ม.ค.69.xls'),
-    ('ก.พ.',  'ก.พ.69.xls'),
-    ('มี.ค.', 'มี.ค.69.xls'),
+    ('ม.ค.',  'ม.ค.69.xlsx'),
+    ('ก.พ.',  'ก.พ.69.xlsx'),
+    ('มี.ค.', 'มี.ค.69.xlsx'),
     ('เม.ย.', 'เม.ย.69.xlsx'),
-    ('พ.ค.',  'พ.ค.69_รวม.xls'),
+    ('พ.ค.',  '14 พ.ค.69.xls'),
 ]
 
 # Month short-names สำหรับ const G0_JAN / G0_FEB / etc.
@@ -178,6 +178,8 @@ def map_zone(address):
 
 # ─── Convert XLS → CSV ────────────────────────────────────────────────────────
 def to_csv(xls_path):
+    if xls_path.endswith('.csv'):
+        return xls_path  # ไม่ต้อง convert
     subprocess.run(
         ['libreoffice', '--headless', '--convert-to', 'csv', '--outdir', '/tmp', xls_path],
         capture_output=True
@@ -191,6 +193,13 @@ def to_csv(xls_path):
         base = base.rsplit('.', 1)[0] + '.csv'
     return f'/tmp/{base}'
 
+# ─── D-number exceptions — ล็อคโดย Sakchai เป็นรายเหตุ ─────────────────────────
+# เหตุที่ type-code บ่งบอก G1 แต่ข้อเท็จจริงในพื้นที่ยืนยันว่าเป็น G0
+# format: 'D-number': ('classification', 'code', 'reason')
+D_EXCEPTIONS = {
+    'D690507104426218': ('g0', '931', 'ชายนั่งรอรถประจำทาง — ยืนยัน G0 โดย Sakchai 15/05/2026'),
+}
+
 # ─── Auto-detect column positions from header row ──────────────────────────────
 def detect_cols(hdr):
     """Return dict of col_name → index from header row.
@@ -201,12 +210,16 @@ def detect_cols(hdr):
                 if h and kw in h.replace('\n', ''):
                     return i
         return None
+    # กลุ่ม column — exact match เพื่อไม่ให้ชน กลุ่มสั่งการ
+    group_col = next((i for i, h in enumerate(hdr) if h and h.strip() == 'กลุ่ม'), None)
     return {
         'type':   find(['ประเภทเหตุ']),
         'loc':    find(['สถานที่เกิดเหตุ']),
         'time':   find(['เวลารับแจ้ง', 'เวลา']),
         'result': find(['ผลการปฏิบัติ', 'ผลการปฎิบัติ']),
         'remark': find(['หมายเหตุ']),
+        'group':  group_col,
+        'dnum':   find(['หมายเลขเหตุ']),
     }
 
 # ─── Classify row ─────────────────────────────────────────────────────────────
@@ -214,6 +227,7 @@ def classify(r, cols):
     c_type   = cols.get('type')   or 3
     c_result = cols.get('result') or 11
     c_remark = cols.get('remark')
+    c_dnum   = cols.get('dnum')   if cols.get('dnum') is not None else 1
 
     if c_type >= len(r) or c_result >= len(r): return None, None
     result  = r[c_result].strip()
@@ -222,8 +236,26 @@ def classify(r, cols):
     code    = type_f.split(' ')[0] if type_f else ''
     d       = code[0] if code else ''
 
+    # D-number exceptions — override ก่อน type-code rules ทั้งหมด
+    dnum = r[c_dnum].strip() if c_dnum < len(r) else ''
+    if dnum in D_EXCEPTIONS:
+        cls, exc_code, _ = D_EXCEPTIONS[dnum]
+        return cls, exc_code
+
     if result in ('ยกเลิกเหตุ', 'เหตุซ้ำซ้อน', 'เป็นเหตุเข้าใจผิด'):
         return 'cancel', code
+    # Type-code override rules (locked by Sakchai 15/05/2026)
+    # 931 บุคคลเร่ร่อน = G1 always (รายงานแยกโดยบรรยาย)
+    # 451 บุคคลวิกลจริตอาละวาด = G1 always
+    if code in ('931', '451'):
+        return 'g1', code
+    # กลุ่ม column — ใช้เป็น primary classifier ถ้ามีและมีค่า
+    c_group = cols.get('group')
+    if c_group is not None and c_group < len(r):
+        grp = r[c_group].strip().upper()
+        if grp == 'G1': return 'g1', code
+        if grp == 'G2': return 'g2', code
+        if grp == 'G0': return 'g0', code
     if result == 'ไม่พบเหตุ':
         return 'g0', code
     if d in ('2', '6', '9'): return 'g1', code
@@ -638,29 +670,4 @@ def main():
     else:
         out.append(f'// G0_ALL.total={g0all["total"]} = sum of {n} months ✓')
 
-    out.append('')
-    if errors:
-        out.append('// ⚠️  ERRORS FOUND:')
-        for e in errors:
-            out.append(f'//   ✗ {e}')
-    else:
-        out.append('// ✅ ทุกค่าถูกต้องสมบูรณ์ — พร้อม paste เข้า index.html')
-
-    # ── Write output ───────────────────────────────────────────────────────────
-    result = '\n'.join(out)
-    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'js_constants_output.txt')
-    with open(out_path, 'w', encoding='utf-8') as f:
-        f.write(result)
-
-    print('\n' + '='*60)
-    print(result)
-    print('='*60)
-    print(f'\nSaved to: {out_path}')
-    if errors:
-        print(f'\n⚠️  {len(errors)} errors found — ตรวจสอบก่อน paste')
-        sys.exit(1)
-    else:
-        print(f'\n✅ สำเร็จ — copy constants จาก {out_path} ไป patch index.html')
-
-if __name__ == '__main__':
-    main()
+    out.a
